@@ -3,7 +3,9 @@
 // che serve queste pagine quando la rete non c'è. I testi concessi senza copia sul dispositivo (no-store) non si salvano.
 interface Cfg {
   lang: string;
-  books: [string, string, number, number[]][]; // slug, osis, capitoli, indici delle edizioni della biblioteca
+  books: [string, string, number, number[], number[]][]; // slug, osis, capitoli, indici della biblioteca, indici di «passi»
+  passi: string[]; // traduzioni principali con il testo per le anteprime dei riferimenti
+  pack: { mb: number; urls: string[] }; // ricerca e lessico
   eds: string[]; // edizioni della biblioteca che si possono salvare
   chap: string; // modello dell'indirizzo del capitolo: {b} libro, {c} capitolo
   book: string; // modello dell'indirizzo del libro
@@ -22,6 +24,7 @@ if (root && cfgEl && "caches" in window) {
   const bar = $<HTMLProgressElement>("progress");
   const status = $<HTMLElement>(".off-status");
   const btnAll = $<HTMLButtonElement>("[data-off=all]");
+  const btnPack = $<HTMLButtonElement>("[data-off=pack]");
   const btnDel = $<HTMLButtonElement>("[data-off=del]");
   const btnStop = $<HTMLButtonElement>("[data-off=stop]");
   const withLib = $<HTMLInputElement>("[data-off=lib]");
@@ -42,6 +45,7 @@ if (root && cfgEl && "caches" in window) {
       return Array.isArray(saved) ? saved.filter((id: string) => C.eds.includes(id)) : [];
     } catch { return []; }
   }
+  const passiUrls = (b: Cfg["books"][number]) => b[4].map((i) => `/passi/${C.passi[i]}/${b[1].toLowerCase()}.json`);
   const libUrls = (b: Cfg["books"][number], eds: string[]) =>
     b[3].map((i) => C.eds[i]).filter((e) => eds.includes(e)).map((e) => `/biblioteca/${e}/${b[1].toLowerCase()}.json`);
 
@@ -88,7 +92,12 @@ if (root && cfgEl && "caches" in window) {
     }
     btnAll.textContent = all === total ? T.allDone : T.all.replace("{size}", fmt(missingMB));
     btnAll.disabled = busy || all === total;
-    btnDel.hidden = all === 0 && !buttons.some((x) => x.dataset.state === "part");
+    let packHave = 0;
+    for (const u of C.pack.urls) if (await cache.match(u)) packHave++;
+    const packAll = packHave === C.pack.urls.length;
+    btnPack.textContent = packAll ? T.packDone : T.pack.replace("{size}", fmt(C.pack.mb * (1 - packHave / C.pack.urls.length)));
+    btnPack.disabled = busy || packAll;
+    btnDel.hidden = all === 0 && packHave === 0 && !buttons.some((x) => x.dataset.state === "part");
     const n = activeLib().length;
     withLib.disabled = n === 0;
     withLib.parentElement!.querySelector(".off-libn")!.textContent = String(n);
@@ -98,15 +107,15 @@ if (root && cfgEl && "caches" in window) {
     }
   }
 
-  async function save(list: Cfg["books"]) {
+  async function save(list: Cfg["books"], extra: string[] = []) {
     if (busy) return;
     busy = true; stop = false;
     try { await navigator.storage?.persist?.(); } catch {}
     const cache = await caches.open(CACHE);
     const eds = withLib.checked ? activeLib() : [];
-    const urls = list.flatMap((b) => [...pages(b), ...libUrls(b, eds)]);
+    const urls = [...list.flatMap((b) => [...pages(b), ...passiUrls(b), ...libUrls(b, eds)]), ...extra];
     bar.hidden = false; bar.max = urls.length; bar.value = 0;
-    btnStop.hidden = false; btnAll.disabled = true; buttons.forEach((x) => (x.disabled = true));
+    btnStop.hidden = false; btnAll.disabled = true; btnPack.disabled = true; buttons.forEach((x) => (x.disabled = true));
     let errors = 0, assetsDone = false;
     for (const u of urls) {
       if (stop) break;
@@ -119,11 +128,16 @@ if (root && cfgEl && "caches" in window) {
           else if (!net.ok) errors++;
         }
         // la prima pagina di ogni tipo porta con sé script e stili: si salvano anche quelli
-        if (r && !assetsDone && /\/\d+\/$/.test(u)) { await cacheAssets(cache, await r.text()); assetsDone = true; }
+        // la prima pagina di capitolo e le pagine di ricerca e lessico portano con sé script e stili: si salvano anche quelli
+        const isChapter = /\/\d+\/$/.test(u);
+        if (r && ((isChapter && !assetsDone) || (extra.includes(u) && u.endsWith("/")))) {
+          await cacheAssets(cache, await r.text());
+          if (isChapter) assetsDone = true;
+        }
       } catch { errors++; }
       bar.value++;
     }
-    if (!assetsDone && list.length) {   // tutto era già salvato: si controllano comunque i file della pagina
+    if (!assetsDone && list.length && !stop) {   // tutto era già salvato: si controllano comunque i file della pagina
       const r = await cache.match(pages(list[0])[1]);
       if (r) await cacheAssets(cache, await r.text());
     }
@@ -135,14 +149,17 @@ if (root && cfgEl && "caches" in window) {
 
   async function remove(list: Cfg["books"]) {
     const cache = await caches.open(CACHE);
-    for (const b of list) for (const u of [...pages(b), ...libUrls(b, C.eds)]) await cache.delete(u);
+    for (const b of list) for (const u of [...pages(b), ...passiUrls(b), ...libUrls(b, C.eds)]) await cache.delete(u);
   }
 
   btnAll.addEventListener("click", () => save(C.books));
+  btnPack.addEventListener("click", () => save([], C.pack.urls));
   btnStop.addEventListener("click", () => { stop = true; });
   btnDel.addEventListener("click", async () => {
     if (busy || !confirmDelete()) return;
     await remove(C.books);
+    const cache = await caches.open(CACHE);
+    for (const u of C.pack.urls) await cache.delete(u);
     status.textContent = T.deleted;
     await refresh();
   });

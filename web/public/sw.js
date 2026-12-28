@@ -18,6 +18,19 @@ self.addEventListener("activate", (e) => {
   );
 });
 
+// senza rete: la copia salvata; per le pagine anche senza parametri (?q=…), e le schede del lessico
+// (/it/lessico/<id>/, /es/lexico/<id>/) dalla pagina unica che le mostra
+async function offline(req) {
+  const hit = await caches.match(req);
+  if (hit || req.mode !== "navigate") return hit || Response.error();
+  const path = new URL(req.url).pathname;
+  const lex = /^\/(it)\/lessico\/[^/]+\/?$|^\/(es)\/lexico\/[^/]+\/?$/.exec(path);
+  return (lex && (await caches.match(`/${lex[1] || lex[2]}/scheda-lessico/`)))
+    || (await caches.match(req, { ignoreSearch: true }))
+    || (await caches.match(path.startsWith("/es/") ? "/es/" : "/it/"))
+    || Response.error();
+}
+
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
@@ -26,7 +39,7 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(
       fetch(req)
         .then((res) => { if (storable(res)) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); } return res; })
-        .catch(() => caches.match(req).then((r) => r || (req.mode === "navigate" ? caches.match("/it/") : Response.error())))
+        .catch(() => offline(req))
     );
   } else {
     // risorse statiche (font, css, js): prima la copia locale

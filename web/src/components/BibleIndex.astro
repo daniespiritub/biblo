@@ -1,5 +1,5 @@
 ---
-import { books, bookSlug, sourceById, library, type Lang } from "../lib/data";
+import { books, bookSlug, sourceById, library, editions, type Lang } from "../lib/data";
 import { T, url } from "../lib/i18n";
 const { lang } = Astro.props as { lang: Lang };
 const t = T[lang];
@@ -14,27 +14,34 @@ const dcNote = {
 }[lang];
 // lettura senza connessione: libri, capitoli ed edizioni della biblioteca che si possono salvare
 const offEds = library().filter((e) => !e.nessuna_copia).map((e) => e.id);
+const passiEds = editions().filter((e) => e.tipo === "traduzione").map((e) => e.id);   // anteprime dei riferimenti (/passi)
 const offCfg = {
-  lang, eds: offEds, kb: 245,   // dimensione media di una pagina di capitolo (misurata il 28/12/2026: 366 MB / 1.500 pagine)
+  lang, eds: offEds, passi: passiEds, kb: 245,
+  // ricerca e lessico: pagine e dati (misurati il 28/12/2026: indici delle edizioni principali 26 MB + lessico 74 MB)
+  pack: { mb: 100, urls: [url.search(lang), url.lexicon(lang), `/${lang}/scheda-lessico/`, "/lessico.json",
+    ...Array.from({ length: 256 }, (_, i) => `/lessico-dati/${i}.json`), ...editions().map((e) => `/cerca/${e.id}.json`)] },   // dimensione media di una pagina di capitolo (misurata il 28/12/2026: 366 MB / 1.500 pagine)
   chap: url.chapter(lang, "{b}", 0).replace(/0\/$/, "{c}/"), book: url.book(lang, "{b}"),
-  books: books().map((b) => [bookSlug(b), b.osis, b.capitoli, (b.biblioteca ?? []).map((e) => offEds.indexOf(e)).filter((i) => i >= 0)]),
+  books: books().map((b) => [bookSlug(b), b.osis, b.capitoli, (b.biblioteca ?? []).map((e) => offEds.indexOf(e)).filter((i) => i >= 0),
+    passiEds.map((e, i) => (b.edizioni.includes(e) ? i : -1)).filter((i) => i >= 0)]),
   t: {
     it: { all: "Salva tutta la Bibbia (circa {size})", allDone: "Tutta la Bibbia è salvata", del: "Cancella la copia", delConfirm: "Premi di nuovo per cancellare",
           saving: "Salvataggio: {n} di {tot} file…", done: "Fatto: si può leggere anche senza connessione.", doneErr: "Fatto, ma {n} file non sono stati salvati: riprova più tardi.",
           stopped: "Interrotto. Ciò che è già salvato resta disponibile.", deleted: "Copia cancellata.", bookDeleted: "{book}: copia cancellata.",
           bookSave: "Salva per leggere senza connessione", bookSaved: "Salvato (premi per cancellare)", bookPart: "Salvato in parte (premi per completare)",
-          usage: "Spazio usato da Biblo in questo browser: {used} (disponibili circa {free})." },
+          usage: "Spazio usato da Biblo in questo browser: {used} (disponibili circa {free}).",
+          pack: "Salva anche ricerca e lessico (circa {size})", packDone: "Ricerca e lessico salvati" },
     es: { all: "Guardar toda la Biblia (unos {size})", allDone: "Toda la Biblia está guardada", del: "Borrar la copia", delConfirm: "Pulsa otra vez para borrar",
           saving: "Guardando: {n} de {tot} archivos…", done: "Hecho: se puede leer también sin conexión.", doneErr: "Hecho, pero {n} archivos no se guardaron: inténtalo más tarde.",
           stopped: "Interrumpido. Lo que ya está guardado sigue disponible.", deleted: "Copia borrada.", bookDeleted: "{book}: copia borrada.",
           bookSave: "Guardar para leer sin conexión", bookSaved: "Guardado (pulsa para borrar)", bookPart: "Guardado en parte (pulsa para completar)",
-          usage: "Espacio que usa Biblo en este navegador: {used} (disponibles unos {free})." },
+          usage: "Espacio que usa Biblo en este navegador: {used} (disponibles unos {free}).",
+          pack: "Guardar también búsqueda y léxico (unos {size})", packDone: "Búsqueda y léxico guardados" },
   }[lang],
 };
 const offT = {
-  it: { title: "Leggere senza connessione", text: "Puoi salvare nel browser tutta la Bibbia o solo i libri che ti servono (pulsante ⤓ su ogni libro): i capitoli con le edizioni principali si apriranno anche senza rete. Ricerca, lessico e pannelli aggiuntivi funzionano senza rete solo per ciò che hai già aperto. I testi concessi con il divieto di copia sul dispositivo non vengono mai salvati.",
+  it: { title: "Leggere senza connessione", text: "Puoi salvare nel browser tutta la Bibbia o solo i libri che ti servono (pulsante ⤓ su ogni libro): i capitoli con le edizioni principali si apriranno anche senza rete. Ricerca e lessico si salvano a parte; gli altri pannelli (commenti, dizionario, Storia del passo) funzionano senza rete solo per ciò che hai già aperto. I testi concessi con il divieto di copia sul dispositivo non vengono mai salvati.",
         lib: "Includi le edizioni della biblioteca che hai attivato nel lettore", stop: "Interrompi" },
-  es: { title: "Leer sin conexión", text: "Puedes guardar en el navegador toda la Biblia o solo los libros que necesites (botón ⤓ en cada libro): los capítulos con las ediciones principales se abrirán también sin red. La búsqueda, el léxico y los paneles adicionales funcionan sin red solo para lo que ya has abierto. Los textos cedidos con la prohibición de copiarlos en el dispositivo nunca se guardan.",
+  es: { title: "Leer sin conexión", text: "Puedes guardar en el navegador toda la Biblia o solo los libros que necesites (botón ⤓ en cada libro): los capítulos con las ediciones principales se abrirán también sin red. La búsqueda y el léxico se guardan aparte; los demás paneles (comentarios, diccionario, Historia del pasaje) funcionan sin red solo para lo que ya has abierto. Los textos cedidos con la prohibición de copiarlos en el dispositivo nunca se guardan.",
         lib: "Incluir las ediciones de la biblioteca que has activado en el lector", stop: "Interrumpir" },
 }[lang];
 ---
@@ -46,6 +53,7 @@ const offT = {
     <p>{offT.text}</p>
     <div class="off-row">
       <button type="button" class="btn" data-off="all"></button>
+      <button type="button" class="btn" data-off="pack"></button>
       <button type="button" class="btn ghost" data-off="stop" hidden>{offT.stop}</button>
       <button type="button" class="btn ghost" data-off="del" hidden>{offCfg.t.del}</button>
     </div>
