@@ -73,6 +73,8 @@ export const commentaries = (): Source[] => sources().filter((s) => s.tipo === "
 export const dictionaries = (): Source[] => sources().filter((s) => s.tipo === "dizionario");
 /** edizioni della biblioteca: caricate nel lettore solo quando il lettore le attiva */
 export const library = (): Source[] => sources().filter((s) => s.biblioteca);
+/** licenza che vieta di modificare il testo (ND, «senza modifiche», «senza alterare»): niente traduzioni automatiche mostrate in Biblo */
+export const noDerivs = (s: Source) => /ND|No Deriv|senza modific|senza alter/i.test(s.licenza) || /senza alterare/i.test(s.descrizione?.it ?? "");
 export interface LibBook { c: Record<string, Verse[]>; nv: number[] }
 export const libraryBook = (ed: string, osis: string): LibBook => read<LibBook>(`biblioteca/${ed}/${osis}.json`);
 export const versification = () => read<VersReport>("versification.json");

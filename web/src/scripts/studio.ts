@@ -5,9 +5,10 @@
 // il pannello «Quaderno» scrive nello stesso archivio della pagina «Il mio studio». Tutto resta sul dispositivo.
 import { load, save as saveStore, newId, type Store } from "./store";
 import { createEditor, ED_T, plain, type Editor, type RefCtx } from "./editor";
+import { createImagePanel } from "./images";
 
-type Slot = "refs" | "notes" | "word" | "mss" | "app" | "eus" | "comp" | "nb" | "hist" | "coms" | "dict";
-const SLOTS: Slot[] = ["refs", "notes", "comp", "hist", "coms", "dict", "word", "mss", "app", "eus", "nb"];
+type Slot = "refs" | "notes" | "word" | "mss" | "app" | "eus" | "comp" | "nb" | "hist" | "coms" | "dict" | "img";
+const SLOTS: Slot[] = ["refs", "notes", "comp", "hist", "coms", "dict", "img", "word", "mss", "app", "eus", "nb"];
 interface Group { tabs: Slot[]; cur: Slot; h: number }
 interface Col { w: number; groups: Group[] }
 interface Layout { main: number; cols: Col[] }
@@ -34,10 +35,10 @@ const PRESETS: Record<string, Layout> = {
   confronto: { main: 55, cols: [{ w: 45, groups: [g(["comp"])] }] },
   completo: { main: 44, cols: [{ w: 28, groups: [g(["refs", "comp", "hist"]), g(["notes", "nb"])] }, { w: 28, groups: [g(["word"]), g(["mss", "app", "eus"])] }] },
   storia: { main: 52, cols: [{ w: 48, groups: [g(["hist"], 1.7), g(["mss", "app"])] }] },
-  commento: { main: 50, cols: [{ w: 50, groups: [g(["coms"], 1.8), g(["dict", "notes"])] }] },
+  commento: { main: 50, cols: [{ w: 50, groups: [g(["coms"], 1.8), g(["dict", "img", "notes"])] }] },
 };
 const PANEL: Record<Slot, string> = {
-  refs: "xrpanel", notes: "studypanel", word: "wordcard", mss: "wpanel", app: "apppanel", eus: "epanel", comp: "comppanel", nb: "nbpanel", hist: "histpanel", coms: "companel", dict: "dictpanel",
+  refs: "xrpanel", notes: "studypanel", word: "wordcard", mss: "wpanel", app: "apppanel", eus: "epanel", comp: "comppanel", nb: "nbpanel", hist: "histpanel", coms: "companel", dict: "dictpanel", img: "imgpanel",
 };
 const KEY = "studio2";
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
@@ -200,6 +201,9 @@ function init(C: Cfg, reader: HTMLElement) {
     });
     app.hidden = false;
   };
+
+  // ---------------------------------------------------------------- pannello «Immagini» (Wikimedia Commons, su richiesta)
+  document.body.append(createImagePanel(SC.lang ?? "it", SC.book ?? "", reader));
 
   // ---------------------------------------------------------------- pannello «Quaderno»
   const nbp = makeNotebookPanel();

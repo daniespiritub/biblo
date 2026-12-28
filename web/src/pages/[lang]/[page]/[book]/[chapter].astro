@@ -2,7 +2,7 @@
 import Base from "../../../../layouts/Base.astro";
 import {
   books, bookSlug, bookBySlug, chapter, sourceById, lexicon, lexiconHe, manuscripts,
-  intfMetaOk, type Lang, type Verse, type Token, type Source,
+  intfMetaOk, noDerivs, type Lang, type Verse, type Token, type Source,
 } from "../../../../lib/data";
 import { LANGS, SLUG, T, EDITIONS_GNT, url } from "../../../../lib/i18n";
 import { L } from "../../../../lib/lex-i18n";
@@ -449,8 +449,8 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
 
     <script type="application/json" id="studycfg" set:html={JSON.stringify({
       lang, osis: b.osis, c, book: b.nome[lang], title: t.title, study: url.study(lang), base: url.bible(lang),
-      eds: eds.map((e) => ({ id: e.id, sigla: e.sigla, titolo: e.titolo[lang], licenza: e.licenza, fonte: e.attribuzione, lingua: e.lingua, dir: e.dir })),
-      lib: libEds.map((e) => ({ id: e.id, sigla: e.sigla, titolo: e.titolo[lang], licenza: e.licenza, fonte: e.attribuzione, lingua: e.lingua, dir: e.dir })),
+      eds: eds.map((e) => ({ id: e.id, sigla: e.sigla, titolo: e.titolo[lang], licenza: e.licenza, fonte: e.attribuzione, lingua: e.lingua, dir: e.dir, nd: noDerivs(e) })),
+      lib: libEds.map((e) => ({ id: e.id, sigla: e.sigla, titolo: e.titolo[lang], licenza: e.licenza, fonte: e.attribuzione, lingua: e.lingua, dir: e.dir, nd: noDerivs(e) })),
     }).replace(/</g, "\\u003c")} />
     <script type="application/json" id="histcfg" set:html={JSON.stringify({
       lang, book: b.nome[lang], osis: b.osis, c, title: t.title,
@@ -484,7 +484,7 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
             hint: "Tocca un versetto: i pannelli lo seguono (tasti J e K). Trascina le schede per riordinare.",
             notAvail: "Non disponibile in questo capitolo.",
             layouts: { lettura: "Lettura", parole: "Studio delle parole", critica: "Critica testuale", confronto: "Confronto", completo: "Scrivania completa", storia: "Storia del testo", commento: "Commenti e dizionario" },
-            slots: { refs: "Riferimenti incrociati", notes: "Le mie note", word: "Parola", mss: "Manoscritti antichi", app: "Apparato e varianti", eus: "Armonia (Eusebio)", comp: "Tutte le edizioni", nb: "Quaderno", hist: "Storia del passo", coms: "Commenti storici", dict: "Dizionario" },
+            slots: { refs: "Riferimenti incrociati", notes: "Le mie note", word: "Parola", mss: "Manoscritti antichi", app: "Apparato e varianti", eus: "Armonia (Eusebio)", comp: "Tutte le edizioni", nb: "Quaderno", hist: "Storia del passo", coms: "Commenti storici", dict: "Dizionario", img: "Immagini" },
             add: "+ Pannello", save: "Salva disposizione", saveName: "Nome della disposizione", saveOk: "Salva", cancel: "Annulla", delLayout: "Elimina la disposizione",
             pin: "Fissa su questo versetto (non segue gli altri)", unpin: "Smetti di fissare: torna a seguire il versetto attivo", pinnedAt: "Fissato su {r}",
             close: "Chiudi il pannello", move: "Sposta il pannello", newCol: "In una nuova colonna", below: "Sotto, in questa colonna", joinWith: "Insieme a: {p}",
@@ -496,7 +496,7 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
             hint: "Toca un versículo: los paneles lo siguen (teclas J y K). Arrastra las pestañas para reordenar.",
             notAvail: "No disponible en este capítulo.",
             layouts: { lettura: "Lectura", parole: "Estudio de palabras", critica: "Crítica textual", confronto: "Comparación", completo: "Escritorio completo", storia: "Historia del texto", commento: "Comentarios y diccionario" },
-            slots: { refs: "Referencias cruzadas", notes: "Mis notas", word: "Palabra", mss: "Manuscritos antiguos", app: "Aparato y variantes", eus: "Armonía (Eusebio)", comp: "Todas las ediciones", nb: "Cuaderno", hist: "Historia del pasaje", coms: "Comentarios históricos", dict: "Diccionario" },
+            slots: { refs: "Referencias cruzadas", notes: "Mis notas", word: "Palabra", mss: "Manuscritos antiguos", app: "Aparato y variantes", eus: "Armonía (Eusebio)", comp: "Todas las ediciones", nb: "Cuaderno", hist: "Historia del pasaje", coms: "Comentarios históricos", dict: "Diccionario", img: "Imágenes" },
             add: "+ Panel", save: "Guardar disposición", saveName: "Nombre de la disposición", saveOk: "Guardar", cancel: "Cancelar", delLayout: "Eliminar la disposición",
             pin: "Fijar en este versículo (no sigue a los demás)", unpin: "Dejar de fijar: vuelve a seguir el versículo activo", pinnedAt: "Fijado en {r}",
             close: "Cerrar el panel", move: "Mover el panel", newCol: "En una columna nueva", below: "Debajo, en esta columna", joinWith: "Junto a: {p}",

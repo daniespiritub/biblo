@@ -4,8 +4,10 @@ import { ST, COLORS } from "../lib/study-i18n";
 import { load, update, type Store } from "./store";
 import { createEditor, ED_T, plain, textToHtml, type RefCtx } from "./editor";
 import { markPair } from "./diff";
+import { addClips } from "./apuntes-store";
+import { translateBox, needsHelp } from "./translate";
 
-interface Ed { id: string; sigla: string; titolo: string; licenza: string; fonte: string; lingua: string; dir: string }
+interface Ed { id: string; sigla: string; titolo: string; licenza: string; fonte: string; lingua: string; dir: string; nd?: boolean }
 interface Cfg { lang: "it" | "es"; osis: string; c: number; book: string; title: string; eds: Ed[]; lib?: Ed[]; study: string; base: string }
 
 const cfgEl = document.getElementById("studycfg");
@@ -134,6 +136,15 @@ function init(C: Cfg, reader: HTMLElement) {
     item(st.bm[ref] ? T.unbookmark : T.bookmark, () => paint(update((x) => { if (x.bm[ref]) delete x.bm[ref]; else x.bm[ref] = Date.now(); })));
     item(T.copy, () => openCopy(s));
     item(T.compare, () => openCompare(s));
+    item(T.addApuntes, () => {
+      // le edizioni visibili nel lettore, una voce per edizione
+      const u = new URL(location.href); u.hash = row.id;
+      const clips = [...C.eds, ...(C.lib ?? [])].filter((e) => !reader.classList.contains("off-" + e.id)).map((e) => {
+        const vs = cellVerses(row, e.id);
+        return vs.length ? { t: vs.map((v) => v.text).join(" "), ref: label(s), sig: e.sigla, lang: e.lingua, dir: e.dir, nd: !!e.nd, url: u.toString() } : null;
+      }).filter(Boolean) as Parameters<typeof addClips>[0];
+      if (clips.length) { addClips(clips); toast(T.addedApuntes); }
+    });
     if ((window as any).__hist) item(T.history, () => (window as any).__hist(s));
     const CD = (window as any).__comdict;
     if (CD) { item(T.comments, () => CD.coms(s)); item(T.dictionary, () => CD.dict(s)); }
@@ -291,6 +302,19 @@ function init(C: Cfg, reader: HTMLElement) {
       for (const v of vs) {
         if (v.own) li.append(el("p", "cmp-own", T.ownNum(v.n)));
         const p = el("p", "cmp-text", v.text); p.lang = e.lingua; p.dir = e.dir; li.append(p);
+      }
+      if (vs.length) {
+        const text = vs.map((v) => v.text).join(" ");
+        const tools = el("div", "cmp-tools");
+        if (needsHelp(e.lingua, C.lang)) {
+          const bt = el("button", "linkbtn", "文A " + T.translateHelp); bt.type = "button";
+          bt.onclick = () => { const ex = li.querySelector(".tr-box"); if (ex) ex.remove(); else li.append(translateBox(text, e.lingua, C.lang, !!e.nd)); };
+          tools.append(bt);
+        }
+        const ba = el("button", "linkbtn", "✎ " + T.addApuntes); ba.type = "button";
+        ba.onclick = () => { const u = new URL(location.href); u.hash = row.id; addClips([{ t: text, ref: label(s), sig: e.sigla, lang: e.lingua, dir: e.dir, nd: !!e.nd, url: u.toString() }]); toast(T.addedApuntes); };
+        tools.append(ba);
+        li.append(tools);
       }
       list.append(li);
     }

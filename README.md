@@ -78,7 +78,8 @@ cd web && npm run build               # sito statico in web/dist
 - Ogni edizione mantiene la propria numerazione: nessuna conversione silenziosa.
 - Ciò che la fonte marca (parole aggiunte, ketiv/qere, segni dell'apparato) resta visibile.
 - Testi e dati con `stato_licenza: da_verificare` non vanno pubblicati in produzione (oggi: metadati del catalogo INTF).
-- Font self-hosted con licenza OFL; nessuna risorsa da terze parti, nessun tracciamento.
+- Font self-hosted con licenza OFL; nessuna risorsa da terze parti caricata automaticamente, nessun tracciamento. I servizi esterni (Google Translate per l'aiuto di traduzione, Wikimedia Commons per le immagini) si usano solo quando l'utente lo chiede, con avviso.
+- La traduzione automatica è solo un aiuto di lettura, dichiarato come tale: mai per i testi con licenza «senza modifiche», mai salvata né pubblicata come testo biblico.
 
 ## Licenze
 
