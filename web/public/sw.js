@@ -1,5 +1,5 @@
-// Service worker minimo: le pagine già visitate restano leggibili senza rete.
-// Il download completo per l'uso offline (pacchetti per edizione) arriverà più avanti.
+// Service worker: le pagine già visitate restano leggibili senza rete. Dalla pagina Bibbia si possono salvare
+// libri interi o tutta la Bibbia (scripts/offline.ts) nella stessa cache.
 const CACHE = "biblo-v3";
 // dati che cambiano a ogni pubblicazione: prima la rete, la copia locale solo senza connessione
 const DATA = /^\/(cerca|biblioteca|lessico-dati)\/|^\/lessico\.json$/;
