@@ -3,8 +3,8 @@ import type { Lang } from "./data";
 export const LANGS: Lang[] = ["it", "es"];
 
 export const SLUG = {
-  it: { bible: "bibbia", sources: "fonti", method: "metodo", lexicon: "lessico", search: "cerca", manuscripts: "manoscritti", study: "studio", harmony: "armonia", dictionary: "dizionario" },
-  es: { bible: "biblia", sources: "fuentes", method: "metodo", lexicon: "lexico", search: "buscar", manuscripts: "manuscritos", study: "estudio", harmony: "armonia", dictionary: "diccionario" },
+  it: { bible: "bibbia", sources: "fonti", method: "metodo", lexicon: "lessico", search: "cerca", manuscripts: "manoscritti", study: "studio", harmony: "armonia", dictionary: "dizionario", canons: "canoni" },
+  es: { bible: "biblia", sources: "fuentes", method: "metodo", lexicon: "lexico", search: "buscar", manuscripts: "manuscritos", study: "estudio", harmony: "armonia", dictionary: "diccionario", canons: "canones" },
 } as const;
 
 export const url = {
@@ -18,6 +18,7 @@ export const url = {
   search: (l: Lang) => `/${l}/${SLUG[l].search}/`,
   study: (l: Lang) => `/${l}/${SLUG[l].study}/`,
   harmony: (l: Lang) => `/${l}/${SLUG[l].harmony}/`,
+  canons: (l: Lang) => `/${l}/${SLUG[l].canons}/`,
   dictionary: (l: Lang) => `/${l}/${SLUG[l].dictionary}/`,
   manuscripts: (l: Lang) => `/${l}/${SLUG[l].manuscripts}/`,
   manuscript: (l: Lang, id: string) => `/${l}/${SLUG[l].manuscripts}/${id.toLowerCase()}/`,
@@ -29,7 +30,7 @@ const it = {
   tagline: "Dalla fonte a oggi",
   devBadge: "Versione di sviluppo",
   skip: "Vai al contenuto",
-  nav: { home: "Inizio", bible: "Bibbia", search: "Cerca", manuscripts: "Manoscritti", harmony: "Armonia", study: "Il mio studio", lexicon: "Lessico", dictionary: "Dizionario", sources: "Fonti e licenze", method: "Metodo" },
+  nav: { home: "Inizio", bible: "Bibbia", search: "Cerca", manuscripts: "Manoscritti", harmony: "Armonia", study: "Il mio studio", lexicon: "Lessico", dictionary: "Dizionario", sources: "Fonti e licenze", method: "Metodo", canons: "I canoni a confronto" },
   otherLang: "Español",
   theme: "Tema: chiaro, seppia, scuro",
   textSize: "Dimensione del testo",
@@ -88,7 +89,7 @@ const es: typeof it = {
   tagline: "De la fuente hasta hoy",
   devBadge: "Versión de desarrollo",
   skip: "Ir al contenido",
-  nav: { home: "Inicio", bible: "Biblia", search: "Buscar", manuscripts: "Manuscritos", harmony: "Armonía", study: "Mi estudio", lexicon: "Léxico", dictionary: "Diccionario", sources: "Fuentes y licencias", method: "Método" },
+  nav: { home: "Inicio", bible: "Biblia", search: "Buscar", manuscripts: "Manuscritos", harmony: "Armonía", study: "Mi estudio", lexicon: "Léxico", dictionary: "Diccionario", sources: "Fuentes y licencias", method: "Método", canons: "Los cánones comparados" },
   otherLang: "Italiano",
   theme: "Tema: claro, sepia, oscuro",
   textSize: "Tamaño del texto",

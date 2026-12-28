@@ -1,0 +1,177 @@
+---
+// Confronto tra i canoni: documenti storici (che cosa dice ciascuno) e libri contenuti dalle edizioni di Biblo.
+import { books, chapter, libraryBook, sourceById, type Lang } from "../lib/data";
+import { url } from "../lib/i18n";
+import { DOCS, ROWS_DC, SPECIAL, STATES, BB_ORDER, EDITION_COLS, type Cell } from "../lib/canons";
+const { lang } = Astro.props as { lang: Lang };
+
+const B = Object.fromEntries(books().map((b) => [b.osis, b]));
+const proto = books().filter((b) => b.testamento === "AT").map((b) => b.osis);
+const rows = [...proto, ...ROWS_DC, "NT"];
+const name = (id: string) => SPECIAL[id]?.[lang] ?? B[id]?.nome[lang] ?? id;
+const bookLink = (id: string) => (B[id] ? url.book(lang, id.toLowerCase()) : null);
+
+// stato di una casella: etichetta breve e titolo
+const short = (c?: Cell) => {
+  if (!c) return "—";
+  if (/^[PK]\d+$/.test(c.v)) return (c.v[0] === "P" ? (lang === "it" ? "P" : "P") : (lang === "it" ? "S" : "E")) + c.v.slice(1);
+  return { c: "✓", p: "✓*", r: lang === "it" ? "letto" : "leído", L: "✓²", m: "M?", n: "—", t: "Torah" }[c.v] ?? c.v;
+};
+const cls = (c?: Cell) => (!c || c.v === "n" ? "no" : c.v === "r" ? "rd" : c.v === "p" || c.v === "L" || c.v === "m" ? "pt" : "ok");
+
+// libri presenti nelle edizioni di Biblo (dai dati, nessuna deduzione)
+const edLib = (ed: string) => !!sourceById(ed)?.biblioteca;
+function verses(ed: string, osis: string, ch: number): number {
+  const b = B[osis];
+  if (!b) return 0;
+  try {
+    if (edLib(ed)) return (b.biblioteca ?? []).includes(ed) ? (libraryBook(ed, osis).c[String(ch)] ?? []).length : 0;
+    return b.edizioni.includes(ed) && ch <= b.capitoli ? (chapter(osis, ch).editions[ed] ?? []).length : 0;
+  } catch { return 0; }
+}
+/** aggiunte greche a Ester: versetti con lettera (1a, 1α) o con capitolo proprio oltre il 10 (Vulgata 10,4–16,24) */
+function esthAdditions(ed: string): boolean {
+  if (!edLib(ed) || !(B.Esth?.biblioteca ?? []).includes(ed)) return false;
+  try {
+    const c = libraryBook(ed, "Esth").c;
+    return Object.entries(c).some(([k, vs]) => Number(k) > 10 || vs.some((v) => /\D/.test(String(v.n)) || (v.c ?? 0) > 10));
+  } catch { return false; }
+}
+const hasBook = (ed: string, osis: string) => !!B[osis] && (edLib(ed) ? (B[osis].biblioteca ?? []).includes(ed) : B[osis].edizioni.includes(ed));
+function present(ed: string, row: string): boolean {
+  switch (row) {
+    case "EsthGr": return hasBook(ed, "EsthGr") || esthAdditions(ed);
+    case "PrAzar": return hasBook(ed, "DanGr") || verses(ed, "Dan", 3) > 33;
+    case "Sus": return hasBook(ed, "DanGr") || verses(ed, "Dan", 13) > 0;
+    case "Bel": return hasBook(ed, "DanGr") || verses(ed, "Dan", 14) > 0;
+    case "Ps151": return verses(ed, "Ps", 151) > 0;
+    case "NT": return ["Matt", "Rev"].every((o) => hasBook(ed, o));
+    default: return hasBook(ed, row);
+  }
+}
+const eds = EDITION_COLS.map(sourceById).filter(Boolean);
+
+const T = {
+  it: {
+    title: "I canoni a confronto",
+    lede: "Quali libri considerano Scrittura le diverse tradizioni, secondo i loro documenti storici, e quali libri contengono le edizioni presenti in Biblo.",
+    caveat: "Tabella di fatti preparata il 28/12/2026 leggendo i testi integrali indicati sotto; non ancora rivista da specialisti. Ogni casella riporta solo ciò che afferma il documento: dove un libro non è nominato lo diciamo, senza dedurre. I documenti scelti sono definizioni storiche, non l'insieme della pratica attuale di ogni Chiesa.",
+    docs: "1. Che cosa dicono i documenti", book: "Libro", legend: "Legenda", sources: "I documenti",
+    eds: "2. Che cosa contengono le edizioni di Biblo", edsNote: "Presenza del libro nei dati di ciascuna edizione (✓ presente). Per le aggiunte a Ester e Daniele e per il Salmo 151 si guarda se l'edizione ha quei capitoli o quei versetti. Un «—» vuol dire che il libro non è nella fonte digitale usata da Biblo, non per forza nell'edizione a stampa.",
+    order: "3. L'ordine dei Profeti e degli Scritti nel Talmud", orderNote: "Secondo la baraita di Bava Batra 14b. Le Bibbie ebraiche a stampa seguono ordini diversi; qui riportiamo solo questo testo.",
+    prophets: "Profeti", writings: "Scritti", proto: "Libri comuni", dc: "Libri e parti presenti nella Settanta o nella Vulgata",
+  },
+  es: {
+    title: "Los cánones comparados",
+    lede: "Qué libros consideran Escritura las distintas tradiciones, según sus documentos históricos, y qué libros contienen las ediciones presentes en Biblo.",
+    caveat: "Tabla de hechos preparada el 28/12/2026 leyendo los textos íntegros indicados abajo; todavía no revisada por especialistas. Cada casilla recoge solo lo que afirma el documento: cuando un libro no se nombra lo decimos, sin deducir. Los documentos elegidos son definiciones históricas, no el conjunto de la práctica actual de cada Iglesia.",
+    docs: "1. Qué dicen los documentos", book: "Libro", legend: "Leyenda", sources: "Los documentos",
+    eds: "2. Qué contienen las ediciones de Biblo", edsNote: "Presencia del libro en los datos de cada edición (✓ presente). Para las adiciones a Ester y Daniel y para el Salmo 151 se mira si la edición tiene esos capítulos o versículos. Un «—» significa que el libro no está en la fuente digital que usa Biblo, no necesariamente en la edición impresa.",
+    order: "3. El orden de los Profetas y los Escritos en el Talmud", orderNote: "Según la baraita de Bava Batra 14b. Las Biblias hebreas impresas siguen órdenes distintos; aquí recogemos solo este texto.",
+    prophets: "Profetas", writings: "Escritos", proto: "Libros comunes", dc: "Libros y partes presentes en la Septuaginta o en la Vulgata",
+  },
+}[lang];
+const groupOf = (id: string) => (proto.includes(id) ? "proto" : id === "NT" ? "nt" : "dc");
+---
+<div class="wrap canons">
+  <h1>{T.title}</h1>
+  <p class="lede">{T.lede}</p>
+  <p class="caveat">{T.caveat}</p>
+
+  <h2>{T.docs}</h2>
+  <div class="scroll">
+    <table class="cn">
+      <thead>
+        <tr><th>{T.book}</th>{DOCS.map((d) => <th><span class="trad">{d.tradition[lang]}</span><span class="dn">{d.name[lang]}</span><span class="dd">{d.date}</span></th>)}</tr>
+      </thead>
+      <tbody>
+        {rows.map((id, i) => (
+          <>
+            {(i === 0 || groupOf(rows[i - 1]) !== groupOf(id)) && groupOf(id) !== "nt" && <tr class="grp"><td colspan={DOCS.length + 1}>{groupOf(id) === "proto" ? T.proto : T.dc}</td></tr>}
+            <tr>
+              <th scope="row">{bookLink(id) ? <a href={bookLink(id)!}>{name(id)}</a> : name(id)}</th>
+              {DOCS.map((d) => { const c = d.cells[id]; return (
+                <td class={cls(c)} title={[STATES[c?.v ?? "n"]?.[lang] ?? "", c?.note?.[lang] ?? ""].filter(Boolean).join(" — ")}>
+                  {short(c)}{c?.note && <span class="nt">{c.note[lang]}</span>}
+                </td>
+              ); })}
+            </tr>
+          </>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <h3>{T.legend}</h3>
+  <ul class="legend">
+    <li><b>✓</b> {STATES.c[lang]}</li>
+    <li><b>✓*</b> {STATES.p[lang]}</li>
+    <li><b>✓²</b> {STATES.L[lang]}</li>
+    <li><b>M?</b> {STATES.m[lang]}</li>
+    <li><b>{lang === "it" ? "letto" : "leído"}</b> {STATES.r[lang]}</li>
+    <li><b>—</b> {STATES.n[lang]}</li>
+    <li><b>P / {lang === "it" ? "S" : "E"}</b> {lang === "it" ? "posto nell'ordine dei Profeti / degli Scritti (Bava Batra 14b)" : "lugar en el orden de los Profetas / de los Escritos (Bava Batra 14b)"}; <b>Torah</b> {STATES.t[lang]}</li>
+  </ul>
+
+  <h3>{T.sources}</h3>
+  <ol class="docs">
+    {DOCS.map((d) => (
+      <li>
+        <strong>{d.name[lang]}</strong> ({d.tradition[lang]}, {d.date}). {d.note[lang]}
+        <blockquote lang={d.id === "bb" ? "he" : d.id === "trento" ? "la" : "en"} dir={d.id === "bb" ? "rtl" : undefined}>{d.quote}</blockquote>
+        <a class="ext" href={d.source.url} rel="noopener" target="_blank">{d.source.label} ↗</a>
+      </li>
+    ))}
+  </ol>
+
+  <h2>{T.eds}</h2>
+  <p class="small">{T.edsNote}</p>
+  <div class="scroll">
+    <table class="cn eds">
+      <thead><tr><th>{T.book}</th>{eds.map((e) => <th title={e!.titolo[lang]}><span class="dn">{e!.sigla}</span><span class="dd">{e!.titolo[lang]}</span></th>)}</tr></thead>
+      <tbody>
+        {rows.map((id, i) => (
+          <>
+            {(i === 0 || groupOf(rows[i - 1]) !== groupOf(id)) && groupOf(id) !== "nt" && <tr class="grp"><td colspan={eds.length + 1}>{groupOf(id) === "proto" ? T.proto : T.dc}</td></tr>}
+            <tr>
+              <th scope="row">{name(id)}</th>
+              {eds.map((e) => (present(e!.id, id) ? <td class="ok">✓</td> : <td class="no">—</td>))}
+            </tr>
+          </>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>{T.order}</h2>
+  <p class="small">{T.orderNote}</p>
+  <div class="order">
+    <div><h3>{T.prophets}</h3><ol>{BB_ORDER.prophets.map((g) => <li>{g.length > 2 ? (lang === "it" ? "I Dodici (profeti minori)" : "Los Doce (profetas menores)") : g.map((o) => B[o].nome[lang]).join(" – ")}</li>)}</ol></div>
+    <div><h3>{T.writings}</h3><ol>{BB_ORDER.writings.map((g) => <li>{g.map((o) => B[o].nome[lang]).join(" – ")}</li>)}</ol></div>
+  </div>
+  <blockquote lang="he" dir="rtl">{BB_ORDER.quoteWritings}</blockquote>
+</div>
+<style>
+  .caveat { font-family: var(--f-ui); font-size: .88rem; color: var(--muted); max-width: 80ch; border-left: 3px solid var(--rubric); padding-left: 12px; }
+  .cn { font-family: var(--f-ui); font-size: .84rem; border-collapse: collapse; }
+  .cn th, .cn td { border-bottom: 1px solid var(--rule); padding: 5px 8px; vertical-align: top; }
+  .cn thead th { position: sticky; top: 0; background: var(--bg); text-align: left; min-width: 120px; }
+  .cn thead th span { display: block; }
+  .trad { font-weight: 600; }
+  .dn { font-weight: 500; }
+  .dd { color: var(--muted); font-weight: 400; font-size: .78rem; }
+  .cn tbody th { text-align: left; font-weight: 500; white-space: nowrap; }
+  .cn tbody th a { text-decoration: none; }
+  .cn td { text-align: center; white-space: nowrap; }
+  .cn td.ok { color: var(--lapis); font-weight: 600; }
+  .cn td.pt { color: var(--lapis); }
+  .cn td.rd { color: var(--ochre, #9a6b1f); }
+  .cn td.no { color: var(--muted); }
+  .nt { display: block; font-size: .72rem; font-weight: 400; color: var(--muted); white-space: normal; max-width: 22ch; margin: 2px auto 0; }
+  .grp td { text-align: left; font-weight: 600; background: var(--surface); color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; }
+  .eds thead th { min-width: 70px; max-width: 120px; }
+  .legend { font-family: var(--f-ui); font-size: .85rem; display: grid; gap: 4px; padding-left: 18px; }
+  .docs { display: grid; gap: 14px; max-width: 80ch; }
+  .docs blockquote, .canons > blockquote { margin: 6px 0; padding: 6px 12px; border-left: 3px solid var(--rule); color: var(--muted); font-style: italic; }
+  .order { display: flex; flex-wrap: wrap; gap: 40px; font-family: var(--f-ui); }
+  .order ol { padding-left: 22px; }
+</style>

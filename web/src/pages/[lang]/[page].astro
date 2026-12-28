@@ -9,13 +9,14 @@ import ManuscriptsIndex from "../../components/ManuscriptsIndex.astro";
 import StudyPage from "../../components/StudyPage.astro";
 import HarmonyPage from "../../components/HarmonyPage.astro";
 import DictPage from "../../components/DictPage.astro";
+import CanonsPage from "../../components/CanonsPage.astro";
 import type { Lang } from "../../lib/data";
 import { LANGS, SLUG, T } from "../../lib/i18n";
 
-type Kind = "bible" | "search" | "manuscripts" | "lexicon" | "sources" | "method" | "study" | "harmony" | "dictionary";
+type Kind = "bible" | "search" | "manuscripts" | "lexicon" | "sources" | "method" | "study" | "harmony" | "dictionary" | "canons";
 export function getStaticPaths() {
   return LANGS.flatMap((lang) =>
-    (["bible", "search", "manuscripts", "lexicon", "sources", "method", "study", "harmony", "dictionary"] as Kind[]).map((kind) => ({
+    (["bible", "search", "manuscripts", "lexicon", "sources", "method", "study", "harmony", "dictionary", "canons"] as Kind[]).map((kind) => ({
       params: { lang, page: SLUG[lang][kind] },
       props: { kind },
     }))
@@ -26,7 +27,7 @@ const { kind } = Astro.props as { kind: Kind };
 const other: Lang = lang === "it" ? "es" : "it";
 const t = T[lang];
 ---
-<Base lang={lang} title={t.nav[kind]} alt={`/${other}/${SLUG[other][kind]}/`} section={kind}>
+<Base lang={lang} title={t.nav[kind]} alt={`/${other}/${SLUG[other][kind]}/`} section={kind === "canons" ? "bible" : kind}>
   {kind === "bible" && <BibleIndex lang={lang} />}
   {kind === "sources" && <SourcesPage lang={lang} />}
   {kind === "method" && <MethodPage lang={lang} />}
@@ -36,4 +37,5 @@ const t = T[lang];
   {kind === "study" && <StudyPage lang={lang} />}
   {kind === "harmony" && <HarmonyPage lang={lang} />}
   {kind === "dictionary" && <DictPage lang={lang} />}
+  {kind === "canons" && <CanonsPage lang={lang} />}
 </Base>

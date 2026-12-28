@@ -5,8 +5,8 @@ const { lang } = Astro.props as { lang: Lang };
 const t = T[lang];
 const groups = (["AT", "DC", "NT"] as const).map((k) => ({ k, items: books().filter((b) => b.testamento === k) })).filter((g) => g.items.length);
 const intro = {
-  it: "I 66 libri comuni alle Bibbie ebraica e cristiane, nell'ordine delle edizioni protestanti, e poi i libri che si trovano nella Settanta e nella Vulgata. L'ordine del Tanakh e il confronto tra canoni arriveranno con le prossime fonti.",
-  es: "Los 66 libros comunes a las Biblias hebrea y cristianas, en el orden de las ediciones protestantes, y después los libros que están en la Septuaginta y en la Vulgata. El orden del Tanaj y la comparación entre cánones llegarán con las próximas fuentes.",
+  it: "I 66 libri comuni alle Bibbie ebraica e cristiane, nell'ordine delle edizioni protestanti, e poi i libri che si trovano nella Settanta e nella Vulgata.",
+  es: "Los 66 libros comunes a las Biblias hebrea y cristianas, en el orden de las ediciones protestantes, y después los libros que están en la Septuaginta y en la Vulgata.",
 }[lang];
 const dcNote = {
   it: "Tobia, Giuditta, Sapienza, Siracide, Baruc e 1–2 Maccabei fanno parte del canone cattolico e ortodosso; 1–2 Esdra, 3–4 Maccabei e la Preghiera di Manasse hanno posizioni diverse nelle varie tradizioni (canonici per alcune Chiese ortodosse, appendice della Vulgata); per le Chiese protestanti sono apocrifi. Le aggiunte greche a Ester e Daniele (Daniele 13–14, Ester 11–16 nella Vulgata) e il Salmo 151 sono nei rispettivi libri. Il testo viene solo dalle edizioni della biblioteca (Settanta, Vulgata, slavo e alcune traduzioni moderne libere).",
@@ -48,6 +48,7 @@ const offT = {
 <div class="wrap">
   <h1>{t.nav.bible}</h1>
   <p class="lede">{intro}</p>
+  <p class="canlink"><a href={url.canons(lang)}>{lang === "it" ? "Quali libri sono Scrittura per le diverse tradizioni: i canoni a confronto, con l'ordine del Talmud →" : "Qué libros son Escritura para las distintas tradiciones: los cánones comparados, con el orden del Talmud →"}</a></p>
   <section id="offline" class="offline" hidden>
     <h2>{offT.title}</h2>
     <p>{offT.text}</p>
@@ -97,6 +98,7 @@ const offT = {
   .offline progress { width: 100%; height: 8px; }
   .off-status { min-height: 1.2em; margin: 6px 0 0; }
   .books li { position: relative; }
+  .canlink { font-family: var(--f-ui); margin: -6px 0 18px; }
   .offb { position: absolute; top: 6px; right: 6px; z-index: 1; width: 28px; height: 28px; border-radius: 50%;
     border: 1px solid var(--rule); background: var(--bg); color: var(--muted); cursor: pointer; font-size: .85rem; line-height: 1; }
   .offb:hover { border-color: var(--lapis); color: var(--lapis); }
