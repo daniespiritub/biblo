@@ -1,0 +1,127 @@
+---
+// Scheda di un manoscritto: metadati, contenuto (versetti conservati), versetti assenti, trascrizione.
+import Base from "../layouts/Base.astro";
+import { manuscripts, books, bookSlug, chapter, sourceById, intfMetaOk, type Lang } from "../lib/data";
+import { url } from "../lib/i18n";
+import { renderMES, formatCentury, msTitle, ntvmrUrl, place } from "../lib/mss";
+
+const { lang, id } = Astro.props as { lang: Lang; id: string };
+const other: Lang = lang === "it" ? "es" : "it";
+const m = manuscripts()[id];
+const B = Object.fromEntries(books().map((b) => [b.osis, b]));
+const T = {
+  it: { back: "Manoscritti antichi", century: "Datazione (INTF)", where: "Dove si trova", unverified: "Datazione e collocazione non sono ancora mostrate: le abbiamo dal catalogo dell'INTF, ma la licenza di questi metadati non è dichiarata e abbiamo chiesto conferma. Si trovano nella scheda del NTVMR (link qui sotto).", verses: "Versetti conservati, anche in parte", letters: "Lettere leggibili", lettersNote: "Lettere leggibili sul totale delle lettere della trascrizione (leggibili + integrate dal trascrittore).", contents: "Contenuto", absent: "Versetti assenti in questo manoscritto", absentNote: "Versetti che il manoscritto non contiene dove il testo è conservato (non lacune).", vid: "probabile", images: "Immagini e scheda nel New Testament Virtual Manuscript Room (INTF, Münster)", noDoc: "Nessun identificativo NTVMR nei metadati usati.", text: "Trascrizione", textNote: "Riferimenti nella griglia standard; dove il manoscritto numera diversamente, il numero proprio è tra parentesi.", tooLong: "La trascrizione completa di questo manoscritto è consultabile capitolo per capitolo nel lettore (pulsante «ms» accanto a ogni versetto).", src: "Fonti" },
+  es: { back: "Manuscritos antiguos", century: "Datación (INTF)", where: "Dónde se conserva", unverified: "Datación y ubicación todavía no se muestran: las tenemos del catálogo del INTF, pero la licencia de estos metadatos no está declarada y hemos pedido confirmación. Están en la ficha del NTVMR (enlace abajo).", verses: "Versículos conservados, aunque sea en parte", letters: "Letras legibles", lettersNote: "Letras legibles sobre el total de letras de la transcripción (legibles + suplidas por el transcriptor).", contents: "Contenido", absent: "Versículos ausentes en este manuscrito", absentNote: "Versículos que el manuscrito no contiene donde el texto se conserva (no lagunas).", vid: "probable", images: "Imágenes y ficha en el New Testament Virtual Manuscript Room (INTF, Münster)", noDoc: "Sin identificador NTVMR en los metadatos usados.", text: "Transcripción", textNote: "Referencias en la cuadrícula estándar; donde el manuscrito numera de otra forma, el número propio va entre paréntesis.", tooLong: "La transcripción completa de este manuscrito puede consultarse capítulo por capítulo en el lector (botón «ms» junto a cada versículo).", src: "Fuentes" },
+}[lang];
+
+// intervalli di versetti consecutivi per capitolo: "1,1–17; 2,3"
+function ranges(list: [number, number, number][]) {
+  const byC = new Map<number, number[]>();
+  for (const [c, v, present] of list) if (present) byC.set(c, [...(byC.get(c) ?? []), v]);
+  return [...byC.entries()].map(([c, vs]) => {
+    vs.sort((a, z) => a - z);
+    const parts: [number, number][] = [];
+    for (const v of vs) { const l = parts.at(-1); if (l && v === l[1] + 1) l[1] = v; else parts.push([v, v]); }
+    return { c, parts };
+  });
+}
+const order = books().map((b) => b.osis);
+const contents = Object.entries(m.libri).sort((a, z) => order.indexOf(a[0]) - order.indexOf(z[0]));
+const [seen, sup] = m.lettere;
+const pct = seen + sup ? Math.round((seen / (seen + sup)) * 100) : 0;
+const fmt = (n: number) => n.toLocaleString(lang);
+
+// trascrizione completa per i manoscritti piccoli
+const SMALL = m.versetti <= 400;
+const verses: { osis: string; c: number; s: string; own?: string; mes: string }[] = [];
+if (SMALL) {
+  for (const [osis, list] of contents) {
+    const caps = new Set<number>();
+    for (const [c] of list) caps.add(c);
+    // i versetti ricollocati possono stare nel capitolo standard successivo
+    for (const c of [...caps]) caps.add(c + 1);
+    for (const c of [...caps].sort((a, z) => a - z)) {
+      if (c > B[osis].capitoli) continue;
+      const w = chapter(osis, c).wit ?? {};
+      for (const [s, lst] of Object.entries(w)) for (const [ms, mes, own] of lst) if (ms === id) verses.push({ osis, c, s, own, mes });
+    }
+  }
+  verses.sort((a, z) => order.indexOf(a.osis) - order.indexOf(z.osis) || a.c - z.c || Number(a.s) - Number(z.s));
+}
+const cntr = sourceById("cntr"), meta = sourceById("ntvmr");
+---
+<Base lang={lang} title={msTitle(id, m.nome, lang)} alt={url.manuscript(other, id)} section="manuscripts">
+  <div class="wrap mspage">
+    <p class="eyebrow"><a href={url.manuscripts(lang)}>{T.back}</a></p>
+    <h1>{msTitle(id, m.nome, lang)}</h1>
+    <dl class="facts">
+      {m.secolo && <><dt>{T.century}</dt><dd>{formatCentury(m.secolo, lang, m.anni)}</dd></>}
+      {m.luoghi.length > 0 && <><dt>{T.where}</dt><dd>{m.luoghi.map((l) => <span class="loc">{place(l)}</span>)}</dd></>}
+      <dt>{T.verses}</dt><dd>{fmt(m.versetti - m.assenti.length)}</dd>
+      <dt>{T.letters}</dt><dd>{pct}% <span class="small">({fmt(seen)} / {fmt(seen + sup)})</span></dd>
+    </dl>
+    <p class="small">{T.lettersNote}</p>
+    {!intfMetaOk() && <p class="small">{T.unverified}</p>}
+    <p>{m.docID ? <a class="ext" href={ntvmrUrl(m.docID)} rel="noopener" target="_blank">{T.images} ↗</a> : <span class="small">{T.noDoc}</span>}</p>
+
+    <h2>{T.contents}</h2>
+    <ul class="contents">
+      {contents.map(([osis, list]) => (
+        <li>
+          <strong>{B[osis].nome[lang]}</strong>{" "}
+          {ranges(list).map(({ c, parts }, i) => (
+            <>{i > 0 && "; "}{parts.map(([a, z], k) => (
+              <>{k > 0 && ", "}<a href={`${url.chapter(lang, bookSlug(B[osis]), c)}#v${a}`}>{k === 0 ? `${c},` : ""}{a === z ? a : `${a}–${z}`}</a></>
+            ))}</>
+          ))}
+        </li>
+      ))}
+    </ul>
+
+    {m.assenti.length > 0 && (
+      <>
+        <h2>{T.absent}</h2>
+        <p class="small">{T.absentNote}</p>
+        <p class="absent">
+          {m.assenti.map(([osis, c, v, vid], i) => (
+            <>{i > 0 && "; "}<a href={`${url.chapter(lang, bookSlug(B[osis]), c)}#v${v}`}>{B[osis].nome[lang]} {c},{v}</a>{vid && <span class="small"> ({T.vid})</span>}</>
+          ))}
+        </p>
+      </>
+    )}
+
+    <h2>{T.text}</h2>
+    {SMALL ? (
+      <>
+        <p class="small">{T.textNote}</p>
+        <ol class="mtext">
+          {verses.map((x) => (
+            <li>
+              <a href={`${url.chapter(lang, bookSlug(B[x.osis]), x.c)}#v${x.s}`}>{B[x.osis].nome[lang]} {x.c},{x.s}{x.own ? ` (${x.own})` : ""}</a>
+              <span lang="grc" class="wit-text" set:html={renderMES(x.mes, lang)} />
+            </li>
+          ))}
+        </ol>
+      </>
+    ) : <p>{T.tooLong}</p>}
+
+    <h2>{T.src}</h2>
+    <p class="small">{cntr.attribuzione}.{intfMetaOk() && ` ${meta.attribuzione}.`}</p>
+  </div>
+</Base>
+<style>
+  .facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; font-family: var(--f-ui); margin: 14px 0 6px; }
+  .facts dt { color: var(--muted); }
+  .facts dd { margin: 0; font-weight: 600; }
+  .loc { display: block; font-weight: 400; }
+  .small { font-family: var(--f-ui); font-size: .82rem; color: var(--muted); max-width: 80ch; }
+  .ext { font-family: var(--f-ui); font-weight: 600; text-decoration: none; }
+  .contents { padding-left: 1.1rem; display: grid; gap: 8px; max-width: 90ch; font-family: var(--f-ui); font-size: .92rem; line-height: 1.7; }
+  .contents a, .absent a { text-decoration: none; }
+  .absent { font-family: var(--f-ui); font-size: .92rem; line-height: 1.8; max-width: 90ch; }
+  .mtext { list-style: none; padding: 0; display: grid; gap: 0; max-width: 90ch; }
+  .mtext li { display: grid; grid-template-columns: 10rem 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+  .mtext a { font-family: var(--f-ui); font-size: .85rem; font-weight: 600; text-decoration: none; padding-top: .25em; }
+  .mtext .wit-text { margin: 0; }
+  @media (max-width: 620px) { .mtext li { grid-template-columns: 1fr; gap: 2px; } }
+</style>

@@ -1,0 +1,39 @@
+---
+import Base from "../../layouts/Base.astro";
+import BibleIndex from "../../components/BibleIndex.astro";
+import SourcesPage from "../../components/SourcesPage.astro";
+import MethodPage from "../../components/MethodPage.astro";
+import LexiconIndex from "../../components/LexiconIndex.astro";
+import SearchPage from "../../components/SearchPage.astro";
+import ManuscriptsIndex from "../../components/ManuscriptsIndex.astro";
+import StudyPage from "../../components/StudyPage.astro";
+import HarmonyPage from "../../components/HarmonyPage.astro";
+import DictPage from "../../components/DictPage.astro";
+import type { Lang } from "../../lib/data";
+import { LANGS, SLUG, T } from "../../lib/i18n";
+
+type Kind = "bible" | "search" | "manuscripts" | "lexicon" | "sources" | "method" | "study" | "harmony" | "dictionary";
+export function getStaticPaths() {
+  return LANGS.flatMap((lang) =>
+    (["bible", "search", "manuscripts", "lexicon", "sources", "method", "study", "harmony", "dictionary"] as Kind[]).map((kind) => ({
+      params: { lang, page: SLUG[lang][kind] },
+      props: { kind },
+    }))
+  );
+}
+const lang = Astro.params.lang as Lang;
+const { kind } = Astro.props as { kind: Kind };
+const other: Lang = lang === "it" ? "es" : "it";
+const t = T[lang];
+---
+<Base lang={lang} title={t.nav[kind]} alt={`/${other}/${SLUG[other][kind]}/`} section={kind}>
+  {kind === "bible" && <BibleIndex lang={lang} />}
+  {kind === "sources" && <SourcesPage lang={lang} />}
+  {kind === "method" && <MethodPage lang={lang} />}
+  {kind === "lexicon" && <LexiconIndex lang={lang} />}
+  {kind === "search" && <SearchPage lang={lang} />}
+  {kind === "manuscripts" && <ManuscriptsIndex lang={lang} />}
+  {kind === "study" && <StudyPage lang={lang} />}
+  {kind === "harmony" && <HarmonyPage lang={lang} />}
+  {kind === "dictionary" && <DictPage lang={lang} />}
+</Base>

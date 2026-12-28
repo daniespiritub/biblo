@@ -1,0 +1,395 @@
+---
+// "Il mio studio": tutto ciò che l'utente ha salvato nel lettore (solo nel suo browser).
+import { books, bookSlug, editions, type Lang } from "../lib/data";
+import { url } from "../lib/i18n";
+import { ST } from "../lib/study-i18n";
+
+const { lang } = Astro.props as { lang: Lang };
+const T = ST[lang];
+const cfg = {
+  lang,
+  // i piani di lettura restano sui 66 libri e sui loro capitoli (senza i capitoli presenti solo nella biblioteca)
+  books: Object.fromEntries(books().map((b) => [b.osis, [b.nome[lang], bookSlug(b), b.capitoli_base ?? b.capitoli, b.testamento]])),
+  order: books().filter((b) => b.testamento !== "DC").map((b) => b.osis),
+  base: url.bible(lang),
+  eds: editions().filter((e) => e.tipo === "traduzione").map((e) => [e.id, e.sigla]),
+  def: lang === "it" ? "diodati" : "rv1909",
+};
+---
+<div class="wrap studyp">
+  <h1>{T.studyTitle}</h1>
+  <p class="lede">{T.studyLede}</p>
+  <div class="tools">
+    <label class="prev">{T.previewIn} <select id="ped"></select></label>
+    <button type="button" id="exp" class="gbtn">{T.exportBtn}</button>
+    <label class="gbtn" for="imp">{T.importBtn}</label>
+    <input type="file" id="imp" accept="application/json,.json" hidden />
+    <button type="button" id="clr" class="gbtn danger">{T.clearAll}</button>
+  </div>
+  <p id="msg" class="msg" role="status"></p>
+  <div class="stabs" role="tablist" aria-label={T.studyTitle}>
+    {(["nb", "lec", "plan"] as const).map((k, i) => (
+      <button type="button" role="tab" id={`t-${k}`} data-t={k} aria-controls={`p-${k}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>{T.nb.tabs[k]}</button>
+    ))}
+  </div>
+  <section id="p-nb" role="tabpanel" aria-labelledby="t-nb"><div id="nb"></div></section>
+  <section id="p-lec" role="tabpanel" aria-labelledby="t-lec" hidden><div id="root"></div></section>
+  <section id="p-plan" role="tabpanel" aria-labelledby="t-plan" hidden><section id="plans" class="plans" aria-labelledby="plans-h"></section></section>
+  <script type="application/json" id="spcfg" set:html={JSON.stringify(cfg).replace(/</g, "\\u003c")} />
+</div>
+
+<script>
+  import { ST, COLORS } from "../lib/study-i18n";
+  import { load, save, update, merge, allTags, type Store } from "../scripts/store";
+  import { initNotebook } from "../scripts/notebook";
+
+  const C = JSON.parse(document.getElementById("spcfg")!.textContent!);
+  const T = ST[C.lang as "it" | "es"];
+  const root = document.getElementById("root")!, msg = document.getElementById("msg")!;
+  const ped = document.getElementById("ped") as HTMLSelectElement;
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
+    const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x;
+  };
+  let edKey = C.def;
+  try { edKey = localStorage.getItem("xrpreview") || C.def; } catch {}
+  for (const [id, sig] of C.eds) { const o = el("option", undefined, sig); o.value = id; ped.append(o); }
+  ped.value = C.eds.some((e: string[]) => e[0] === edKey) ? edKey : C.def;
+
+  // ---------------------------------------------------------------- schede: quaderno, dal lettore, piani
+  const nb = initNotebook(document.getElementById("nb")!, { lang: C.lang, base: C.base, books: C.books, eds: C.eds }, () => ped.value);
+  const HASH: Record<string, string> = { nb: "quaderno", lec: "lettore", plan: "piani" };
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>(".stabs [role=tab]")];
+  const showTab = (k: string, focus = false) => {
+    for (const b of tabs) {
+      const on = b.dataset.t === k;
+      b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1;
+      document.getElementById(`p-${b.dataset.t}`)!.hidden = !on;
+      if (on && focus) b.focus();
+    }
+    history.replaceState(null, "", "#" + HASH[k]);
+  };
+  tabs.forEach((b, i) => {
+    b.onclick = () => showTab(b.dataset.t!);
+    b.onkeydown = (e) => {
+      const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (d) { e.preventDefault(); showTab(tabs[(i + d + tabs.length) % tabs.length].dataset.t!, true); }
+    };
+  });
+  const fromHash = Object.entries(HASH).find(([, h]) => location.hash === "#" + h)?.[0];
+  if (fromHash) showTab(fromHash);
+
+  // testo dei versetti dall'indice di ricerca (scaricato una volta)
+  const cache: Record<string, Promise<Map<string, string>>> = {};
+  const texts = (ed: string) => (cache[ed] ??= fetch(`/cerca/${ed}.json`).then((r) => r.json()).then((d) => {
+    const m = new Map<string, string>();
+    for (const row of d.v) { const k = `${d.books[row[0]]}.${row[1]}.${row[2]}`; m.set(k, (m.has(k) ? m.get(k) + " " : "") + row[4]); }
+    return m;
+  }));
+
+  const parse = (ref: string) => { const [b, c, v] = ref.split("."); return { b, c: +c, v }; };
+  const order = (a: string, z: string) => {
+    const A = parse(a), Z = parse(z);
+    return C.order.indexOf(A.b) - C.order.indexOf(Z.b) || A.c - Z.c || (A.v === "tit" ? -1 : +A.v) - (Z.v === "tit" ? -1 : +Z.v);
+  };
+  const label = (ref: string) => { const { b, c, v } = parse(ref); return `${C.books[b]?.[0] ?? b} ${c},${v === "tit" ? "tit." : v}`; };
+  const href = (ref: string) => { const { b, c, v } = parse(ref); return `${C.base}${C.books[b]?.[1]}/${c}/#v${v === "tit" ? "0" : v}`; };
+
+  let tagFilter = "";
+
+  async function render() {
+    const s = load();
+    root.replaceChildren();
+    const total = Object.keys(s.hl).length + Object.keys(s.notes).length + Object.keys(s.bm).length;
+    if (!total) { root.append(el("p", "empty", T.empty)); return; }
+    const tx = await texts(ped.value).catch(() => new Map<string, string>());
+    const item = (ref: string, extra?: (li: HTMLElement) => void) => {
+      const li = el("li");
+      const a = el("a", "ref", label(ref)); a.href = href(ref);
+      li.append(a);
+      const t = tx.get(ref); if (t) li.append(el("p", "vt", t));
+      extra?.(li);
+      return li;
+    };
+
+    // segnalibri
+    const bms = Object.keys(s.bm).sort(order);
+    if (bms.length) {
+      root.append(el("h2", undefined, `${T.bookmarks} · ${T.count(bms.length)}`));
+      const ul = el("ul", "list");
+      bms.forEach((r) => ul.append(item(r)));
+      root.append(ul);
+    }
+
+    // note con filtro per etichetta
+    const tags = allTags(s);
+    let notes = Object.entries(s.notes).sort((a, z) => order(a[0], z[0]));
+    if (notes.length) {
+      root.append(el("h2", undefined, `${T.notes} · ${T.count(notes.length)}`));
+      if (tags.length) {
+        const bar = el("div", "tagbar"); bar.append(el("span", "lab", T.filterTag));
+        for (const t of ["", ...tags]) {
+          const b = el("button", "chip" + (t === tagFilter ? " on" : ""), t || T.allTags); b.type = "button";
+          b.onclick = () => { tagFilter = t; render(); };
+          bar.append(b);
+        }
+        root.append(bar);
+      }
+      if (tagFilter) notes = notes.filter(([, n]) => n.tags.includes(tagFilter));
+      const ul = el("ul", "list");
+      notes.forEach(([r, n]) => ul.append(item(r, (li) => {
+        if (n.t.trim()) li.append(el("p", "note", n.t));
+        const ed = el("button", "linkbtn", T.nb.tabs.nb + " →"); ed.type = "button";
+        ed.onclick = () => { showTab("nb"); nb.openNote(r); window.scrollTo({ top: 0 }); };
+        li.append(ed);
+        if (n.tags.length) { const tg = el("p", "tags"); n.tags.forEach((t) => tg.append(el("span", "chip", t))); li.append(tg); }
+      })));
+      root.append(ul);
+    }
+
+    // evidenziazioni per colore, con nome modificabile
+    const byColor = new Map<string, string[]>();
+    for (const [r, c] of Object.entries(s.hl)) byColor.set(c, [...(byColor.get(c) ?? []), r]);
+    if (byColor.size) {
+      root.append(el("h2", undefined, `${T.highlights} · ${T.count(Object.keys(s.hl).length)}`));
+      for (const c of COLORS) {
+        const refs = byColor.get(c); if (!refs) continue;
+        const head = el("div", "hlhead");
+        const dot = el("span", "dot"); dot.dataset.c = c;
+        const inp = el("input", "hlname"); inp.type = "text"; inp.value = s.labels[c] || T.colors[c]; inp.setAttribute("aria-label", T.rename);
+        inp.onchange = () => update((x) => { const v = inp.value.trim(); if (v && v !== T.colors[c]) x.labels[c] = v; else delete x.labels[c]; });
+        head.append(dot, inp, el("span", "n", T.count(refs.length)));
+        root.append(head);
+        const ul = el("ul", "list"); ul.dataset.c = c;
+        refs.sort(order).forEach((r) => ul.append(item(r)));
+        root.append(ul);
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------- piani di lettura
+  // Piani calcolati dall'elenco dei capitoli: distribuzione uniforme, nessun contenuto aggiunto.
+  const P = T.plans;
+  const chapters = (from: string, to: string) => {
+    const out: [string, number][] = [];
+    const a = C.order.indexOf(from), z = C.order.indexOf(to);
+    for (let i = a; i <= z; i++) { const b = C.order[i]; for (let c = 1; c <= C.books[b][2]; c++) out.push([b, c]); }
+    return out;
+  };
+  const spread = (list: [string, number][], days: number) =>
+    Array.from({ length: days }, (_, d) => list.slice(Math.floor((d * list.length) / days), Math.floor(((d + 1) * list.length) / days)));
+  const PLANS: Record<string, () => [string, number][][]> = {
+    bibbia1: () => spread(chapters("Gen", "Rev"), 365),
+    parallelo: () => { const ot = spread(chapters("Gen", "Mal"), 365), nt = spread(chapters("Matt", "Rev"), 365); return ot.map((x, i) => [...x, ...nt[i]]); },
+    nt90: () => spread(chapters("Matt", "Rev"), 90),
+    vangeli30: () => spread(chapters("Matt", "John"), 30),
+    salmi30: () => spread(chapters("Ps", "Ps"), 30),
+    torah60: () => spread(chapters("Gen", "Deut"), 60),
+  };
+  const fmtReading = (day: [string, number][]) => {
+    const parts: string[] = [];
+    let i = 0;
+    while (i < day.length) {
+      const [b, c] = day[i]; let j = i;
+      while (j + 1 < day.length && day[j + 1][0] === b && day[j + 1][1] === day[j][1] + 1) j++;
+      parts.push(`${C.books[b][0]} ${c}${j > i ? "–" + day[j][1] : ""}`);
+      i = j + 1;
+    }
+    return parts.join("; ");
+  };
+  // data locale (non UTC): il "giorno" del piano è quello del calendario di chi legge
+  const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const dayIndex = (start: string) => Math.floor((Date.parse(todayISO()) - Date.parse(start)) / 86400000);
+
+  function renderPlans() {
+    const box = document.getElementById("plans")!;
+    const s = load();
+    box.replaceChildren(el("h2", undefined, P.title));
+    box.lastElementChild!.id = "plans-h";
+    if (!s.plan) {
+      box.append(el("p", "small", P.intro));
+      const row = el("div", "planpick");
+      const sel = el("select"); Object.keys(PLANS).forEach((k) => { const o = el("option", undefined, P.names[k]); o.value = k; sel.append(o); });
+      const start = el("input"); start.type = "date"; start.value = todayISO();
+      const go = el("button", "gbtn", P.start); go.type = "button";
+      go.onclick = () => { update((x) => { x.plan = { id: sel.value, start: start.value || todayISO(), done: [] }; }); renderPlans(); };
+      const l1 = el("label"); l1.append(P.plan + " ", sel);
+      const l2 = el("label"); l2.append(P.from + " ", start);
+      row.append(l1, l2, go);
+      box.append(row);
+      return;
+    }
+    const plan = s.plan, days = PLANS[plan.id]?.() ?? [];
+    const di = Math.max(0, Math.min(days.length - 1, dayIndex(plan.start)));
+    const done = new Set(plan.done);
+    const pct = Math.round((done.size / days.length) * 100);
+    const head = el("p", "planhead");
+    head.append(el("strong", undefined, P.names[plan.id]), document.createTextNode(` · ${P.dayOf(di + 1, days.length)} · ${pct}%`));
+    const bar = el("div", "pbar"); bar.style.setProperty("--w", pct + "%");
+    box.append(head, bar);
+    const list = el("ol", "plandays");
+    const from = Math.max(0, di - 2), to = Math.min(days.length, di + 6);
+    // giorni arretrati non segnati
+    const late = Array.from({ length: di }, (_, i) => i).filter((i) => !done.has(i)).length;
+    if (late) box.append(el("p", "small", P.late(late)));
+    for (let d = from; d < to; d++) {
+      const li = el("li", d === di ? "today" : "");
+      const cb = el("input"); cb.type = "checkbox"; cb.checked = done.has(d); cb.setAttribute("aria-label", P.mark(d + 1));
+      cb.onchange = () => { update((x) => { const set = new Set(x.plan!.done); cb.checked ? set.add(d) : set.delete(d); x.plan!.done = [...set].sort((a, z) => a - z); }); renderPlans(); };
+      const lab = el("span", "dlab", d === di ? P.today : P.day(d + 1));
+      const links = el("span", "dlinks");
+      const first = days[d][0];
+      if (first) { const a = el("a", undefined, fmtReading(days[d])); a.href = `${C.base}${C.books[first[0]][1]}/${first[1]}/`; links.append(a); }
+      li.append(cb, lab, links);
+      list.append(li);
+    }
+    box.append(list);
+    const stop = el("button", "gbtn danger", P.stop); stop.type = "button";
+    stop.onclick = () => { if (confirm(P.confirmStop)) { update((x) => { delete x.plan; }); renderPlans(); } };
+    box.append(stop);
+  }
+  renderPlans();
+
+  ped.onchange = () => { try { localStorage.setItem("xrpreview", ped.value); } catch {} render(); };
+  document.getElementById("exp")!.onclick = () => {
+    const blob = new Blob([JSON.stringify(load(), null, 1)], { type: "application/json" });
+    const a = el("a"); a.href = URL.createObjectURL(blob); a.download = `studio-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  (document.getElementById("imp") as HTMLInputElement).onchange = async (e) => {
+    const f = (e.target as HTMLInputElement).files?.[0]; if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      if (!data || typeof data !== "object") throw new Error();
+      const s = load(); const n = merge(s, data as Partial<Store>); save(s);
+      msg.textContent = T.importDone(n); render(); renderPlans(); nb.refresh();
+    } catch { msg.textContent = T.importErr; }
+    (e.target as HTMLInputElement).value = "";
+  };
+  document.getElementById("clr")!.onclick = () => {
+    if (confirm(T.confirmClear)) { save({ v: 1, hl: {}, notes: {}, bm: {}, labels: {}, pages: {}, nbs: {} }); render(); renderPlans(); nb.refresh(); }
+  };
+  window.addEventListener("storage", (e) => { if (e.key === "studio:v1") { render(); renderPlans(); } });
+  // tornando alla scheda "Dal lettore" l'elenco riflette ciò che si è scritto nel quaderno
+  document.getElementById("t-lec")!.addEventListener("click", () => render());
+  render();
+</script>
+
+<style>
+  /* schede */
+  .stabs { display: flex; gap: 4px; border-bottom: 1px solid var(--rule); margin: 14px 0 18px; font-family: var(--f-ui); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .stabs button { font: inherit; font-size: .95rem; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); padding: 10px 14px; cursor: pointer; white-space: nowrap; margin-bottom: -1px; }
+  .stabs button:hover { color: var(--ink); }
+  .stabs button[aria-selected="true"] { color: var(--lapis); border-bottom-color: var(--lapis); font-weight: 600; }
+  :global(.studyp .linkbtn) { font: inherit; font-family: var(--f-ui); font-size: .82rem; color: var(--lapis); background: none; border: 0; padding: 4px 0; cursor: pointer; }
+  /* quaderno */
+  :global(.nb) { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 28px; align-items: start; font-family: var(--f-ui); }
+  :global(.nb-side) { position: sticky; top: 12px; display: grid; gap: 12px; }
+  :global(.nb-search) { font: inherit; font-size: .9rem; width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); color: var(--ink); }
+  :global(.nb-primary) { font: inherit; font-size: .9rem; font-weight: 600; color: #fff; background: var(--lapis); border: 0; border-radius: 10px; padding: 9px 14px; cursor: pointer; min-height: 40px; }
+  :global([data-theme="dark"] .nb-primary) { color: #10131a; }
+  @media (prefers-color-scheme: dark) { :global(:root:not([data-theme]) .nb-primary) { color: #10131a; } }
+  :global(.nb-primary:hover) { filter: brightness(1.08); }
+  :global(.nb-nav ul) { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  :global(.nb-navbtn) { width: 100%; display: flex; justify-content: space-between; gap: 8px; align-items: center; font: inherit; font-size: .92rem; text-align: left; color: var(--ink); background: none; border: 0; border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+  :global(.nb-navbtn:hover) { background: var(--tint); }
+  :global(.nb-navbtn.on) { background: var(--tint); color: var(--lapis); font-weight: 600; }
+  :global(.nb-navlab) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  :global(.nb-n) { font-size: .78rem; color: var(--muted); font-weight: 400; }
+  :global(.nb-navhead) { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding: 0 4px 0 10px; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  :global(.nb-add) { font: inherit; font-size: 1.1rem; line-height: 1; width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--rule); background: var(--surface); color: var(--lapis); cursor: pointer; }
+  :global(.nb-form) { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0; }
+  :global(.nb-form[hidden]) { display: none; }
+  :global(.nb-form input) { flex: 1 1 100%; font: inherit; font-size: .9rem; padding: 7px 10px; border: 1px solid var(--lapis); border-radius: 8px; background: var(--surface); color: var(--ink); }
+  :global(.nb-small) { font: inherit; font-size: .82rem; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--lapis); background: var(--lapis); color: #fff; cursor: pointer; }
+  :global(.nb-small.ghost) { background: none; color: var(--muted); border-color: var(--rule); }
+  :global(.nb-hint) { font-size: .82rem; color: var(--muted); padding: 4px 10px; line-height: 1.45; }
+  :global(.nb-sidehead) { margin: 0 0 6px; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding-left: 10px; }
+  :global(.nb-tagchips) { display: flex; flex-wrap: wrap; gap: 6px; padding-left: 6px; }
+  :global(.nb-tip) { font-size: .78rem; color: var(--muted); line-height: 1.45; margin: 4px 0 0; padding-left: 10px; }
+  :global(.nb-head) { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+  :global(.nb-head h2), :global(.nb-rename) { margin: 0 !important; font-size: 1.35rem; }
+  :global(.nb-rename) { font: inherit; font-weight: 700; color: var(--ink); background: var(--surface); border: 1px solid var(--lapis); border-radius: 8px; padding: 2px 8px; }
+  :global(.nb-acts) { display: flex; flex-wrap: wrap; gap: 8px; }
+  :global(.nb-list) { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  :global(.nb-card) { width: 100%; display: grid; gap: 6px; text-align: left; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 12px 14px; cursor: pointer; transition: border-color .15s, transform .15s; }
+  :global(.nb-card:hover) { border-color: var(--lapis); }
+  :global(.nb-card:active) { transform: scale(.995); }
+  :global(.nb-ctop) { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+  :global(.nb-ctitle) { font-weight: 600; }
+  :global(.nb-ctitle::first-letter) { text-transform: uppercase; }
+  :global(.nb-cmeta) { font-size: .8rem; color: var(--muted); }
+  :global(.nb-cmeta::first-letter) { text-transform: uppercase; }
+  :global(.nb-csnip) { font-family: var(--f-text); color: var(--muted); font-size: .93rem; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  :global(.nb-csnip mark) { background: color-mix(in srgb, var(--water) 30%, transparent); color: var(--ink); border-radius: 3px; padding: 0 1px; }
+  :global(.nb-ctags) { display: flex; flex-wrap: wrap; gap: 6px; }
+  :global(.nb-empty) { color: var(--muted); max-width: 60ch; line-height: 1.55; }
+  :global(.nb-back) { font: inherit; font-size: .9rem; color: var(--lapis); background: none; border: 0; padding: 6px 0; cursor: pointer; }
+  :global(.nb-title) { width: 100%; box-sizing: border-box; font: inherit; font-family: var(--f-text); font-size: 1.6rem; font-weight: 700; color: var(--ink); background: none; border: 0; border-bottom: 1px solid transparent; padding: 4px 0; margin-bottom: 6px; }
+  :global(.nb-title:focus) { outline: none; border-bottom-color: var(--lapis); }
+  :global(.nb-title::placeholder) { color: var(--muted); opacity: .7; }
+  :global(.nb-meta) { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+  :global(.nb-meta label) { display: inline-flex; gap: 6px; align-items: center; font-size: .88rem; color: var(--muted); }
+  :global(.nb-meta input), :global(.nb-meta select) { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 4px 8px; min-height: 36px; }
+  :global(.nb-reftitle) { margin: 0 0 8px !important; } :global(.nb-reftitle a) { text-decoration: none; }
+  :global(.nb-verse) { margin: 0 0 14px; padding-left: 12px; border-left: 3px solid var(--rule); font-family: var(--f-text); color: var(--muted); line-height: 1.55; }
+  :global(.nb-verse cite) { font-family: var(--f-ui); font-style: normal; font-size: .8rem; }
+  :global(.nb-main .rte-area) { min-height: 16em; font-size: 1.02rem; }
+  :global(.nb-tagedit) { margin-top: 14px; }
+  :global(.nb-tagedit .sn-label) { display: block; font-weight: 600; font-size: .82rem; color: var(--muted); margin-bottom: 6px; }
+  :global(.nb-tagedit .sn-tags) { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  :global(.nb-tagedit .chip-tag) { display: inline-flex; align-items: center; gap: 4px; font-size: .8rem; background: var(--tint); border-radius: 999px; padding: 3px 4px 3px 10px; }
+  :global(.nb-tagedit .chip-tag button) { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 1rem; line-height: 1; padding: 0 4px; }
+  :global(.nb-tagedit .sn-taginput) { font: inherit; font-size: .9rem; width: 100%; max-width: 360px; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--ink); }
+  :global(.nb-status) { font-size: .78rem; color: var(--muted); min-height: 1.2em; margin: 10px 0 0; }
+  :global(.nb-status.err) { color: var(--rubric); font-weight: 600; }
+  @media (max-width: 820px) {
+    :global(.nb) { grid-template-columns: 1fr; gap: 18px; }
+    :global(.nb-side) { position: static; }
+    :global(.nb.nb-editing .nb-side) { display: none; }
+    :global(.nb-nav ul) { display: flex; flex-wrap: wrap; gap: 6px; }
+    :global(.nb-navbtn) { width: auto; border: 1px solid var(--rule); border-radius: 999px; padding: 6px 12px; }
+    :global(.nb-navhead) { flex-basis: 100%; }
+    :global(.nb-hint), :global(.nb-tip) { flex-basis: 100%; }
+  }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; font-family: var(--f-ui); margin: 16px 0 4px; }
+  .prev { display: inline-flex; gap: 6px; align-items: center; color: var(--muted); font-size: .88rem; }
+  .prev select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 4px 8px; min-height: 36px; }
+  :global(.studyp .gbtn) { font: inherit; font-size: .88rem; color: var(--lapis); background: none; border: 1px solid var(--rule); border-radius: 10px; padding: 6px 12px; min-height: 38px; cursor: pointer; display: inline-flex; align-items: center; }
+  :global(.studyp .gbtn:hover) { border-color: var(--lapis); }
+  :global(.studyp .gbtn.danger) { color: var(--rubric); }
+  .plans { font-family: var(--f-ui); max-width: 90ch; margin-bottom: 1rem; }
+  :global(.plans .small) { font-size: .85rem; color: var(--muted); }
+  :global(.planpick) { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+  :global(.planpick label) { display: inline-flex; gap: 6px; align-items: center; font-size: .9rem; color: var(--muted); }
+  :global(.planpick select), :global(.planpick input) { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 4px 8px; min-height: 38px; }
+  :global(.planhead) { margin: 0 0 6px; }
+  :global(.pbar) { height: 8px; border-radius: 4px; background: linear-gradient(to right, var(--lapis) var(--w), var(--tint) var(--w)); margin-bottom: 10px; }
+  :global(.plandays) { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 2px; }
+  :global(.plandays li) { display: grid; grid-template-columns: 28px 8rem 1fr; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 8px; }
+  :global(.plandays li.today) { background: var(--tint); font-weight: 600; }
+  :global(.plandays input) { width: 18px; height: 18px; accent-color: var(--lapis); }
+  :global(.plandays a) { text-decoration: none; }
+  :global(.plandays .dlab) { color: var(--muted); font-size: .85rem; }
+  @media (max-width: 560px) { :global(.plandays li) { grid-template-columns: 28px 1fr; } :global(.plandays .dlinks) { grid-column: 2; } }
+  .msg { font-family: var(--f-ui); font-size: .85rem; color: var(--muted); min-height: 1.2em; }
+  .empty { font-family: var(--f-ui); color: var(--muted); }
+  :global(.studyp h2) { margin-top: 1.6rem; }
+  :global(.studyp .list) { list-style: none; padding: 0; margin: 0; max-width: 90ch; }
+  :global(.studyp .list li) { padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  :global(.studyp .ref) { font-family: var(--f-ui); font-weight: 600; text-decoration: none; }
+  :global(.studyp .vt) { margin: 4px 0 0; color: var(--muted); }
+  :global(.studyp .note) { margin: 6px 0 0; white-space: pre-wrap; }
+  :global(.studyp .tags) { margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  :global(.studyp .chip) { font-family: var(--f-ui); font-size: .8rem; background: var(--tint); border: 1px solid transparent; border-radius: 999px; padding: 3px 10px; color: var(--ink); cursor: default; }
+  :global(.studyp button.chip) { cursor: pointer; min-height: 30px; }
+  :global(.studyp button.chip.on) { border-color: var(--lapis); color: var(--lapis); }
+  :global(.studyp .tagbar) { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0 10px; }
+  :global(.studyp .tagbar .lab) { font-family: var(--f-ui); font-size: .82rem; color: var(--muted); margin-right: 4px; }
+  :global(.studyp .hlhead) { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; font-family: var(--f-ui); }
+  :global(.studyp .hlname) { font: inherit; font-weight: 600; color: var(--ink); background: transparent; border: 1px dashed var(--rule); border-radius: 8px; padding: 4px 8px; min-width: 10ch; }
+  :global(.studyp .hlhead .n) { color: var(--muted); font-size: .85rem; }
+  :global(.studyp .dot) { width: 16px; height: 16px; border-radius: 50%; display: inline-block; }
+  :global(.studyp .dot[data-c="giallo"]) { background: #f2d43a; } :global(.studyp .dot[data-c="verde"]) { background: #6cc072; }
+  :global(.studyp .dot[data-c="azzurro"]) { background: #6cb0ea; } :global(.studyp .dot[data-c="rosa"]) { background: #ee8fbd; }
+  :global(.studyp .dot[data-c="arancio"]) { background: #f4ac64; } :global(.studyp .dot[data-c="viola"]) { background: #b08ee6; }
+</style>

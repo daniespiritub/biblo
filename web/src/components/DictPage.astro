@@ -1,0 +1,126 @@
+---
+// Dizionario biblico storico: una sola pagina per lingua; l'indice e le voci si scaricano nel browser.
+import { dictionaries, type Lang } from "../lib/data";
+import { url } from "../lib/i18n";
+import { CT } from "../lib/com-i18n";
+
+const { lang } = Astro.props as { lang: Lang };
+const T = CT[lang];
+const ds = dictionaries();
+const cfg = { lang, base: url.bible(lang) };
+---
+<div class="wrap dictp">
+  <h1>{T.title}</h1>
+  <p class="lede">{T.lede}</p>
+  <p class="dp-src">
+    {ds.map((d, i) => (<>{i > 0 && " · "}<span title={d.descrizione[lang]}>{d.titolo[lang]} <span class="muted">({d.data_testo[lang]})</span></span></>))}
+    {" — "}<a href={url.sources(lang)}>{T.sourcesLink}</a>
+  </p>
+  <details class="dp-notice"><summary>ⓘ</summary><p>{T.notice}</p></details>
+  <div class="dp-search">
+    <input type="search" id="dq" placeholder={T.search} aria-label={T.search} autocomplete="off" spellcheck="false" lang="en" />
+    <span id="dn" class="dp-n" aria-live="polite"></span>
+  </div>
+  <nav class="dp-letters" aria-label={T.letters}>
+    {"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((l) => <button type="button" data-l={l}>{l}</button>)}
+  </nav>
+  <div class="dp-main">
+    <ul id="dl" class="dp-list" lang="en"></ul>
+    <section id="de" class="dp-entry" hidden></section>
+  </div>
+  <script type="application/json" id="dpcfg" set:html={JSON.stringify(cfg).replace(/</g, "\\u003c")} />
+</div>
+
+<script>
+  import { CT } from "../lib/com-i18n";
+  import { dictTitle } from "../lib/dict";
+  import { sourcesList, dictEntry, fixRefs, clamp } from "../scripts/comdict";
+  import { wireRefs, ED_T, type RefCtx } from "../scripts/editor";
+
+  const C = JSON.parse(document.getElementById("dpcfg")!.textContent!) as { lang: "it" | "es"; base: string };
+  const T = CT[C.lang];
+  const q = document.getElementById("dq") as HTMLInputElement, n = document.getElementById("dn")!;
+  const list = document.getElementById("dl")!, entry = document.getElementById("de")!;
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
+    const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x;
+  };
+  const ctx: RefCtx = {
+    lang: C.lang, base: C.base, T: ED_T[C.lang],
+    ed: () => { try { return localStorage.getItem("xrpreview") || (C.lang === "it" ? "diodati" : "rv1909"); } catch { return C.lang === "it" ? "diodati" : "rv1909"; } },
+  };
+  wireRefs(entry, ctx);
+  let rows: [string, string, string][] = [];
+  const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+  function showList(items: [string, string, string][], label: string) {
+    list.replaceChildren();
+    n.textContent = label;
+    for (const [k, t, ids] of items.slice(0, 400)) {
+      const li = el("li");
+      const a = el("a", undefined, t); a.href = "#" + encodeURIComponent(k);
+      li.append(a, el("span", "dp-ids", ids.split(",").length > 1 ? `· ${ids.split(",").length}` : ""));
+      list.append(li);
+    }
+    if (!items.length && label) list.append(el("li", "dp-empty", T.empty));
+  }
+  function search() {
+    const v = norm(q.value);
+    if (!v) { showList([], ""); return; }
+    const starts = rows.filter((r) => r[0].startsWith(v));
+    const inside = rows.filter((r) => !r[0].startsWith(v) && r[0].includes(v));
+    const all = [...starts, ...inside];
+    showList(all, T.results(all.length) || " ");
+  }
+  async function openKey(key: string) {
+    entry.hidden = false;
+    entry.replaceChildren(el("p", "dp-loading", T.loading));
+    const [src, items] = await Promise.all([sourcesList(), dictEntry(key)]);
+    entry.replaceChildren();
+    const top = el("div", "dp-top");
+    const back = el("button", "linkbtn", "← " + T.back); back.type = "button";
+    back.onclick = () => { history.replaceState(null, "", location.pathname); entry.hidden = true; q.focus(); };
+    top.append(back);
+    entry.append(top);
+    if (!items.length) { entry.append(el("p", "dp-empty", T.empty)); return; }
+    entry.append(el("h2", undefined, dictTitle(items[0][1])));
+    for (const [id, h, html] of items) {
+      const sr = src.get(id);
+      const art = el("article", "cd-art");
+      const hd = el("header", "cd-h");
+      hd.append(el("strong", undefined, sr ? sr[4][C.lang] : id), el("span", "cd-date", sr ? sr[5][C.lang] : ""));
+      const txt = el("div", "cd-text rich"); txt.lang = "en"; txt.innerHTML = html; fixRefs(txt, C.base);
+      art.append(hd, txt); entry.append(art);
+      clamp(txt, T.more, T.less);
+      void h;
+    }
+    entry.scrollIntoView({ block: "start" });
+  }
+  const fromHash = () => { const k = decodeURIComponent(location.hash.slice(1)); if (k) openKey(k); else entry.hidden = true; };
+  window.addEventListener("hashchange", fromHash);
+  q.addEventListener("input", search);
+  document.querySelectorAll<HTMLButtonElement>(".dp-letters button").forEach((b) => {
+    b.onclick = () => { q.value = ""; const l = b.dataset.l!.toLowerCase(); const it = rows.filter((r) => r[0].startsWith(l)); showList(it, `${b.dataset.l} · ${T.results(it.length)}`); };
+  });
+  fetch("/dizionario-indice.json").then((r) => r.json()).then((d) => { rows = d; search(); fromHash(); });
+</script>
+
+<style>
+  .dp-src { font-family: var(--f-ui); font-size: .82rem; color: var(--muted); max-width: 90ch; }
+  .dp-notice { font-family: var(--f-ui); font-size: .85rem; color: var(--muted); margin: 6px 0 14px; }
+  .dp-notice summary { cursor: pointer; width: max-content; }
+  .dp-search { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .dp-search input { font: inherit; font-family: var(--f-ui); font-size: 1rem; width: min(100%, 28rem); padding: 10px 14px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); color: var(--ink); }
+  .dp-n { font-family: var(--f-ui); font-size: .85rem; color: var(--muted); }
+  .dp-letters { display: flex; flex-wrap: wrap; gap: 4px; margin: 12px 0 16px; }
+  .dp-letters button { font: inherit; font-family: var(--f-ui); font-size: .85rem; width: 34px; height: 34px; border: 1px solid var(--rule); border-radius: 8px; background: none; color: var(--lapis); cursor: pointer; }
+  .dp-letters button:hover { border-color: var(--lapis); background: var(--tint); }
+  .dp-main { display: grid; grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .dp-list { list-style: none; margin: 0; padding: 0; columns: 1; max-height: 70vh; overflow: auto; font-family: var(--f-ui); font-size: .92rem; }
+  .dp-list:empty { display: none; }
+  .dp-list li { padding: 3px 0; }
+  .dp-list a { text-decoration: none; }
+  .dp-ids { color: var(--muted); font-size: .75rem; margin-left: 4px; }
+  .dp-entry h2 { margin: 6px 0 12px; }
+  .dp-top { font-family: var(--f-ui); }
+  @media (max-width: 760px) { .dp-main { grid-template-columns: 1fr; } .dp-list { max-height: 40vh; } }
+</style>

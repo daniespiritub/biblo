@@ -1,0 +1,11 @@
+data/raw/
+data/build/
+web/node_modules/
+web/dist/
+web/.astro/
+__pycache__/
+
+# Non pubblicati: pagine web di terzi salvate come prova e strumenti di lavoro interni
+data/biblioteca/evidenze/*.html
+data/biblioteca/*_catalogo.tsv
+data/biblioteca/verifica.py

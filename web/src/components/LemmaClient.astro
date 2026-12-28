@@ -1,0 +1,173 @@
+---
+// Scheda di un lemma disegnata nel browser: una sola pagina per lingua, che legge l'id dall'indirizzo
+// (/it/lessico/G3972/) e i dati dal file /lessico-dati/<n>.json. Stesso contenuto della scheda statica
+// precedente: glosse, forme, distribuzione, definizione, concordanza.
+// Motivo: ~29.000 pagine statiche superavano il limite di file dell'hosting gratuito.
+import Base from "../layouts/Base.astro";
+import { books, bookSlug, sourceById, type Lang } from "../lib/data";
+import { url } from "../lib/i18n";
+import { L } from "../lib/lex-i18n";
+
+const { lang } = Astro.props as { lang: Lang };
+const lx = L[lang];
+const other: Lang = lang === "it" ? "es" : "it";
+const cfg = {
+  lang, other,
+  books: Object.fromEntries(books().map((b) => [b.osis, [b.nome[lang], bookSlug(b), b.capitoli]])),
+  order: books().map((b) => b.osis),
+  bible: url.bible(lang), lexicon: url.lexicon(lang), search: url.search(lang),
+  otherBase: url.lexicon(other),
+  credits: { heb: ["wlc", "tbesh", "bdb"].map((s) => sourceById(s).attribuzione).join(". "), grc: ["morphgnt", "tbesg"].map((s) => sourceById(s).attribuzione).join(". ") },
+};
+const noJs = { it: "Questa scheda si costruisce nel browser: serve JavaScript. Il lemma si può cercare anche dalla pagina di ricerca.", es: "Esta ficha se construye en el navegador: hace falta JavaScript. El lema también se puede buscar desde la página de búsqueda." }[lang];
+const notFound = { it: "Questo lemma non esiste nel lessico.", es: "Este lema no existe en el léxico." }[lang];
+---
+<Base lang={lang} title={lx.title} description={lx.title} alt={url.lexicon(other)} section="lexicon">
+  <div class="wrap lemma" id="lemma" data-notfound={notFound} data-loading={lang === "it" ? "Caricamento…" : "Cargando…"}>
+    <p class="eyebrow"><a href={url.lexicon(lang)}>{lx.title}</a></p>
+    <noscript><p>{noJs} <a href={url.search(lang)}>{lang === "it" ? "Cerca" : "Buscar"}</a></p></noscript>
+    <p class="small" id="lm-status"></p>
+  </div>
+  <script type="application/json" id="lmcfg" set:html={JSON.stringify(cfg).replace(/</g, "\\u003c")} />
+</Base>
+
+<script>
+  import { L } from "../lib/lex-i18n";
+  import { S } from "../lib/search-i18n";
+  import { decodeGreek, decodeHebrew } from "../lib/morph";
+  import { shardOf } from "../lib/shard";
+
+  type Occ = [string, number, string, string, string, number, [number, string]?];
+  const C = JSON.parse(document.getElementById("lmcfg")!.textContent!);
+  const lang: "it" | "es" = C.lang;
+  const lx = L[lang] as any;
+  const root = document.getElementById("lemma")!;
+  const status = document.getElementById("lm-status")!;
+  const esc = (s: string) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+  // id dall'indirizzo: /it/lessico/G3972/
+  const id = decodeURIComponent(location.pathname.replace(/\/+$/, "").split("/").pop() || "");
+  status.textContent = root.dataset.loading!;
+
+  fetch(`/lessico-dati/${shardOf(id)}.json`).then((r) => r.json()).then((all) => {
+    const e = all[id];
+    if (!e) { status.textContent = root.dataset.notfound!; return; }
+    render(e);
+  }).catch(() => { status.textContent = root.dataset.notfound!; });
+
+  function render(e: any) {
+    const heb = !!e.heb, LG = heb ? "he" : "grc", DIR = heb ? "rtl" : "ltr";
+    const decode = (c: string) => (heb ? decodeHebrew(c, lang) : decodeGreek(c, lang));
+    const B = C.books as Record<string, [string, string, number]>;
+    const stdOf = (o: Occ): [number, string] => o[6] ?? [o[1], o[2]];
+    const chapterUrl = (b: string, c: number) => `${C.bible}${B[b][1]}/${c}/`;
+    const href = (o: Occ) => { const [c, v] = stdOf(o); return `${chapterUrl(o[0], c)}#v${v}`; };
+    const vlab = (o: Occ) => `${o[1]},${o[2] === "tit" ? lx.titleShort : o[2]}`;
+
+    // titolo, lingua alternativa
+    const title = `${e.lemma}${e.tr ? ` (${e.tr})` : ""}`;
+    document.title = `${title} · ${document.title}`;
+    document.querySelectorAll<HTMLAnchorElement>('a.lang, link[rel="alternate"]').forEach((a) => a.setAttribute("href", C.otherBase + encodeURIComponent(id) + "/"));
+
+    // forme
+    const formOf = (t: string) => (heb ? t.normalize("NFD").replace(/[֑-ֽ֯]/g, "").normalize("NFC") : t);
+    const fm = new Map<string, { form: string; code: string; n: number }>();
+    for (const o of e.occ as Occ[]) {
+      const k = `${formOf(o[3])}|${o[4]}`;
+      const f = fm.get(k) ?? { form: formOf(o[3]), code: o[4], n: 0 };
+      f.n++; fm.set(k, f);
+    }
+    const forms = [...fm.values()].sort((a, z) => z.n - a.n || a.form.localeCompare(z.form, heb ? "he" : "el"));
+    // distribuzione
+    const per = new Map<string, number>();
+    for (const o of e.occ as Occ[]) per.set(o[0], (per.get(o[0]) ?? 0) + 1);
+    const dist = (C.order as string[]).filter((b) => per.has(b)).map((b) => ({ b, n: per.get(b)! }));
+    const maxN = Math.max(...dist.map((d) => d.n));
+    const MODE = e.n <= 300 ? "kwic" : e.n <= 1500 ? "list" : "compact";
+    const kwAt = new Map<Occ, string>(); (e.occ as Occ[]).forEach((o, i) => e.kw && kwAt.set(o, e.kw[i]));
+
+    const defHtml = (h: string) => h.replace(/<a data-ref="([1-3]?[A-Za-z]+)\.(\d+)\.(\d+)">/g, (_m, b, c, v) =>
+      B[b] && Number(c) <= B[b][2] ? `<a href="${chapterUrl(b, Number(c))}#v${v}">` : "<a>");
+    const bdbStatus = (key: string) => (key.startsWith("BDB|") ? key.slice(4) : "");
+    const defSrc = (h: string, key = "") => bdbStatus(key) ? `${lx.defBDB} ${lx.bdbState[bdbStatus(key)] ?? bdbStatus(key)}` : /\(ML\)\s*$/.test(h) ? lx.defML : /\(AS\)\s*$/.test(h) ? lx.defAS : lx.defStep;
+    const reviewed = e[lang];
+    const search = `${C.search}#${new URLSearchParams({ ed: heb ? "wlc" : "sblgnt", c: JSON.stringify([{ l: id, ll: `${e.lemma} (${id})`, f: {} }]) })}`;
+    const inCorpus = heb ? lx.inWLC : lx.inSBLGNT;
+
+    let h = `<h1><span lang="${LG}" dir="${DIR}">${esc(e.lemma)}</span>${e.tr ? `<span class="tr">${esc(e.tr)}</span>` : ""}</h1>
+      <p class="meta">${e.strong ? `<span>${esc(lx.strong)}: ${esc(e.strong.join(", "))}</span>` : ""}<span>${esc(lx.occurrences(e.n))} ${esc(inCorpus)}</span></p>
+      <p><a class="searchlink" href="${esc(search)}">${esc(S[lang].searchLemma)} →</a></p>
+      <section class="glosses">
+        <div class="panel"><h2>${esc(lx.gloss)}</h2>${reviewed
+          ? `<p class="g">${esc(reviewed.g)}</p>${reviewed.nota ? `<p>${esc(reviewed.nota)}</p>` : ""}<p class="small">${esc(lx.reviewedBy(reviewed.rev, reviewed.data))}</p>`
+          : `<p class="pending">${esc(lx.glossPending)}</p><p class="small">${esc(lx.glossPendingWhy)}</p>`}</div>
+        <div class="panel"><h2>${esc(lx.enRef)}</h2>${e.en ? `<p class="g" lang="en">${esc(e.en.join("; "))}</p>` : `<p class="pending">${esc(lx.noEn)}</p>`}
+          ${e.forma_en ? `<p class="small">${esc(lx.otherSpelling(e.forma_en))}</p>` : ""}<p class="small">${esc(lx.enRefNote)}</p></div>
+      </section>
+      <h2>${esc(lx.forms)}</h2>
+      <div class="scroll"><table class="forms"><thead><tr><th>${esc(lx.form)}</th><th>${esc(lx.analysis)}</th><th class="num">n</th></tr></thead><tbody>
+        ${forms.map((f) => `<tr><td lang="${LG}" dir="${DIR}" class="${LG}">${esc(f.form)}</td><td>${esc(decode(f.code))}</td><td class="num">${f.n}</td></tr>`).join("")}
+      </tbody></table></div>
+      <h2>${esc(lx.distribution)}</h2>
+      <ul class="dist">${dist.map((d) => `<li><a href="#b-${d.b}">${esc(B[d.b][0])}</a><span class="bar" style="--w:${Math.max(2, Math.round((d.n / maxN) * 100))}%"></span><span class="num">${d.n}</span></li>`).join("")}</ul>`;
+    if (e.def?.length) {
+      h += `<details class="def"${e.def.length === 1 && e.def[0][1].length < 4000 ? " open" : ""}><summary><h2>${esc(heb ? lx.definitionHe : lx.definition)}</h2></summary>
+        ${e.def.map(([st, d]: [string, string]) => `<div class="defbody" lang="en">${e.def.length > 1 ? `<p class="small">${esc(st)}</p>` : ""}${defHtml(d)}<p class="small">${esc(defSrc(d, st))}</p></div>`).join("")}</details>`;
+    } else if (heb) h += `<p class="small">${esc(lx.noHebDefNow)}</p>`;
+    h += `<h2>${esc(lx.concordance)}</h2>${MODE === "compact" ? `<p class="small">${esc(lx.concordanceCompact)}</p>` : ""}`;
+    for (const { b } of dist) {
+      const occ = (e.occ as Occ[]).filter((o) => o[0] === b);
+      h += `<section class="cbook" id="b-${b}"><h3>${esc(B[b][0])} <span class="num muted">${occ.length}</span></h3>`;
+      if (MODE === "kwic") h += `<ol class="kwic">${occ.map((o) => `<li><a href="${href(o)}">${vlab(o)}</a> <span lang="${LG}" dir="${DIR}" class="${LG}">${kwAt.get(o) ?? esc(o[3])}</span></li>`).join("")}</ol>`;
+      else if (MODE === "list") h += `<p class="refs">${occ.map((o) => `<a href="${href(o)}" title="${esc(decode(o[4]))}">${vlab(o)}</a> <bdi lang="${LG}" class="${LG}">${esc(o[3])}</bdi>; `).join("")}</p>`;
+      else {
+        const byC = new Map<number, number>();
+        for (const o of occ) byC.set(stdOf(o)[0], (byC.get(stdOf(o)[0]) ?? 0) + 1);
+        h += `<p class="refs">${[...byC.entries()].map(([c, n]) => `<a href="${chapterUrl(b, c)}">${c}</a> (${n}); `).join("")}</p>`;
+      }
+      h += `</section>`;
+    }
+    h += `<p class="small src">${esc(heb ? lx.analysisSrcHe : lx.analysisSrc)} ${esc(heb ? C.credits.heb : C.credits.grc)}.</p>`;
+    status.remove();
+    root.insertAdjacentHTML("beforeend", h);
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }
+</script>
+
+<style is:global>
+  .lemma h1 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+  .lemma h1 [lang="grc"] { font-family: var(--f-grc); }
+  .lemma .tr { font-family: var(--f-ui); font-size: 1.1rem; font-weight: 400; font-style: italic; color: var(--muted); }
+  .lemma .meta { display: flex; flex-wrap: wrap; gap: 6px 20px; font-family: var(--f-ui); font-size: .9rem; color: var(--muted); }
+  .lemma .glosses { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 18px; }
+  .lemma .glosses h2 { font-size: .8rem; font-family: var(--f-ui); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; }
+  .lemma .glosses .g { font-size: 1.2rem; margin: 0 0 6px; }
+  .lemma .pending { font-style: italic; color: var(--muted); margin: 0 0 6px; }
+  .lemma .small { font-family: var(--f-ui); font-size: .82rem; color: var(--muted); max-width: 75ch; }
+  .lemma .grc { font-family: var(--f-grc); }
+  .lemma .he { font-family: var(--f-he); font-size: 1.15em; }
+  .lemma h1 [lang="he"] { font-family: var(--f-he); }
+  .lemma .kwic .he { display: block; text-align: right; line-height: 1.9; }
+  .lemma .num { font-variant-numeric: tabular-nums; text-align: right; }
+  .lemma .muted { color: var(--muted); font-weight: 400; font-size: .85em; }
+  .lemma .forms { font-family: var(--f-ui); font-size: .9rem; }
+  .lemma .forms td.grc { font-size: 1.05rem; }
+  .lemma .dist { list-style: none; padding: 0; display: grid; gap: 4px; max-width: 640px; font-family: var(--f-ui); font-size: .88rem; }
+  .lemma .dist li { display: grid; grid-template-columns: 11rem 1fr 3rem; gap: 10px; align-items: center; }
+  .lemma .dist .bar { height: 8px; border-radius: 4px; background: linear-gradient(to right, var(--lapis) var(--w), var(--tint) var(--w)); }
+  .lemma .def { margin-top: 1.5rem; }
+  .lemma .def summary { cursor: pointer; }
+  .lemma .def summary h2 { display: inline; }
+  .lemma .defbody { max-width: 80ch; line-height: 1.6; margin-top: 8px; }
+  .lemma .defbody [lang="he"] { font-family: var(--f-he); font-size: 1.15em; }
+  .lemma .defbody .sense { display: block; margin-left: 1rem; }
+  .lemma .cbook h3 { font-family: var(--f-ui); font-size: 1rem; margin: 1.2rem 0 .4rem; }
+  .lemma .kwic { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; max-width: 90ch; }
+  .lemma .kwic a { font-family: var(--f-ui); font-size: .82rem; font-weight: 600; text-decoration: none; margin-right: .4em; }
+  .lemma .kwic mark { background: color-mix(in srgb, var(--lapis) 22%, transparent); color: inherit; border-radius: 3px; padding: 0 2px; }
+  .lemma .refs { max-width: 90ch; line-height: 1.9; }
+  .lemma .refs a { font-family: var(--f-ui); font-size: .85rem; text-decoration: none; }
+  .lemma .src { margin-top: 2rem; }
+  .lemma .searchlink { font-family: var(--f-ui); font-weight: 600; text-decoration: none; display: inline-flex; min-height: 40px; align-items: center; }
+  @media (max-width: 520px) { .lemma .dist li { grid-template-columns: 7.5rem 1fr 2.5rem; } }
+</style>

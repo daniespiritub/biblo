@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="112" fill="#2a4a96"/>
+<g transform="translate(256 268) scale(.84) translate(-256 -330)"><g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M196 186 Q163.7 155.9 124.2 173.5 M196 186 Q164.1 139.1 125.1 139.0 M196 186 Q176.3 123.6 152.2 107.3 M196 186 Q196.0 117.2 196.0 94.3 M196 186 Q215.7 123.6 239.8 107.3 M196 186 Q227.9 139.1 266.9 139.0 M196 186 Q228.3 155.9 267.8 173.5" stroke="#dbe6ff" stroke-width="9"/><circle cx="124.2" cy="173.5" r="8" fill="#dbe6ff" stroke="none"/><circle cx="125.1" cy="139.0" r="8" fill="#dbe6ff" stroke="none"/><circle cx="152.2" cy="107.3" r="8" fill="#dbe6ff" stroke="none"/><circle cx="196.0" cy="94.3" r="8" fill="#dbe6ff" stroke="none"/><circle cx="239.8" cy="107.3" r="8" fill="#dbe6ff" stroke="none"/><circle cx="266.9" cy="139.0" r="8" fill="#dbe6ff" stroke="none"/><circle cx="267.8" cy="173.5" r="8" fill="#dbe6ff" stroke="none"/>
+  <path d="M196 420 V190" stroke="#ffffff" stroke-width="36"/>
+  <circle cx="274" cy="342" r="78" stroke="#ffffff" stroke-width="36"/>
+  <path d="M118 462 Q152.5 448 187.0 462 Q221.5 476 256.0 462 Q290.5 448 325.0 462 Q359.5 476 394.0 462" stroke="#8fe0c8" stroke-width="20"/>
+  <path d="M166 494 Q196.0 484 226.0 494 Q256.0 504 286.0 494 Q316.0 484 346.0 494" stroke="#8fe0c8" stroke-width="14" opacity=".75"/>
+</g></g>
+</svg>

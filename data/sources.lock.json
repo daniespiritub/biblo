@@ -1,0 +1,671 @@
+{
+  "wlc:path": {
+    "commit": "db6c5c9b46b8f39346f10915ddb1a70dcd429901",
+    "sha256": "cf3055bf4b73f365a6829d1a4420c1a9c21a255ff302b379b15485fabd188795"
+  },
+  "sblgnt:path": {
+    "commit": "1c804c41b98a92f4d3be04260d2e03e4cf7654fc",
+    "sha256": "379b747169bcb23b4d84493ef80f003f0275e57233498cb1e90d0c4ce9c6a706"
+  },
+  "sblgnt:apparato": {
+    "commit": "1c804c41b98a92f4d3be04260d2e03e4cf7654fc",
+    "sha256": "4b9fc6fe501437fb01b10d6d5a1766c2ee8011d9fe1356eabae64aee90b913e0"
+  },
+  "diodati": {
+    "url": "https://ebible.org/Scriptures/ita1885_usfm.zip",
+    "sha256": "c40cc75764ca14f3c4d1dfcb616de87455766b33f54042517f5522db7d3e50db"
+  },
+  "riveduta": {
+    "url": "https://ebible.org/Scriptures/ita1927_usfm.zip",
+    "sha256": "88d745322dee1a05796749f4da3821fed9ec8aa739d2b657569fd62d5e2075aa"
+  },
+  "rv1909": {
+    "url": "https://ebible.org/Scriptures/spaRV1909_usfm.zip",
+    "sha256": "25da82e20aafba5a1c4e7bc3ab4805e098a72fcbe2ded4c05dc17539c9e7dfc1"
+  },
+  "tvtms:path": {
+    "commit": "5de0a47f35f0fc13dfe1430d104e5db8a4285f9c",
+    "sha256": "4724bb0e32e95a34ddff7444313285adfc0b97137f742dc48b694e540c3e2b8a"
+  },
+  "morphgnt:path": {
+    "commit": "aaed91e57c8e4a8dc9a2383e129ca5e75fe6393d",
+    "sha256": "7cc06b0199fbe9b44d150833fc6f4ac9ef03372eb0a1cb3e0d329202b4a3e0f8"
+  },
+  "tbesg:path": {
+    "commit": "5de0a47f35f0fc13dfe1430d104e5db8a4285f9c",
+    "sha256": "5f95a1956527facca2d21e46210a4ce53c9101083bae88ad112a1fa2dbe65fe1"
+  },
+  "tbesh:path": {
+    "commit": "5de0a47f35f0fc13dfe1430d104e5db8a4285f9c",
+    "sha256": "d15440b209e8b1649f302558667304d4cccd4f719d16c6a08c4a37d0c7d2744f"
+  },
+  "openbible": {
+    "url": "https://a.openbible.info/data/cross-references.zip",
+    "sha256": "eb555c29fd4e27c1c6bde5c8271a20147e834ba9dcdba93101ae8b36aca49192"
+  },
+  "cntr:path": {
+    "commit": "4e743a41a4b2ca010ece53229cd272aa59b1efe6",
+    "sha256": "abf99dfa4a9ebbb3d1010f408b0ad4fed005367a683c2be8f5a971fbe322bf1f"
+  },
+  "ntvmr": {
+    "api": "https://ntvmr.uni-muenster.de/community/vmr/api/metadata/liste/search/",
+    "manoscritti": 130,
+    "sha256": "ddc7c38556b3d5751d1fb135991a53a9c5bdb653fd01882a19c78fc236481a31"
+  },
+  "tsk": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/TSK.zip",
+    "sha256": "6784c7099465995a8e66f02ead82b0bca66603c1bdeaf8332949774b7bfd4293"
+  },
+  "bdb:path": {
+    "commit": "21c9add13bc727d3a951361778e97e3ff7afd1ce",
+    "sha256": "53be0ecb3997d85984cbd4293049441bb5b7aabbdf84517b26af83b06c0f643e"
+  },
+  "eusebio:path": {
+    "commit": "e3df5c9aa6c0398f009e68117fd89f55bc11625c",
+    "sha256": "5cf0673d5a5d66052127ee29de7aab06bcbca21a851c8355da55d69d793ae98e"
+  },
+  "pdt": {
+    "url": "https://ebible.org/Scriptures/spapddpt_usfm.zip",
+    "sha256": "85473738b5923e066e782b950bfc17dc286d4186ad278fb6bf5e85d93e952c7e"
+  },
+  "librivox": {
+    "query": [
+      "title=^Bible (Reina",
+      "title=^Primer Libro de los Reyes"
+    ],
+    "audiolibri": 56,
+    "sha256": "45907a7353e106162d1df2a0591c8201a5f49f0d7c4cae6f0ac28ca12824a01b"
+  },
+  "lxxbrenton": {
+    "url": "https://ebible.org/Scriptures/grcbrent_usfm.zip",
+    "sha256": "a3c01a5facdc49ae7d10663919c3f9207062a0d7b0b77338e80885ba26163576"
+  },
+  "rp2018": {
+    "url": "https://ebible.org/Scriptures/grcmt_usfm.zip",
+    "sha256": "0e06b0b22b20924e500e798083cec2aa43e6fcea2f78a341035937dfad8709ff"
+  },
+  "patr1904": {
+    "url": "https://ebible.org/Scriptures/grcbyz_usfm.zip",
+    "sha256": "3275c77dbca8f6b81dff1961f31664c04f3e3d199354d89afabd8237cb7c0486"
+  },
+  "tr": {
+    "url": "https://ebible.org/Scriptures/grctr_usfm.zip",
+    "sha256": "f429099c4a13eaf073cb2c42eef5581b20e68d59a301eaedb9bc9310f914674b"
+  },
+  "tisch": {
+    "url": "https://ebible.org/Scriptures/grc-tisch_usfm.zip",
+    "sha256": "29c660ad167f8edcab1d7320e10e40287269df35561e7acb802b6807e81f66a9"
+  },
+  "vulgclem": {
+    "url": "https://ebible.org/Scriptures/latVUC_usfm.zip",
+    "sha256": "9be91c7f2adb3e3d82ded5aaf4d2b6f3f410645f743ea26610c71f531a476606"
+  },
+  "salkinson": {
+    "url": "https://ebible.org/Scriptures/hebsg_usfm.zip",
+    "sha256": "3a9261f05fdfdfa1affa56caddb5cae0c8e4bc4d7131584bfd794419a99c83ab"
+  },
+  "bohairic": {
+    "url": "https://ebible.org/Scriptures/copbhc_usfm.zip",
+    "sha256": "09ddbcfb77bf4844be6a873c0673f4021dfda79be57d391a2433620205e126ff"
+  },
+  "mapm": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/MapM.zip",
+    "sha256": "f51f8e2670f41238f61e2a8f45cd1eec5e43dba78d7ae824880ba93b1c672781"
+  },
+  "nestle1904": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Nestle1904.zip",
+    "sha256": "acdbe9ec236f3d843767ad276cd9b59a5a656dca99e3d0912e41227bde60a3d6"
+  },
+  "srgnt": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/StatResGNT.zip",
+    "sha256": "09073230094833ad47b22b5ed670a818d40ac644a11aa730f9ab7fc14608d24a"
+  },
+  "peshitta": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Peshitta.zip",
+    "sha256": "badce0aa0a9b70a9c81891ed48d5a9e86de1e24d12ad4ad378e060e03cabc7b9"
+  },
+  "wulfila": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Wulfila.zip",
+    "sha256": "e4ef6dbe43d16273edf071d0ce7041ddd34ea031214adb03c000705541d4f3a1"
+  },
+  "vulgsist": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/VulgSistine.zip",
+    "sha256": "4908c8eaa9ff14feda4f60ab550fd8a3a6d591aebfa3a4fcd7b3cb6b6b426886"
+  },
+  "sahidic": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/CopSahHorner.zip",
+    "sha256": "4f074891e60cab8e59cb8ebaa64cb207ae990ae78270df5be290fb0a8e7d2132"
+  },
+  "cslav": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/CSlElizabeth.zip",
+    "sha256": "96705c572eda109fa42203dfd0fbcece54ecbe8a940e568455f4f4051e698652"
+  },
+  "itafb": {
+    "url": "https://ebible.org/Scriptures/itafb_usfm.zip",
+    "sha256": "c3ddbe0f26bc9d784db3a6f0d37be2f328dbd227afbf8d71bbea9c9acb0f3f3f"
+  },
+  "rv1865": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/SpaRV1865.zip",
+    "sha256": "8bd10ab11a415447302fd08796fd46ccce01d64c06ada7174159ef00a21c5596"
+  },
+  "rv1858nt": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/SpaVNT.zip",
+    "sha256": "c47764c3a3f5502afd8f5997fb57f9998754d8abeb7ebf634f6442b6aa80d9af"
+  },
+  "scio": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/SpaScioNT.zip",
+    "sha256": "1c14d22f7edc06cf377b2246ef77a13bfa051c8b5c47066d8090b2a28caa3131"
+  },
+  "torresamat": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/SpaTorresAmat1884.zip",
+    "sha256": "b506573f35764599bd257063f3c4da3e6d1df8b596b99440528da11fe6d8a750"
+  },
+  "pdtfull": {
+    "url": "https://ebible.org/Scriptures/spapddpt_usfm.zip",
+    "sha256": "85473738b5923e066e782b950bfc17dc286d4186ad278fb6bf5e85d93e952c7e"
+  },
+  "nbv": {
+    "url": "https://ebible.org/Scriptures/spaonbv_usfm.zip",
+    "sha256": "f20516fbfd0020dda58ee680b7991f920592454b2c8919f4fa2bd1566192cde9"
+  },
+  "vbl": {
+    "url": "https://ebible.org/Scriptures/spavbl_usfm.zip",
+    "sha256": "ba5b7a094d9d61a30c9c07e9e27ea6a430e2799c701086803224af71d514cd1b"
+  },
+  "bes": {
+    "url": "https://ebible.org/Scriptures/spabes_usfm.zip",
+    "sha256": "90798517acbf19e8a9f4439cccd54a7224fbd804853559e904ea1b5b79c62e7e"
+  },
+  "blm": {
+    "url": "https://ebible.org/Scriptures/spablm_usfm.zip",
+    "sha256": "7edcda27c073df1d51400128ddf7b9e66de84868ca231f5d0dbe242f6c797ca5"
+  },
+  "bll": {
+    "url": "https://ebible.org/Scriptures/spabll_usfm.zip",
+    "sha256": "b85982cf023ed31e55394c10c0cbaa0ca7fffee180e6b5218db0a8c0436bd678"
+  },
+  "rvg": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/SpaRVG.zip",
+    "sha256": "ca5e5c9f3f0f9eea7a4989dbbc080e77188408e60bd40e5dbe89f095574332f3"
+  },
+  "twi": {
+    "url": "https://ebible.org/Scriptures/twi_usfm.zip",
+    "sha256": "dfb073f5317e09e827dbab63428cc3ee87757c4d111d7ff4e5188562c29349b4"
+  },
+  "alb": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Alb.zip",
+    "sha256": "94914d39d3ee01295c8f087d587aa2ca4cf0751142617d4e3d2e2ceeb8adbb60"
+  },
+  "arbnav": {
+    "url": "https://ebible.org/Scriptures/arbnav_usfm.zip",
+    "sha256": "44c2ac9d92d4fb721391b7ddf7ea0992339dbce88b6b0375b27b62f089c5ccbb"
+  },
+  "arb-vd": {
+    "url": "https://ebible.org/Scriptures/arb-vd_usfm.zip",
+    "sha256": "28ae47444d5a4eba596c24f27b0898a768283331eb6da476f26ff4579483beff"
+  },
+  "twiasante": {
+    "url": "https://ebible.org/Scriptures/twiasante_usfm.zip",
+    "sha256": "72687605acb843b006eb4006b7e0151e62dc266c09de9b073d7b255f59868e24"
+  },
+  "asmfb": {
+    "url": "https://ebible.org/Scriptures/asmfb_usfm.zip",
+    "sha256": "c30a29264676936dd17825326978f060ccbff47336227041df36e8be31b38c67"
+  },
+  "benirv": {
+    "url": "https://ebible.org/Scriptures/benirv_usfm.zip",
+    "sha256": "75bde7e401ed722396bd02a2c171e343bbdc238113cfa02dd52ae7be2b10dbac"
+  },
+  "cebpinadayag": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/CebPinadayag.zip",
+    "sha256": "dea63c670ffeb815b221ed388c326438786f3858926b1d12844d760215c9a475"
+  },
+  "nya": {
+    "url": "https://ebible.org/Scriptures/nya_usfm.zip",
+    "sha256": "fdeb74b65998355f256d427eff06be142b5989bac01cc34a26ff242635a000df"
+  },
+  "chiuns": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/ChiUns.zip",
+    "sha256": "37fcef08bd3b5f42f5d7b8e0a9326075f9f41e6aa39906711b092f105ae4857e"
+  },
+  "chiun": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/ChiUn.zip",
+    "sha256": "f03e7e5f031521c18fe6dad268d8f5ce0570b4584959c72e3a5f100bfcd38676"
+  },
+  "hrvbib": {
+    "url": "https://ebible.org/Scriptures/hrvbib_usfm.zip",
+    "sha256": "c1508d18c7f3e63a108bdc0311ed2c2a97c316b46fd4cea7efe9435ce44b358c"
+  },
+  "czebkr": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/CzeBKR.zip",
+    "sha256": "06955b86360ef312e8a2ea70c9ea3c252ef8902f65f35fcf487194ea16c8cac1"
+  },
+  "ceslb": {
+    "url": "https://ebible.org/Scriptures/ceslb_usfm.zip",
+    "sha256": "9b35d261a005c0c2d91114d1a6db478350743309e17b44f16acf9cbc05c007e6"
+  },
+  "nldov": {
+    "url": "https://ebible.org/Scriptures/nldov_usfm.zip",
+    "sha256": "7eb034f7940ff73b0df059440b740c9bb263e5809ac05604d6ad7bdf14fd22ad"
+  },
+  "afv2020": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/AFV2020.zip",
+    "sha256": "ac4998bcb1e55fb54c6f3df1d20687a8a50f0d058eac1d8517becb4de07f8b75"
+  },
+  "eng-asv": {
+    "url": "https://ebible.org/Scriptures/eng-asv_usfm.zip",
+    "sha256": "63ca0576725ac651e2d5cb0d3d048e9cabb82864d539e79540fbbbcb85d293de"
+  },
+  "bsb": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/BSB.zip",
+    "sha256": "28d0680ff3204f0ff7e1be819068e88b674c0704c3ac05718e490d6e36ca236a"
+  },
+  "engbbe": {
+    "url": "https://ebible.org/Scriptures/engBBE_usfm.zip",
+    "sha256": "d6ac65cf1c51ff9bdf567c609d1e36d623c325fb69640a589da280731b0b1858"
+  },
+  "eng-brenton": {
+    "url": "https://ebible.org/Scriptures/eng-Brenton_usfm.zip",
+    "sha256": "767dd9c0d0a0838ca798627719fac0ba550af443ee6bb2b466527cef336b3d5e"
+  },
+  "engdby": {
+    "url": "https://ebible.org/Scriptures/engDBY_usfm.zip",
+    "sha256": "36b775d9654f966c3c3b8a97282b7fe1f376e6a08acb8f3135fa768f31d35b70"
+  },
+  "drc": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/DRC.zip",
+    "sha256": "1a7a01a07c6e15d66037aaf97a01877638cc8ba78b8369c39897d979a1bc83fe"
+  },
+  "engemtv": {
+    "url": "https://ebible.org/Scriptures/engemtv_usfm.zip",
+    "sha256": "bca58a94c5af1e66b21d0f68ffb219b49e4b328c3066a7c0673a99ea80252a02"
+  },
+  "murdock": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Murdock.zip",
+    "sha256": "4f0adeba385acbfa37921f66677d4aaf99e23b4e65ca162f122832689036641f"
+  },
+  "jps": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/JPS.zip",
+    "sha256": "87674d9eb1600f63f385f442d53ff57b31dd830fa024450735ed1e9e8f8b8b9d"
+  },
+  "jubilee2000": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Jubilee2000.zip",
+    "sha256": "68053c5b92be88bf07f6376b60cabec104399a4a5bf55b29a7727408dfa400d1"
+  },
+  "eng-kjv": {
+    "url": "https://ebible.org/Scriptures/eng-kjv_usfm.zip",
+    "sha256": "c79e6b124e97010e0019f82f22cbf3e671861adf35c7d604b249934162cf1935"
+  },
+  "leb": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/LEB.zip",
+    "sha256": "e8d18d41e80e912da3e890b822178f2756a6c4356adfd000e8b000b9f7ce9e8b"
+  },
+  "englsv": {
+    "url": "https://ebible.org/Scriptures/englsv_usfm.zip",
+    "sha256": "d0bfa67de6fae31941eaa147c0887632e479bbbd87e68cca35f114a5569bccfc"
+  },
+  "rnkjv": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/RNKJV.zip",
+    "sha256": "5dd0b9d58ca13b3bcdbfac5f8db8346f1558cf34ba3f9c345175eae626f143d6"
+  },
+  "eng-rv": {
+    "url": "https://ebible.org/Scriptures/eng-rv_usfm.zip",
+    "sha256": "7a7cb794d102a9fe17458cf10252aebc4bc8f20fcae35921ff6a38ac38fa914b"
+  },
+  "engtcent": {
+    "url": "https://ebible.org/Scriptures/engtcent_usfm.zip",
+    "sha256": "1e4cf40fc76754da80e1d86a1786de42e1bab2361505844c0986d6a38dc12456"
+  },
+  "webster": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Webster.zip",
+    "sha256": "57644076c5e060adee8dc2481e4cce26ad891464e4b2ef47bc7f688a0da87c3b"
+  },
+  "weymouth": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Weymouth.zip",
+    "sha256": "0903284f71d8ab640ef7847a9347c9543606d0d76306c3ffd098ab93e2b5c35d"
+  },
+  "eng-web": {
+    "url": "https://ebible.org/Scriptures/eng-web_usfm.zip",
+    "sha256": "605690b7eb763809359ebcc0b0e78e839e5ab526a0c93d00475b24a87f13c624"
+  },
+  "ylt": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/YLT.zip",
+    "sha256": "d29610d52efb1979e106dfc21337e8f331e5d421c20836a183ea8656684e0892"
+  },
+  "ewe": {
+    "url": "https://ebible.org/Scriptures/ewe_usfm.zip",
+    "sha256": "cf34db1558c61aa2c177da2b87a8f77eb0b7e5d473901ffd42b9481ad54ce14f"
+  },
+  "pesopv": {
+    "url": "https://ebible.org/Scriptures/pesOPV_usfm.zip",
+    "sha256": "e8f9487a74433344f7c9bbc6d1a622747f784de7cb11ad3c90383aa834fd270c"
+  },
+  "fin": {
+    "url": "https://ebible.org/Scriptures/fin_usfm.zip",
+    "sha256": "cdee3b33996df447e9eb27e8e98d8597e6792504cba1f42ea989d92463fdc696"
+  },
+  "finpr": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/FinPR.zip",
+    "sha256": "a568258b7c809c1ad1c5dc7b3bdb7141d99c643919c77762488e0c83c0009314"
+  },
+  "frajnd": {
+    "url": "https://ebible.org/Scriptures/frajnd_usfm.zip",
+    "sha256": "4a54d0e3ed1eebd189b8d89b165e133b221ccfd3c4f3a08733d9903c13079a34"
+  },
+  "fralsg": {
+    "url": "https://ebible.org/Scriptures/fraLSG_usfm.zip",
+    "sha256": "8a405dbfb9eca3b7c4c22c4247c829190d818177df1ebd0bd6bd657d980b16b7"
+  },
+  "fra_fob": {
+    "url": "https://ebible.org/Scriptures/fra_fob_usfm.zip",
+    "sha256": "a3e475332b771148bc60ce6a9139aee52d969b3add7e075d97f3b4ca14fd95b0"
+  },
+  "gerelb1905": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/GerElb1905.zip",
+    "sha256": "6840e4d9b79de2450369b4295927169544840274feaf2e272955f9f82a2cd321"
+  },
+  "deu1912": {
+    "url": "https://ebible.org/Scriptures/deu1912_usfm.zip",
+    "sha256": "290ed6d012f7ea2ec7c76a4aa9b178c804cd27e06db386c7d3196363730f80dc"
+  },
+  "deu1951": {
+    "url": "https://ebible.org/Scriptures/deu1951_usfm.zip",
+    "sha256": "89131de466849db2b487bbeebf298c69bba9b8a53f3f223018b2ca65ec510bc1"
+  },
+  "grevamvas": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/GreVamvas.zip",
+    "sha256": "3e1593fab993ad189fcaa8a848280f70337d11d5dd154b9bda6d0087a7bf3b5d"
+  },
+  "guj2017": {
+    "url": "https://ebible.org/Scriptures/guj2017_usfm.zip",
+    "sha256": "44b90a6bb3fae5531f3d25e6126dbdd25a464955f346f3e7bf914448410e2690"
+  },
+  "hausa": {
+    "url": "https://ebible.org/Scriptures/hausa_usfm.zip",
+    "sha256": "ee3c3e2d1deafc637e8bb58d93c6c0b1209bf399ee30dc570d5e6fc7ee631868"
+  },
+  "heblb": {
+    "url": "https://ebible.org/Scriptures/heblb_usfm.zip",
+    "sha256": "7d93b3f2e075b6dc7c7504f346bbdf86683f0e110d03193d2c7187fce5d68b34"
+  },
+  "hin2017": {
+    "url": "https://ebible.org/Scriptures/hin2017_usfm.zip",
+    "sha256": "c224b4e3ec2558b41efde30e3709ad5a51d520d0cfef22fc025e3d6fa6ce4a1a"
+  },
+  "hun": {
+    "url": "https://ebible.org/Scriptures/hun_usfm.zip",
+    "sha256": "f97a54c2372804df3a725c2400e78cdf8300d5b3041802f6ed447f1f61540e9d"
+  },
+  "hunkar": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/HunKar.zip",
+    "sha256": "db3d0f3d82168895e3c4092b7006ec4f4988474eeaa17542471c8fa41661d106"
+  },
+  "ibo": {
+    "url": "https://ebible.org/Scriptures/ibo_usfm.zip",
+    "sha256": "2650a07194f7dab82468f23e7e2344dc7a94efc27fc556acf8dca06d04627bb7"
+  },
+  "japkougo": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/JapKougo.zip",
+    "sha256": "76409195a7f7354774edfe3825f6b3b06801fbb283e85fb2a685fe9fb7716d9f"
+  },
+  "kanirv": {
+    "url": "https://ebible.org/Scriptures/kanirv_usfm.zip",
+    "sha256": "4760f2f0342b2b22bf11bf748123d31b23aaa4b9ec86a3c050b51caf034ee8df"
+  },
+  "kik": {
+    "url": "https://ebible.org/Scriptures/kik_usfm.zip",
+    "sha256": "829fa38411002b105098cd332ad667f762656edb9152bbc67ebb75e6b2f82d7d"
+  },
+  "swhonmm": {
+    "url": "https://ebible.org/Scriptures/swhonmm_usfm.zip",
+    "sha256": "5f5ac3b06a19e56e3171662c212cde54175bc568f83ee7bc33046638ebf50338"
+  },
+  "swhonen": {
+    "url": "https://ebible.org/Scriptures/swhonen_usfm.zip",
+    "sha256": "641b348310c2d4cd7b7bad6e83d29465c59b76afe0a498c8390af8891bcdb9b0"
+  },
+  "lvgluck8": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/LvGluck8.zip",
+    "sha256": "c7803506a031119d93199e42ba34f8141548bf1bf625553eeb58d3f25dd8cbab"
+  },
+  "luo": {
+    "url": "https://ebible.org/Scriptures/luo_usfm.zip",
+    "sha256": "f25e430833d85b2fabbd6c155ea14e726be425d1f9629c841b4544d6a7d39fb7"
+  },
+  "mal": {
+    "url": "https://ebible.org/Scriptures/mal_usfm.zip",
+    "sha256": "b94bd72fe0d7e433627f310d81ca3d3b91a495e2e0565ac04ecd0b419960dbd0"
+  },
+  "mal2015": {
+    "url": "https://ebible.org/Scriptures/mal2015_usfm.zip",
+    "sha256": "bf85c29e642b0fe4c4d59a2dd157650b30427c13b80f1274cfa94472e1f4fef7"
+  },
+  "mar": {
+    "url": "https://ebible.org/Scriptures/mar_usfm.zip",
+    "sha256": "58231442eb69b0c5133ec0c05acd6fa5c1b471aa64d6ef23831ce9f276b9ec1d"
+  },
+  "nag": {
+    "url": "https://ebible.org/Scriptures/nag_usfm.zip",
+    "sha256": "a2aa228a333aa413183cab2af7f6cc3ae32ed7f527f9c8ffa53aa8447292f18b"
+  },
+  "norsk": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Norsk.zip",
+    "sha256": "1c6a4bc74a137f232aa049582b49c1c5788b9b625cafe73be772445e950b0691"
+  },
+  "noblb": {
+    "url": "https://ebible.org/Scriptures/noblb_usfm.zip",
+    "sha256": "2523f7cd7845e3b6d73ef8cbdf347f34601017f79e88c78003124d5e8ebd5ad9"
+  },
+  "ory": {
+    "url": "https://ebible.org/Scriptures/ory_usfm.zip",
+    "sha256": "316b6ce4859c3b1e89e185d5eafd236f4623a5274a4b53664d2260ec217d9e46"
+  },
+  "polgdanska": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/PolGdanska.zip",
+    "sha256": "7ff221fb7638b42cead7f24283e9bc5c58570b674c49132f1c057ff8be0a716d"
+  },
+  "polsz": {
+    "url": "https://ebible.org/Scriptures/polsz_usfm.zip",
+    "sha256": "9a2208d65d0aedce6bd688f5e901815651d8bcf9d1e1e7624eb1516cd1638703"
+  },
+  "polubg": {
+    "url": "https://ebible.org/Scriptures/polubg_usfm.zip",
+    "sha256": "e21678d5dbca688f650c774cff92dca12344b010fefddfe8bfcba230e058e522"
+  },
+  "poralmeida1911": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/PorAlmeida1911.zip",
+    "sha256": "c67fcf72f22a7916b695034f2da48c10e38432463aa6c60f6cb48f992ace5fda"
+  },
+  "pan": {
+    "url": "https://ebible.org/Scriptures/pan_usfm.zip",
+    "sha256": "30d6d111aabb73e08ae2a7f578daaa65646b34a556e68b625a449a0bd3a2a2c7"
+  },
+  "russynodal": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/RusSynodal.zip",
+    "sha256": "b802570e1783c326552b9e810786efe3df4efcd615f28ccf3a86bae27dbc5022"
+  },
+  "srkdijekav": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/SrKDIjekav.zip",
+    "sha256": "3deeeb892fb062b6094aa414a9061b6d75f6982d55b140ea9278b40ee8874a13"
+  },
+  "sna": {
+    "url": "https://ebible.org/Scriptures/sna_usfm.zip",
+    "sha256": "8f9f7c68ef28890a0212b9b9ded302d03cf47b1c396d2fa77deb88fed3b21515"
+  },
+  "som": {
+    "url": "https://ebible.org/Scriptures/som_usfm.zip",
+    "sha256": "526722f5116861596a210fa746f601b2f29f7dd15af8d7298dd61b301151df2b"
+  },
+  "swe1917": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Swe1917.zip",
+    "sha256": "cbee2b4301a6b6b9e11629f7f2ed9e63f877140ea6f83f45a83378680deb2236"
+  },
+  "tagangbiblia": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/TagAngBiblia.zip",
+    "sha256": "f387b9b93938dba7aba9729d6942f893665c3bf207d77a7fd52421a6a580f874"
+  },
+  "tam2017": {
+    "url": "https://ebible.org/Scriptures/tam2017_usfm.zip",
+    "sha256": "c383dcae09edc528298678648228d693e71ad10052f387a3a1524c7f133dc6d3"
+  },
+  "tel2017": {
+    "url": "https://ebible.org/Scriptures/tel2017_usfm.zip",
+    "sha256": "a8ed83eef11f1ed1253219730b095ff2c29af0c26c276a3a41ecbc592a565666"
+  },
+  "ton": {
+    "url": "https://ebible.org/Scriptures/ton_usfm.zip",
+    "sha256": "b54283385eb4bcc26ece9208e63e1bd426e18197a90e850c5e9741366b4cc9f4"
+  },
+  "ukronpu": {
+    "url": "https://ebible.org/Scriptures/ukronpu_usfm.zip",
+    "sha256": "ecfc4a67a92373d104b03e7f28d4f62180ced2d9061a41188fd36ef96c749219"
+  },
+  "urd": {
+    "url": "https://ebible.org/Scriptures/urd_usfm.zip",
+    "sha256": "6c6cf683acb52e6c8c37039e5c45f679ebe707a8cb43e44c6e4af69282339097"
+  },
+  "viet": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Viet.zip",
+    "sha256": "d536c3058d403cc3263b655e6e140481ad1ff57f9b96c448ed9cc648d7000165"
+  },
+  "vieovcb": {
+    "url": "https://ebible.org/Scriptures/vieovcb_usfm.zip",
+    "sha256": "9ffc28cd7a3e02b37584aa67cddaf3afc377dbed785cf8803d2d3f909309f1b1"
+  },
+  "yor": {
+    "url": "https://ebible.org/Scriptures/yor_usfm.zip",
+    "sha256": "8f1274d90389af7d69cb880622f64d1dfcf802fead46856ee964281574a34542"
+  },
+  "sp": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/SP.zip",
+    "sha256": "76525fffb64854ba2d7c49e4a358c64c6dabc13d21716f19e834ac538f80ce04"
+  },
+  "geez": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Geez.zip",
+    "sha256": "b79ead2cc0f306f076da44586791835c765c8fd64e7161b912397002578e916d"
+  },
+  "chiunl": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/ChiUnL.zip",
+    "sha256": "137bdb6a4767f114258b16d9bff2a169b633736fcfec4639b9d3c6c40071f6c2"
+  },
+  "tnt": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/TNT.zip",
+    "sha256": "413f25e596276bb78638031c7144d6622600b158abd1ff678f73807d31df3bce"
+  },
+  "wh1881:path": {
+    "commit": "91473892d7f36f1227e5c24f8d994d1da40311ad",
+    "sha256": "63cb7294de56e73075366cede7f62be5667f50a39ef9eca779c4191fffed0160"
+  },
+  "daot1871nt1907": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/DaOT1871NT1907.zip",
+    "sha256": "f3c2565160a27a67078ce52652b0d63bdb07aa1db77f93d61b90ed00f71914ef"
+  },
+  "korrv": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/KorRV.zip",
+    "sha256": "194dd52ceabdefb97a60f6627de22e97990e0a43b1b388caf4013d010884ecd7"
+  },
+  "ckb": {
+    "url": "https://ebible.org/Scriptures/ckb_usfm.zip",
+    "sha256": "1478453bdbdf4710bee4099c2aef624814e870bae349f8e927bc6b702881e47a"
+  },
+  "ukr1871": {
+    "url": "https://ebible.org/Scriptures/ukr1871_usfm.zip",
+    "sha256": "d8853a3aeb7bd64e3a5be50753c04c306b1e6a01eb829d39d8ded44efa817b69"
+  },
+  "catena": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Catena.zip",
+    "sha256": "b48c9d75bbc142a9bf4f4e078026d049e386e27a263169f26dca112dde619918"
+  },
+  "calvin": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/CalvinCommentaries.zip",
+    "sha256": "df66fc8c03537499ad006d069481d2c95b600887cdbd6ce75ec5d264b573192a"
+  },
+  "lightfoot": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Lightfoot.zip",
+    "sha256": "bd33d7ca67cc4a829125e16282a6cd9898d41d13ec40f1e362692abbaa5f7d97"
+  },
+  "burkitt": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Burkitt.zip",
+    "sha256": "6433217cf653e7b45db189aa4c6dc148c35018e6bcb89f945a64a9a2cc02fb12"
+  },
+  "mhc": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/MHC.zip",
+    "sha256": "6bcb936873ca144e317805e5c1677940fd86e2403f7c14517752e44f25c8882b"
+  },
+  "wesley": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Wesley.zip",
+    "sha256": "c2af0c65f7da2019f711923808efeb487747baf2b3150147d7c990098bb3e9fb"
+  },
+  "clarke": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Clarke.zip",
+    "sha256": "56bb33d3bf0f50c1609f4dd10ac81e7450bb0e8aae93bf340074ccb5e207a44f"
+  },
+  "barnes": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Barnes.zip",
+    "sha256": "9e8edc0333875c214124371b3862df118ad3a76ade7753cb2faeed3484615baf"
+  },
+  "kd": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/KD.zip",
+    "sha256": "ca3bdb6a04c0b717ee2faed71b432d58195db96f217f490ce6f7d9c36a2876f7"
+  },
+  "jfb": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/JFB.zip",
+    "sha256": "ce0a805f330725f34b3dcec1ae4abbc72a8c7484380241cb0b36a7ec62df1b88"
+  },
+  "tdavid": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/TDavid.zip",
+    "sha256": "d0081cba094f399ceb95f372e13068a4d76814de4529bc6794eab0f2ed6e89cc"
+  },
+  "abbott": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Abbott.zip",
+    "sha256": "e5461109956d18e5056c097c4bd2f06b1a6e489c05970354282f2bbf5d10e3e6"
+  },
+  "pnt": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/PNT.zip",
+    "sha256": "880a29670938148c3b5f1715cc78ef534104414baeeea2db5c5c2acc6fb1ed6c"
+  },
+  "tfg": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/TFG.zip",
+    "sha256": "c4f95f62d37c005dc233fef8cd998222641b84a399d828b612f4beccc838adec"
+  },
+  "easton": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Easton.zip",
+    "sha256": "f6dd054554764e2e97d5d189a697eb26039054578a9ccf98ce668ab810341c6e"
+  },
+  "smith": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Smith.zip",
+    "sha256": "88a2c2d11f70b2484fa39d61a8e821849dca799d51e1593e8a2839f6313a8f9a"
+  },
+  "amtract": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/AmTract.zip",
+    "sha256": "ef921a77d299648acfeaadffda4c58fd31a8d0771d59fe8f3d5f39204500ea4c"
+  },
+  "hitchcock": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Hitchcock.zip",
+    "sha256": "1c22a6482246274f463a5365232de8f79b445971f2de336b670a9b4d73fc74e4"
+  },
+  "nave": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Nave.zip",
+    "sha256": "52d9b7cde04c2abb5187ae804bcb97d93c7344a1358539f50ebc178ac0c945f0"
+  },
+  "torrey": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Torrey.zip",
+    "sha256": "9db6e3f1720f868cc9d68cf030db53d157f9726883f0afd49553d05ab4cb7c80"
+  },
+  "grclxx": {
+    "url": "https://ebible.org/Scriptures/grclxx_usfm.zip",
+    "sha256": "ed86b3a24bf911d9a09e78f6c179846d43b044201a3f47dc54633f4e65f53edc"
+  },
+  "ronbl": {
+    "url": "https://ebible.org/Scriptures/ronbl_usfm.zip",
+    "sha256": "2272e6904c492ebc1a6a02f4515d33097dd27260c3828fe976c303d00f64adfd"
+  },
+  "spav1602p": {
+    "url": "https://ebible.org/Scriptures/spav1602p_usfm.zip",
+    "sha256": "4210c8a01664d5686e2d97b26bc469113dc3974fc01e44d36003941499bef90a"
+  },
+  "thakjv": {
+    "url": "https://ebible.org/Scriptures/thaKJV_usfm.zip",
+    "sha256": "8ed3e0973ce72ce643a7cc51129a3b1f3df087c73949b7ad88d58206b22239bf"
+  }
+}

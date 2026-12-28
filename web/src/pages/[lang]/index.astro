@@ -1,0 +1,121 @@
+---
+import Base from "../../layouts/Base.astro";
+import { books, editions, bookSlug, type Lang } from "../../lib/data";
+import { T, LANGS, url } from "../../lib/i18n";
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Lang;
+const t = T[lang];
+const other: Lang = lang === "it" ? "es" : "it";
+const srcs = editions();
+const byOsis = Object.fromEntries(books().map((b) => [b.osis, b]));
+
+// Punti di partenza: capitoli con questioni testuali o di traduzione note.
+// Qui sono solo collegamenti al testo: i dossier curati non esistono ancora.
+const starts: [string, number, Record<Lang, string>][] = [
+  ["Gen", 1, { it: "Gn 1 — la prima parola: bereshit", es: "Gn 1 — la primera palabra: bereshit" }],
+  ["Isa", 53, { it: "Is 53 — il versetto 11", es: "Is 53 — el versículo 11" }],
+  ["Mark", 16, { it: "Mc 16 — i finali del Vangelo", es: "Mc 16 — los finales del Evangelio" }],
+  ["John", 1, { it: "Gv 1 — il versetto 1 e il versetto 18", es: "Jn 1 — el versículo 1 y el versículo 18" }],
+  ["John", 7, { it: "Gv 7 — dove inizia Gv 7,53–8,11", es: "Jn 7 — donde empieza Jn 7,53–8,11" }],
+  ["Rom", 3, { it: "Rm 3 — il versetto 22", es: "Rom 3 — el versículo 22" }],
+  ["1John", 5, { it: "1 Gv 5 — i versetti 7–8", es: "1 Jn 5 — los versículos 7–8" }],
+];
+
+const copy = {
+  it: {
+    title: "Le fonti della Bibbia, da verificare da sé",
+    lede: "Uno strumento gratuito per leggere la Bibbia accanto ai suoi testi antichi e alle sue edizioni, con la fonte e la licenza di ogni testo sempre visibili. Non chiediamo di credere a ciò che diciamo: diamo gli strumenti per verificarlo.",
+    now: "Cosa c'è già",
+    nowText: "Contiene testi completi e verificabili, ma nessun commento editoriale: le spiegazioni arriveranno solo dopo la revisione di specialisti.",
+    starts: "Punti di partenza",
+    startsNote: "Capitoli in cui le edizioni differiscono per manoscritti o per scelte di traduzione. Per ora si può confrontare il testo; le schede spiegate sono in preparazione.",
+    next: "Cosa non c'è ancora",
+    nextList: [
+            "glosse italiane revisionate (il lessico greco, l'analisi e le schede ci sono già; le glosse attendono i revisori);",
+      "manoscritti greci successivi al IV secolo e testimoni dell'Antico Testamento (i dati aperti sui rotoli del Mar Morto hanno una licenza non commerciale);",
+      "schede curate sui versetti chiave, con revisore e cronologia;",
+      "confronto ragionato tra i canoni (i libri deuterocanonici ci sono già);",
+      "uso offline completo.",
+    ],
+    open: "Apri la Bibbia",
+    desk: "Apri l'escritorio di studio",
+    deskNote: "Su computer si apre l'escritorio: tutto in uno schermo, come un programma (testo ed edizioni, commenti storici, dizionario, manoscritti, note e quaderno).",
+  },
+  es: {
+    title: "Las fuentes de la Biblia, para verificarlas por uno mismo",
+    lede: "Una herramienta gratuita para leer la Biblia junto a sus textos antiguos y sus ediciones, con la fuente y la licencia de cada texto siempre visibles. No pedimos que se crea lo que decimos: damos las herramientas para verificarlo.",
+    now: "Qué hay ya",
+    nowText: "Contiene textos completos y verificables, pero ningún comentario editorial: las explicaciones llegarán solo después de la revisión de especialistas.",
+    starts: "Puntos de partida",
+    startsNote: "Capítulos en los que las ediciones difieren por manuscritos o por decisiones de traducción. Por ahora se puede comparar el texto; las fichas explicadas están en preparación.",
+    next: "Qué falta todavía",
+    nextList: [
+            "glosas españolas revisadas (el léxico griego, el análisis y las fichas ya están; las glosas esperan a los revisores);",
+      "manuscritos griegos posteriores al siglo IV y testigos del Antiguo Testamento (los datos abiertos sobre los rollos del mar Muerto tienen una licencia no comercial);",
+      "fichas revisadas sobre los versículos clave, con revisor e historial;",
+      "comparación razonada entre los cánones (los libros deuterocanónicos ya están);",
+      "uso sin conexión completo.",
+    ],
+    open: "Abrir la Biblia",
+    desk: "Abrir el escritorio de estudio",
+    deskNote: "En computadora se abre el escritorio: todo en una pantalla, como un programa (texto y ediciones, comentarios históricos, diccionario, manuscritos, notas y cuaderno).",
+  },
+}[lang];
+---
+<Base lang={lang} title={copy.title} description={copy.lede} alt={url.home(other)} section="home">
+  <div class="wrap home">
+    <h1>{copy.title}</h1>
+    <p class="lede">{copy.lede}</p>
+    <p class="ctas"><a class="cta" href={url.bible(lang)}>{copy.open}</a></p>
+    <p class="desknote">{copy.deskNote}</p>
+
+    <h2>{copy.now}</h2>
+    <p>{copy.nowText}</p>
+    <ul class="editions">
+      {srcs.map((s) => (
+        <li>
+          <span class="sig">{s.sigla}</span>
+          <span>
+            <strong>{s.titolo[lang]}</strong>
+            <span class="meta">{t.type[s.tipo]} · {s.data_testo[lang]}</span>
+            {s.stato_licenza === "da_verificare" && <span class="tag warn">{t.licenseState.da_verificare}</span>}
+          </span>
+        </li>
+      ))}
+    </ul>
+
+    <h2>{copy.starts}</h2>
+    <p>{copy.startsNote}</p>
+    <div class="grid-cards">
+      {starts.map(([osis, c, label]) => (
+        <a class="start panel" href={url.chapter(lang, bookSlug(byOsis[osis]), c)}>{label[lang]}</a>
+      ))}
+    </div>
+
+    <h2>{copy.next}</h2>
+    <ul class="todo">{copy.nextList.map((x) => <li>{x}</li>)}</ul>
+  </div>
+</Base>
+
+<style>
+  .home h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); max-width: 22ch; margin-top: 1rem; }
+  .cta {
+    display: inline-block; font-family: var(--f-ui); font-weight: 600; text-decoration: none;
+    background: var(--lapis); color: var(--surface); padding: 10px 18px; border-radius: 10px;
+  }
+  .ctas { display: flex; flex-wrap: wrap; gap: 10px; }
+  .cta2 { background: none; color: var(--lapis); border: 1px solid var(--lapis); }
+  .desknote { font-family: var(--f-ui); font-size: .85rem; color: var(--muted); max-width: 60ch; margin-top: 6px; }
+  @media (max-width: 999px) { .desknote { display: none; } }
+  .editions { list-style: none; padding: 0; display: grid; gap: 10px; max-width: 80ch; }
+  .editions li { display: grid; grid-template-columns: 6.5rem 1fr; gap: 12px; align-items: baseline; }
+  .sig { font-family: var(--f-ui); font-weight: 600; color: var(--rubric); }
+  .meta { display: block; font-family: var(--f-ui); font-size: .85rem; color: var(--muted); }
+  .start { text-decoration: none; color: var(--ink); font-family: var(--f-ui); font-size: .95rem; }
+  .start:hover { border-color: var(--lapis); }
+  .todo { max-width: 70ch; color: var(--muted); }
+  @media (max-width: 520px) { .editions li { grid-template-columns: 1fr; gap: 0; } }
+</style>

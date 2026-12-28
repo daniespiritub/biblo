@@ -1,0 +1,135 @@
+// Accesso ai dati prodotti dalla pipeline (data/build). Usato solo in fase di build.
+import fs from "node:fs";
+import path from "node:path";
+
+const BUILD = path.resolve(process.cwd(), "../data/build");
+
+export type Lang = "it" | "es";
+
+export interface Source {
+  id: string;
+  sigla: string;
+  lingua: string;
+  dir: "ltr" | "rtl";
+  testamento: string[];
+  tipo: "trascrizione_manoscritto" | "edizione_critica" | "edizione_storica" | "traduzione" | "dataset" | "commento" | "dizionario";
+  licenza_nota?: Record<Lang, string>;
+  titolo: Record<Lang, string>;
+  descrizione: Record<Lang, string>;
+  data_testo: Record<Lang, string>;
+  licenza: string;
+  licenza_url: string;
+  attribuzione: string;
+  stato_licenza: "verificata" | "fonte_secondaria" | "da_verificare";
+  biblioteca?: boolean;
+  /** testo concesso con permesso che vieta copie sul dispositivo: niente file di ricerca, niente Storia del passo, niente copia locale (no-store) */
+  nessuna_copia?: boolean;
+  rischio?: Record<Lang, string>;
+  origine: Record<string, string>;
+  home: string;
+}
+
+export interface Book {
+  osis: string;
+  usfm: string;
+  testamento: "AT" | "NT" | "DC";
+  capitoli_base?: number;
+  nome: Record<Lang, string>;
+  capitoli: number;
+  edizioni: string[];
+  biblioteca?: string[];
+}
+
+export interface Token { t?: string; l?: string; m?: string; k?: 1; q?: string; g?: string; p?: string }
+export interface AppEntry { lemma?: string; ed?: string[]; alts?: { r: string; ed: string[] }[]; raw: string }
+export interface Verse { n: string; s: string; c?: number; p?: 1; html?: string; text?: string; tokens?: Token[]; app?: AppEntry[]; w?: [string, string][] }
+export interface Chapter { book: string; chapter: number; editions: Record<string, Verse[]>; non_verificato?: string[];
+  xref?: Record<string, [string, number][]>; wit?: Record<string, [string, string, string?][]> }
+export interface MsInfo { id: string; secolo: string; anni: string[]; luoghi: { ist: string; citta: string; segn: string; url: string }[]; docID: string; nome: string; versetti: number;
+  assenti: [string, number, number, boolean][]; libri: Record<string, [number, number, number][]>; lettere: [number, number] }
+let _mss: Record<string, MsInfo> | undefined;
+/** Metadati del catalogo INTF (datazione, collocazione) pubblicabili solo quando la loro licenza è verificata. */
+export const intfMetaOk = () => sources().find((s) => s.id === "ntvmr")?.stato_licenza !== "da_verificare";
+export const manuscripts = () => (_mss ??= (() => {
+  const all = JSON.parse(fs.readFileSync(path.join(BUILD, "manoscritti.json"), "utf-8")) as Record<string, MsInfo>;
+  if (intfMetaOk()) return all;
+  // licenza da verificare: si tolgono datazione e collocazione presi dall'INTF (resta solo l'identificativo per il link)
+  for (const m of Object.values(all)) { m.secolo = ""; m.anni = []; m.luoghi = []; }
+  return all;
+})());
+
+const read = <T>(p: string): T => JSON.parse(fs.readFileSync(path.join(BUILD, p), "utf-8"));
+
+let _books: Book[] | undefined;
+let _sources: Source[] | undefined;
+let _lock: Record<string, Record<string, string>> | undefined;
+
+export const books = (): Book[] => (_books ??= read<Book[]>("index.json"));
+export const sources = (): Source[] => (_sources ??= read<{ sources: Source[] }>("sources.json").sources);
+export const sourceById = (id: string) => sources().find((s) => s.id === id)!;
+export const editions = (): Source[] => sources().filter((s) => s.tipo !== "dataset" && s.tipo !== "commento" && s.tipo !== "dizionario" && !s.biblioteca);
+/** Commentari e dizionari storici (pubblico dominio), mostrati nei pannelli e nella pagina del dizionario. */
+export const commentaries = (): Source[] => sources().filter((s) => s.tipo === "commento");
+export const dictionaries = (): Source[] => sources().filter((s) => s.tipo === "dizionario");
+/** edizioni della biblioteca: caricate nel lettore solo quando il lettore le attiva */
+export const library = (): Source[] => sources().filter((s) => s.biblioteca);
+export interface LibBook { c: Record<string, Verse[]>; nv: number[] }
+export const libraryBook = (ed: string, osis: string): LibBook => read<LibBook>(`biblioteca/${ed}/${osis}.json`);
+export const versification = () => read<VersReport>("versification.json");
+export interface VersReport {
+  fonte: string;
+  eccezioni: Record<string, Record<string, { colonna: string; motivo: string }>>;
+  edizioni: Record<string, { versetti_ricollocati: number; tradizioni: Record<string, number>; non_risolte: string[]; righe_saltate: string[] }>;
+}
+export const lock = () =>
+  (_lock ??= JSON.parse(fs.readFileSync(path.resolve(BUILD, "../sources.lock.json"), "utf-8")));
+export const chapter = (osis: string, c: number): Chapter => read<Chapter>(`chapters/${osis}/${c}.json`);
+
+export const bookSlug = (b: Book) => b.osis.toLowerCase();
+export const bookBySlug = (slug: string) => books().find((b) => bookSlug(b) === slug)!;
+
+// ---- lessico greco (pipeline: lessico.py)
+export interface Reviewed { g: string; rev: string; data: string; nota?: string }
+export interface LexShort { id: string; n: number; en?: string[]; strong?: string[]; tr?: string; forma_en?: string; he?: string; it?: Reviewed; es?: Reviewed }
+/** [libro OSIS, capitolo proprio, versetto proprio, forma, codice, posizione della parola nel versetto, [cap, versetto] standard se diversi] */
+export type Occ = [string, number, string, string, string, number, [number, string]?];
+export interface LexEntry extends Omit<LexShort, "id"> { lemma: string; def: [string, string][]; occ: Occ[]; corpus: "grc" | "heb" }
+
+let _lex: Record<string, LexShort> | undefined;
+let _lexHe: Record<string, LexShort> | undefined;
+let _lemmi: Record<string, LexEntry> | undefined;
+/** greco: chiave = lemma MorphGNT */
+export const lexicon = () => (_lex ??= read<Record<string, LexShort>>("lessico_grc.json"));
+/** ebraico: chiave = numero Strong esteso (H0776, H5921a) */
+export const lexiconHe = () => (_lexHe ??= read<Record<string, LexShort>>("lessico_heb.json"));
+/** tutte le voci, greche ed ebraiche, per identificativo (G3056, H0776...) */
+export const lemmi = () => {
+  if (_lemmi) return _lemmi;
+  const g = read<Record<string, LexEntry>>("lemmi_grc.json");
+  const h = read<Record<string, LexEntry>>("lemmi_heb.json");
+  for (const e of Object.values(g)) e.corpus = "grc";
+  for (const e of Object.values(h)) e.corpus = "heb";
+  return (_lemmi = { ...g, ...h });
+};
+export const glossReport = () => read<{ morfologia: { versetti_collegati: number; versetti_diversi: string[]; versetti_senza_dati: string[] };
+  lessico: { lemmi: number; con_glossa_en: number; con_grafia_diversa: number; senza_glossa_en: string[];
+    lingue: Record<Lang, { approvate: number; in_lavorazione: number; problemi: string[] }> };
+  ebraico: { lemmi: number; con_glossa_en: number; parole_senza_numero: number; senza_glossa_en: string[];
+    lingue: Record<Lang, { approvate: number; in_lavorazione: number; problemi: string[] }> } }>("glosse.json");
+
+// ---- commentari e dizionari storici (pipeline: commenti.py)
+/** Capitoli con commenti o rimandi ai dizionari: [osis, capitolo]. */
+export const commentChapters = (): [string, number][] => {
+  const dir = path.join(BUILD, "commenti");
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir).flatMap((o) => fs.readdirSync(path.join(dir, o)).map((f) => [o, Number(f.replace(".json", ""))] as [string, number]));
+};
+export const commentChapter = (osis: string, c: number) => fs.readFileSync(path.join(BUILD, "commenti", osis, `${c}.json`), "utf-8");
+const _dicts = new Map<string, Record<string, string>>();
+export const dictionary = (id: string): Record<string, string> => {
+  if (!_dicts.has(id)) {
+    const f = path.join(BUILD, "dizionario", `${id}.json`);
+    _dicts.set(id, fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf-8")) : {});
+  }
+  return _dicts.get(id)!;
+};

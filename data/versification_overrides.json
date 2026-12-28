@@ -1,0 +1,9 @@
+{
+  "_nota": "Eccezioni all'identificazione automatica della tradizione di versificazione (test TVTMS). Ogni voce deve avere una motivazione verificabile sui dati della fonte. Formato: edizione -> sezione TVTMS -> colonna da usare.",
+  "sblgnt": {
+    "Rom.14:22-23; 16:24-27": {
+      "colonna": "English KJV",
+      "motivo": "La SBLGNT termina Romani a 16,24 (benedizione, come il testo bizantino RP) e omette la dossologia 16,25-27, come registra il suo apparato ('Ἀμήν RP ] 25 Τῷ δὲ δυναμένῳ … WH Treg NA28'). Il test TVTMS 'Rom.16:24=Last' la attribuisce alla tradizione che colloca la dossologia dopo 14,23, il che sposterebbe 14,23 in 16,25. La SBLGNT non ha la dossologia in nessuna posizione: la sua numerazione coincide con quella standard."
+    }
+  }
+}

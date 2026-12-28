@@ -1,0 +1,6 @@
+# Cloudflare Pages: le schede del lessico sono una sola pagina per lingua che legge l'id dall'indirizzo.
+# La regola usa un segnaposto (:id), quindi non tocca l'indice /it/lessico/ né /es/lexico/.
+/it/lessico/:id/  /it/scheda-lessico/  200
+/it/lessico/:id   /it/scheda-lessico/  200
+/es/lexico/:id/   /es/scheda-lessico/  200
+/es/lexico/:id    /es/scheda-lessico/  200

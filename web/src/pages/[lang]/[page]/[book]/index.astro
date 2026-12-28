@@ -1,0 +1,59 @@
+---
+import Base from "../../../../layouts/Base.astro";
+import LemmaClient from "../../../../components/LemmaClient.astro";
+import ManuscriptPage from "../../../../components/ManuscriptPage.astro";
+import { books, bookSlug, bookBySlug, sourceById, lemmi, manuscripts, type Lang } from "../../../../lib/data";
+import { LANGS, SLUG, T, url } from "../../../../lib/i18n";
+
+// Stessa forma di indirizzo per due tipi di pagina: /<lingua>/bibbia/<libro>/ e /<lingua>/lessico/<lemma>/
+export function getStaticPaths() {
+  return LANGS.flatMap((lang) => [
+    ...books().map((b) => ({ params: { lang, page: SLUG[lang].bible, book: bookSlug(b) }, props: { kind: "book" } })),
+    // schede del lessico: in produzione una sola pagina per lingua (/<lingua>/scheda-lessico/) servita per ogni
+    // /<lingua>/lessico/<id>/ dalle regole di public/_redirects; in sviluppo la stessa pagina a ogni indirizzo
+    ...(import.meta.env.DEV ? Object.keys(lemmi()).map((id) => ({ params: { lang, page: SLUG[lang].lexicon, book: id }, props: { kind: "lemma" } })) : []),
+    ...Object.keys(manuscripts()).map((id) => ({ params: { lang, page: SLUG[lang].manuscripts, book: id.toLowerCase() }, props: { kind: "ms", id } })),
+  ]);
+}
+const lang = Astro.params.lang as Lang;
+const { kind, id: msId } = Astro.props as { kind: "book" | "lemma" | "ms"; id?: string };
+const isBook = kind === "book";
+const b = isBook ? bookBySlug(Astro.params.book!) : books()[0];
+const t = T[lang];
+const other: Lang = lang === "it" ? "es" : "it";
+const caps = Array.from({ length: b.capitoli }, (_, i) => i + 1);
+---
+{kind === "lemma" && <LemmaClient lang={lang} />}
+{kind === "ms" && <ManuscriptPage lang={lang} id={msId!} />}
+{isBook && <Base lang={lang} title={b.nome[lang]} alt={url.book(other, bookSlug(b))} section="bible">
+  <div class="wrap">
+    <p class="eyebrow"><a href={url.bible(lang)}>{t.nav.bible}</a> · {t.testament[b.testamento]}</p>
+    <h1>{b.nome[lang]}</h1>
+    <p class="lede">{b.edizioni.map((e) => sourceById(e).titolo[lang]).join(" · ")}</p>
+    {(b.biblioteca ?? []).length > 0 && (
+      <p class="libline">{lang === "it" ? "Nella biblioteca" : "En la biblioteca"}: {(b.biblioteca ?? []).map((e) => sourceById(e).sigla).join(", ")}</p>
+    )}
+    <ol class="caps" aria-label={t.chapters}>
+      {caps.map((c) => {
+        const only = c > (b.capitoli_base ?? b.capitoli);
+        return <li><a class={only ? "libonly" : undefined} href={url.chapter(lang, bookSlug(b), c)}
+          title={only ? (lang === "it" ? "Solo nelle edizioni della biblioteca" : "Solo en las ediciones de la biblioteca") : undefined}>{c}</a></li>;
+      })}
+    </ol>
+    {caps.some((c) => c > (b.capitoli_base ?? b.capitoli)) && b.edizioni.length > 0 && (
+      <p class="libline"><span class="libkey" aria-hidden="true"></span> {lang === "it" ? "Capitoli presenti solo nelle edizioni della biblioteca (Settanta, Vulgata e altre)." : "Capítulos presentes solo en las ediciones de la biblioteca (Septuaginta, Vulgata y otras)."}</p>
+    )}
+  </div>
+</Base>}
+<style>
+  .caps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 8px; max-width: 760px; }
+  .caps a {
+    display: flex; align-items: center; justify-content: center; min-height: 48px;
+    background: var(--surface); border: 1px solid var(--rule); border-radius: 10px;
+    text-decoration: none; color: var(--ink); font-family: var(--f-ui); font-variant-numeric: tabular-nums;
+  }
+  .caps a:hover { border-color: var(--lapis); color: var(--lapis); }
+  .caps a.libonly, .libkey { border-style: dashed; color: var(--muted); }
+  .libkey { display: inline-block; width: 14px; height: 14px; border: 1px dashed var(--muted); border-radius: 4px; vertical-align: -2px; }
+  .libline { font-family: var(--f-ui); font-size: .85rem; color: var(--muted); max-width: 80ch; }
+</style>

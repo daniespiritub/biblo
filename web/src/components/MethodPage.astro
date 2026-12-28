@@ -1,0 +1,260 @@
+---
+import { versification, sourceById, glossReport, library, type Lang } from "../lib/data";
+import { langName } from "../lib/langs";
+import fs from "node:fs";
+import path from "node:path";
+import { url } from "../lib/i18n";
+const { lang } = Astro.props as { lang: Lang };
+const vr = versification();
+const R = {
+  it: {
+    title: "Rapporto di allineamento",
+    intro: "Per ogni edizione i test TVTMS hanno stabilito quale tradizione di numerazione segue, sezione per sezione. Qui sotto i risultati, generati a ogni aggiornamento dei dati.",
+    ed: "Edizione", moved: "Versetti ricollocati", trad: "Tradizioni riconosciute (sezioni)", open: "Sezioni non risolte",
+    none: "nessuna", exc: "Eccezioni impostate a mano", why: "Motivo",
+    margin: "I test che confrontano la lunghezza dei versetti sono tarati sulle lingue originali e sull'inglese. Per l'italiano e lo spagnolo decidiamo solo se la differenza è netta (almeno una volta e mezza); altrimenti la sezione resta non risolta e il lettore lo segnala.",
+  },
+  es: {
+    title: "Informe de alineación",
+    intro: "Para cada edición, las pruebas de TVTMS han establecido qué tradición de numeración sigue, sección por sección. Abajo están los resultados, generados en cada actualización de los datos.",
+    ed: "Edición", moved: "Versículos recolocados", trad: "Tradiciones reconocidas (secciones)", open: "Secciones no resueltas",
+    none: "ninguna", exc: "Excepciones fijadas a mano", why: "Motivo",
+    margin: "Las pruebas que comparan la longitud de los versículos están calibradas para las lenguas originales y el inglés. Para el italiano y el español solo decidimos si la diferencia es clara (al menos una vez y media); si no, la sección queda sin resolver y el lector lo indica.",
+  },
+}[lang];
+const gr = glossReport();
+const G = {
+  it: {
+    title: "Lemmi, analisi e glosse",
+    p1: "Ogni parola della SBLGNT è collegata al suo lemma e alla sua analisi grammaticale secondo MorphGNT (J. K. Tauber, CC BY-SA 3.0). MorphGNT analizza la SBLGNT del 2010, mentre noi mostriamo la v1.2 del 2023: colleghiamo un versetto solo se le sue parole coincidono una per una. I versetti che differiscono restano senza analisi invece di essere collegati in modo approssimativo.",
+    p2: "Le glosse italiane e spagnole vengono scritte da persone e pubblicate solo dopo l'approvazione di un revisore con nome, competenza dichiarata e data. Finché una glossa non è approvata, il sito mostra la glossa inglese breve del lessico di Tyndale House (STEPBible, CC BY 4.0), sempre indicata come riferimento e mai presentata come traduzione italiana o spagnola.",
+    p3: "Per collegare un lemma MorphGNT alla voce STEPBible cerchiamo prima la stessa forma. Se non c'è, proviamo le grafie con lettere tra parentesi (οὕτω(ς)), la forma attiva dei verbi deponenti (ἀποκρίνομαι → ἀποκρίνω) e infine un confronto senza accenti, accettato solo se porta a una sola voce. Quando la voce è stata trovata così, la scheda lo dice.",
+    linked: "Versetti con analisi", diff: "Versetti diversi dalla v1.2 (senza analisi)", nodata: "Versetti assenti in MorphGNT",
+    lemmas: "Lemmi greci", en: "Lemmi con glossa inglese di riferimento", spelled: "di cui trovati con grafia diversa", noen: "Lemmi senza voce STEPBible",
+    appr: "Glosse italiane approvate", apprEs: "Glosse spagnole approvate",
+    he: "Per l'ebraico e l'aramaico usiamo i lemmi e l'analisi della Open Scriptures Hebrew Bible (CC BY 4.0), già collegati a ogni parola del Codice di Leningrado, e del lessico STEPBible solo forma, traslitterazione e glossa inglese. Le definizioni di quel lessico non sono incluse: derivano dall'Abridged BDB di Online Bible, che richiede un permesso separato. Le definizioni ebraiche vengono invece dal Brown–Driver–Briggs originale (1906, pubblico dominio) nella trascrizione della Open Scriptures (CC BY 4.0), con lo stato di ogni voce: molte sono ancora uno schema dei significati principali, e il lettore lo vede.",
+    heLemmas: "Lemmi ebraici e aramaici", heNoNum: "Parole formate solo da prefisso e suffisso (senza lemma)",
+  },
+  es: {
+    title: "Lemas, análisis y glosas",
+    p1: "Cada palabra de la SBLGNT está enlazada con su lema y su análisis gramatical según MorphGNT (J. K. Tauber, CC BY-SA 3.0). MorphGNT analiza la SBLGNT de 2010, mientras que nosotros mostramos la v1.2 de 2023: enlazamos un versículo solo si sus palabras coinciden una por una. Los versículos que difieren quedan sin análisis en lugar de enlazarse de forma aproximada.",
+    p2: "Las glosas italianas y españolas las escriben personas y se publican solo después de la aprobación de un revisor con nombre, competencia declarada y fecha. Mientras una glosa no esté aprobada, el sitio muestra la glosa inglesa breve del léxico de Tyndale House (STEPBible, CC BY 4.0), siempre indicada como referencia y nunca presentada como traducción italiana o española.",
+    p3: "Para enlazar un lema de MorphGNT con la entrada de STEPBible buscamos primero la misma forma. Si no existe, probamos las grafías con letras entre paréntesis (οὕτω(ς)), la forma activa de los verbos deponentes (ἀποκρίνομαι → ἀποκρίνω) y por último una comparación sin acentos, aceptada solo si lleva a una única entrada. Cuando la entrada se encontró así, la ficha lo indica.",
+    linked: "Versículos con análisis", diff: "Versículos distintos de la v1.2 (sin análisis)", nodata: "Versículos ausentes en MorphGNT",
+    lemmas: "Lemas griegos", en: "Lemas con glosa inglesa de referencia", spelled: "de ellos, encontrados con otra grafía", noen: "Lemas sin entrada de STEPBible",
+    appr: "Glosas italianas aprobadas", apprEs: "Glosas españolas aprobadas",
+    he: "Para el hebreo y el arameo usamos los lemas y el análisis de la Open Scriptures Hebrew Bible (CC BY 4.0), ya enlazados con cada palabra del Códice de Leningrado, y del léxico de STEPBible solo forma, transliteración y glosa inglesa. Las definiciones de ese léxico no se incluyen: derivan del Abridged BDB de Online Bible, que requiere un permiso aparte. Las definiciones hebreas proceden en cambio del Brown–Driver–Briggs original (1906, dominio público) en la transcripción de Open Scriptures (CC BY 4.0), con el estado de cada entrada: muchas son todavía un esquema de los significados principales, y el lector lo ve.",
+    heLemmas: "Lemas hebreos y arameos", heNoNum: "Palabras formadas solo por prefijo y sufijo (sin lema)",
+  },
+}[lang];
+const m = gr.morfologia, lx = gr.lessico;
+const xr = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), "../data/build/xref.json"), "utf-8"));
+const X = {
+  it: { title: "Riferimenti incrociati", p: "I rimandi tra versetti vengono da OpenBible.info (CC BY 4.0), che li ha tratti in gran parte dal Treasury of Scripture Knowledge, un repertorio del XIX secolo di pubblico dominio, e li fa votare agli utenti. Sono rimandi tematici proposti dai compilatori: non dimostrano che un testo dipenda da un altro, e i voti misurano l'utilità percepita da un pubblico in gran parte di lingua inglese, non un giudizio accademico. Li mostriamo ordinati per voti, con il numero dei voti visibile.",
+        kept: "Rimandi mostrati", neg: "Esclusi perché votati negativamente", bad: "Esclusi perché puntano a versetti assenti dalla griglia" },
+  es: { title: "Referencias cruzadas", p: "Las remisiones entre versículos proceden de OpenBible.info (CC BY 4.0), que las tomó en gran parte del Treasury of Scripture Knowledge, un repertorio del siglo XIX de dominio público, y las somete al voto de los usuarios. Son remisiones temáticas propuestas por los compiladores: no demuestran que un texto dependa de otro, y los votos miden la utilidad percibida por un público mayoritariamente de habla inglesa, no un juicio académico. Las mostramos ordenadas por votos, con el número de votos visible.",
+        kept: "Remisiones mostradas", neg: "Excluidas por voto negativo", bad: "Excluidas porque apuntan a versículos ausentes de la cuadrícula" },
+}[lang];
+// biblioteca: edizioni su richiesta, con il rapporto della pipeline (data/build/biblioteca.json)
+const LB = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), "../data/build/biblioteca.json"), "utf-8"));
+const libEds = library();
+const libLangs = new Set(libEds.map((e) => e.lingua)).size;
+const libStates = libEds.reduce((a: Record<string, number>, e) => ((a[e.stato_licenza] = (a[e.stato_licenza] ?? 0) + 1), a), {});
+const BL = {
+  it: { title: "Biblioteca: le altre edizioni", count: (n: number, l: number) => `${n} edizioni in ${l} lingue, caricate nel lettore solo quando si attivano.`,
+        p: [
+          "Per ogni Bibbia abbiamo cercato la fonte originale (eBible.org, CrossWire, l'editore) e scaricato la sua pagina di licenza, conservata come prova.",
+          "Entrano solo i testi in pubblico dominio o con licenza libera, e quelli con condizioni compatibili con il sito (gratuito, senza pubblicità, testo senza modifiche). Le traduzioni con diritti d'autore richiedono il permesso scritto del titolare: finché non c'è, non vengono pubblicate.",
+          "Ogni edizione conserva la propria numerazione; la griglia TVTMS la allinea alle altre. Dove la numerazione standard fa di un'aggiunta un libro a parte (Susanna, Bel, Cantico dei tre giovani) il versetto resta al suo posto con il proprio numero.",
+          "Verifiche che hanno escluso o corretto testi: la Settanta di Rahlfs non è di pubblico dominio (usiamo il testo greco di Brenton); la «Diodati 1649» di CrossWire è identica al 97% alla revisione ottocentesca; il Codice di Aleppo di CrossWire viene da un'edizione con diritti rivendicati; la Biblia Platense è libera solo dal 2027; un salterio latino aveva la numerazione dichiarata sbagliata.",
+          "Tischendorf, Textus Receptus e Robinson-Pierpont sono collegati al lessico parola per parola: per lemma o, se manca, per numero Strong quando corrisponde a un solo lemma. Le parole senza dati nella fonte restano senza collegamento: nulla viene dedotto.",
+        ],
+        states: "Stato della licenza", st: { verificata: "verificata sulla fonte", fonte_secondaria: "dichiarata dalla fonte (pubblico dominio)", da_verificare: "da verificare" },
+        words: "Parole collegate al lessico", ed: "Edizione", w: "Parole", linked: "Collegate", morph: "Con analisi" },
+  es: { title: "Biblioteca: las demás ediciones", count: (n: number, l: number) => `${n} ediciones en ${l} idiomas, que el lector carga solo cuando se activan.`,
+        p: [
+          "Para cada Biblia buscamos la fuente original (eBible.org, CrossWire, el editor) y descargamos su página de licencia, que se conserva como prueba.",
+          "Entran solo los textos de dominio público o con licencia libre, y los que tienen condiciones compatibles con el sitio (gratuito, sin publicidad, texto sin cambios). Las traducciones con derechos de autor necesitan el permiso escrito del titular: mientras no lo haya, no se publican.",
+          "Cada edición conserva su propia numeración; la cuadrícula TVTMS la alinea con las demás. Donde la numeración estándar convierte una adición en un libro aparte (Susana, Bel, Cántico de los tres jóvenes), el versículo queda en su sitio con su propio número.",
+          "Verificaciones que excluyeron o corrigieron textos: la Septuaginta de Rahlfs no es de dominio público (usamos el texto griego de Brenton); la «Diodati 1649» de CrossWire es idéntica en un 97 % a la revisión del siglo XIX; el Códice de Alepo de CrossWire viene de una edición con derechos reclamados; la Biblia Platense es libre solo desde 2027; un salterio latino tenía la numeración declarada mal.",
+          "Tischendorf, el Textus Receptus y Robinson-Pierpont están enlazados al léxico palabra por palabra: por el lema o, si falta, por el número Strong cuando corresponde a un solo lema. Las palabras sin datos en la fuente quedan sin enlace: no se deduce nada.",
+        ],
+        states: "Estado de la licencia", st: { verificata: "verificada en la fuente", fonte_secondaria: "declarada por la fuente (dominio público)", da_verificare: "por verificar" },
+        words: "Palabras enlazadas al léxico", ed: "Edición", w: "Palabras", linked: "Enlazadas", morph: "Con análisis" },
+}[lang];
+const short = (r: string) => r.split(" ")[1]?.replace(/:$/, "") ?? r;
+const c = {
+  it: {
+    title: "Metodo",
+    lede: "Come distinguiamo un manoscritto da un'edizione, un'edizione da una traduzione, e un fatto documentato da un'interpretazione.",
+    kinds: "Tre tipi di testo, mai confusi",
+    kindsList: [
+      ["Trascrizione di un manoscritto", "Riporta ciò che si legge in un singolo manoscritto, per esempio il Codice di Leningrado (1008/1009). È una testimonianza storica, non il testo originale."],
+      ["Edizione critica", "Testo ricostruito da studiosi confrontando manoscritti ed edizioni, per esempio la SBLGNT. Non coincide con nessun manoscritto: è il risultato di un metodo e di scelte dichiarate."],
+      ["Traduzione", "Resa in un'altra lingua, fatta a partire da un certo testo di base e con certe scelte. Due traduzioni possono differire perché partono da testi diversi o perché traducono diversamente lo stesso testo."],
+    ],
+    noOriginal: "Gli autografi dei libri biblici non sono conservati. Nessun testo di questo sito è presentato come \"la Bibbia originale\".",
+    labels: "Le etichette di affidabilità (in preparazione)",
+    labelsText: "Ogni affermazione che pubblicheremo su un versetto, un manoscritto o una dottrina avrà due etichette separate, una fonte precisa, un revisore con nome e una data. Le due domande sono diverse: che tipo di affermazione è, e quanto è solida.",
+    axisA: "Che tipo di affermazione è",
+    axisB: "Quanto è solida l'evidenza",
+    a: ["Testo attestato", "Variante testuale", "Scelta di traduzione", "Ricostruzione accademica", "Interpretazione confessionale (attribuita)", "Interpretazione accademica (attribuita)"],
+    b: ["Documentato su fonte primaria", "Consenso ampio degli studiosi", "Posizione maggioritaria, minoranza indicata", "Dibattuto, posizioni attribuite", "Ipotesi minoritaria", "Non determinabile con i dati disponibili"],
+    numbering: "Numerazione dei versetti",
+    numberingText: "Le edizioni non numerano sempre i versetti allo stesso modo: nei Salmi il titolo è il versetto 1 nel testo ebraico ma non è numerato in molte traduzioni; Malachia ha 3 capitoli nel testo ebraico e 4 in molte Bibbie cristiane. Allineiamo le righe del confronto con le tavole TVTMS di STEPBible (Tyndale House, CC BY 4.0), che descrivono le tradizioni ebraica, inglese, latina e greca. Ogni edizione continua a mostrare la propria numerazione: il numero viene evidenziato quando differisce dalla griglia comune. Non convertiamo in silenzio una numerazione nell'altra.",
+    rules: "Regole che il progetto si impone",
+    rulesList: [
+      "Nessun testo biblico, citazione o riferimento viene generato automaticamente.",
+      "Nessun testo entra nel sito senza licenza registrata e attribuzione visibile.",
+      "Le immagini dei manoscritti saranno mostrate tramite i visualizzatori delle istituzioni che le conservano, non copiate.",
+      "Nessuna intenzione (\"aggiunto\", \"eliminato\", \"falsificato\") viene attribuita senza prove storiche sufficienti.",
+      "Le posizioni delle confessioni religiose saranno citate dai loro documenti ufficiali, con data e paragrafo.",
+      "Nessuna registrazione è necessaria per leggere; le preferenze restano sul dispositivo.",
+    ],
+  },
+  es: {
+    title: "Método",
+    lede: "Cómo distinguimos un manuscrito de una edición, una edición de una traducción, y un hecho documentado de una interpretación.",
+    kinds: "Tres tipos de texto, nunca confundidos",
+    kindsList: [
+      ["Transcripción de un manuscrito", "Reproduce lo que se lee en un único manuscrito, por ejemplo el Códice de Leningrado (1008/1009). Es un testimonio histórico, no el texto original."],
+      ["Edición crítica", "Texto reconstruido por especialistas comparando manuscritos y ediciones, por ejemplo la SBLGNT. No coincide con ningún manuscrito: es el resultado de un método y de decisiones declaradas."],
+      ["Traducción", "Versión en otra lengua, hecha a partir de un texto base y con ciertas decisiones. Dos traducciones pueden diferir porque parten de textos distintos o porque traducen de forma distinta el mismo texto."],
+    ],
+    noOriginal: "Los autógrafos de los libros bíblicos no se conservan. Ningún texto de este sitio se presenta como \"la Biblia original\".",
+    labels: "Las etiquetas de fiabilidad (en preparación)",
+    labelsText: "Cada afirmación que publiquemos sobre un versículo, un manuscrito o una doctrina tendrá dos etiquetas separadas, una fuente precisa, un revisor con nombre y una fecha. Son dos preguntas distintas: qué tipo de afirmación es y cuán sólida es.",
+    axisA: "Qué tipo de afirmación es",
+    axisB: "Cuán sólida es la evidencia",
+    a: ["Texto atestiguado", "Variante textual", "Decisión de traducción", "Reconstrucción académica", "Interpretación confesional (atribuida)", "Interpretación académica (atribuida)"],
+    b: ["Documentado en fuente primaria", "Amplio consenso académico", "Posición mayoritaria, con la minoría indicada", "Debatido, posiciones atribuidas", "Hipótesis minoritaria", "No determinable con los datos disponibles"],
+    numbering: "Numeración de los versículos",
+    numberingText: "Las ediciones no siempre numeran los versículos igual: en los Salmos el título es el versículo 1 en el texto hebreo pero no se numera en muchas traducciones; Malaquías tiene 3 capítulos en el texto hebreo y 4 en muchas Biblias cristianas. Alineamos las filas de la comparación con las tablas TVTMS de STEPBible (Tyndale House, CC BY 4.0), que describen las tradiciones hebrea, inglesa, latina y griega. Cada edición sigue mostrando su propia numeración: el número se resalta cuando difiere de la cuadrícula común. No convertimos en silencio una numeración en otra.",
+    rules: "Reglas que el proyecto se impone",
+    rulesList: [
+      "Ningún texto bíblico, cita o referencia se genera automáticamente.",
+      "Ningún texto entra en el sitio sin licencia registrada y atribución visible.",
+      "Las imágenes de los manuscritos se mostrarán a través de los visores de las instituciones que los conservan, no copiadas.",
+      "No se atribuye ninguna intención (\"añadido\", \"eliminado\", \"falsificado\") sin pruebas históricas suficientes.",
+      "Las posiciones de las confesiones religiosas se citarán de sus documentos oficiales, con fecha y párrafo.",
+      "No hace falta registrarse para leer; las preferencias se quedan en el dispositivo.",
+    ],
+  },
+}[lang];
+---
+<div class="wrap method">
+  <h1>{c.title}</h1>
+  <p class="lede">{c.lede}</p>
+
+  <h2>{c.kinds}</h2>
+  <div class="grid-cards">
+    {c.kindsList.map(([h, p]) => <div class="panel"><h3>{h}</h3><p>{p}</p></div>)}
+  </div>
+  <p class="note">{c.noOriginal}</p>
+
+  <h2>{c.labels}</h2>
+  <p>{c.labelsText}</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>{c.axisA}</th><th>{c.axisB}</th></tr></thead>
+      <tbody>{c.a.map((x, i) => <tr><td>{x}</td><td>{c.b[i]}</td></tr>)}</tbody>
+    </table>
+  </div>
+
+  <h2>{c.numbering}</h2>
+  <p>{c.numberingText}</p>
+
+  <h3 id="allineamento">{R.title}</h3>
+  <p>{R.intro}</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>{R.ed}</th><th>{R.moved}</th><th>{R.trad}</th><th>{R.open}</th></tr></thead>
+      <tbody>
+        {Object.entries(vr.edizioni).map(([id, x]) => (
+          <tr>
+            <td>{sourceById(id).sigla}</td>
+            <td>{x.versetti_ricollocati}</td>
+            <td>{Object.entries(x.tradizioni).map(([k, n]) => `${k} (${n})`).join(", ")}</td>
+            <td>{x.non_risolte.length ? x.non_risolte.map(short).join("; ") : R.none}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="small">{R.margin}</p>
+  {Object.keys(vr.eccezioni ?? {}).length > 0 && (
+    <>
+      <h3>{R.exc}</h3>
+      <ul>
+        {Object.entries(vr.eccezioni).flatMap(([id, secs]) =>
+          Object.entries(secs).map(([sec, o]) => (
+            <li><strong>{sourceById(id).sigla}</strong>, {sec} → {o.colonna}. <span class="small">{R.why}: {o.motivo}</span></li>
+          ))
+        )}
+      </ul>
+    </>
+  )}
+
+  <h2 id="glosse">{G.title}</h2>
+  <p>{G.p1}</p>
+  <p>{G.p2}</p>
+  <p>{G.p3}</p>
+  <p>{G.he}</p>
+  <div class="scroll">
+    <table>
+      <tbody>
+        <tr><td>{G.linked}</td><td>{m.versetti_collegati}</td></tr>
+        <tr><td>{G.diff}</td><td>{m.versetti_diversi.length} ({m.versetti_diversi.join("; ")})</td></tr>
+        <tr><td>{G.nodata}</td><td>{m.versetti_senza_dati.length} ({m.versetti_senza_dati.length ? `${m.versetti_senza_dati[0]} – ${m.versetti_senza_dati.at(-1)}` : ""})</td></tr>
+        <tr><td>{G.lemmas}</td><td><a href={url.lexicon(lang)}>{lx.lemmi}</a></td></tr>
+        <tr><td>{G.en}</td><td>{lx.con_glossa_en} ({G.spelled}: {lx.con_grafia_diversa})</td></tr>
+        <tr><td>{G.noen}</td><td>{lx.senza_glossa_en.length}</td></tr>
+        <tr><td>{G.heLemmas}</td><td>{gr.ebraico.lemmi} ({G.en.toLowerCase()}: {gr.ebraico.con_glossa_en})</td></tr>
+        <tr><td>{G.heNoNum}</td><td>{gr.ebraico.parole_senza_numero}</td></tr>
+        <tr><td>{G.appr}</td><td>{lx.lingue.it.approvate + gr.ebraico.lingue.it.approvate}</td></tr>
+        <tr><td>{G.apprEs}</td><td>{lx.lingue.es.approvate + gr.ebraico.lingue.es.approvate}</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="riferimenti">{X.title}</h2>
+  <p>{X.p}</p>
+  <div class="scroll">
+    <table><tbody>
+      <tr><td>{X.kept}</td><td>{xr.tenuti}</td></tr>
+      <tr><td>{X.neg}</td><td>{xr.voto_negativo}</td></tr>
+      <tr><td>{X.bad}</td><td>{xr.riferimento_non_valido} <span class="small">({xr.esempi_non_validi.map((l: string) => l.split("	").slice(0, 2).join(" → ")).join("; ")})</span></td></tr>
+    </tbody></table>
+  </div>
+
+  <h2 id="biblioteca">{BL.title}</h2>
+  <p>{BL.count(libEds.length, libLangs)}</p>
+  {BL.p.map((x) => <p>{x}</p>)}
+  <div class="scroll">
+    <table><tbody>
+      {Object.entries(libStates).map(([k, n]) => <tr><td>{BL.states}: {(BL.st as any)[k] ?? k}</td><td>{n}</td></tr>)}
+    </tbody></table>
+  </div>
+  <h3>{BL.words}</h3>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>{BL.ed}</th><th>{BL.w}</th><th>{BL.linked}</th><th>{BL.morph}</th></tr></thead>
+      <tbody>
+        {Object.entries(LB).filter(([, r]: [string, any]) => r.parole).map(([id, r]: [string, any]) => (
+          <tr><td>{sourceById(id).sigla} · {sourceById(id).titolo[lang]}</td><td>{r.parole.parole}</td>
+              <td>{r.parole.con_lemma} ({(100 * r.parole.con_lemma / r.parole.parole).toFixed(1)}%)</td><td>{r.parole.con_analisi}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>{c.rules}</h2>
+  <ul>{c.rulesList.map((r) => <li>{r}</li>)}</ul>
+</div>
+<style>
+  .method h3 { margin-top: 0; }
+  .method .panel p { margin: 0; font-size: .95rem; }
+  .method .note { margin-top: 16px; }
+  .method ul { max-width: 72ch; display: grid; gap: 6px; }
+  .method .small { font-size: .85rem; color: var(--muted); }
+</style>

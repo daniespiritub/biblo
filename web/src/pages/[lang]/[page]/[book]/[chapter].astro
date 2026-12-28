@@ -1,0 +1,1317 @@
+---
+import Base from "../../../../layouts/Base.astro";
+import {
+  books, bookSlug, bookBySlug, chapter, sourceById, lexicon, lexiconHe, manuscripts,
+  intfMetaOk, type Lang, type Verse, type Token, type Source,
+} from "../../../../lib/data";
+import { LANGS, SLUG, T, EDITIONS_GNT, url } from "../../../../lib/i18n";
+import { L } from "../../../../lib/lex-i18n";
+import { decodeGreek, decodeHebrew, hebKey, POS as G_POS, FIELDS as G_FIELDS } from "../../../../lib/morph";
+import { renderMES, formatCentury, ntvmrUrl } from "../../../../lib/mss";
+import { eusebio, parallels, secRange, ET } from "../../../../lib/eusebio";
+import { langName, sortLangs, PRIORITY } from "../../../../lib/langs";
+
+export function getStaticPaths() {
+  return LANGS.flatMap((lang) =>
+    books().flatMap((b) =>
+      Array.from({ length: b.capitoli }, (_, i) => ({
+        params: { lang, page: SLUG[lang].bible, book: bookSlug(b), chapter: String(i + 1) },
+      }))
+    )
+  );
+}
+
+const lang = Astro.params.lang as Lang;
+const t = T[lang];
+const other: Lang = lang === "it" ? "es" : "it";
+const all = books();
+const b = bookBySlug(Astro.params.book!);
+const c = Number(Astro.params.chapter);
+const ch = chapter(b.osis, c);
+const eds: Source[] = Object.keys(ch.editions).map(sourceById);
+// biblioteca: edizioni che contengono il libro, caricate solo quando il lettore le attiva
+const libEds: Source[] = (b.biblioteca ?? []).map(sourceById);
+// capitolo presente solo nella biblioteca (deuterocanonici, Ester 11–16, Daniele 13–14, Salmo 151):
+// alcune edizioni si attivano da sole (Settanta, Vulgata e una nella lingua dell'interfaccia, se ci sono)
+const libOnly = eds.length === 0;
+const libDefault = new Set(libOnly ? ["lxxbrenton", "vulgclem", lang === "it" ? "itafb" : "torresamat"] : []);
+const libGroups = sortLangs(libEds.map((e) => e.lingua), lang).map((l) => [l, libEds.filter((e) => e.lingua === l)] as const);
+// le lingue moderne diverse da italiano e spagnolo restano chiuse (sono molte), salvo se una loro edizione è attiva di default
+const openGroup = (l: string, list: readonly Source[]) => PRIORITY.includes(l) || list.some((e) => libDefault.has(e.id));
+const libT = {
+  it: { only: "Questo capitolo c'è solo in alcune edizioni della biblioteca (Settanta, Vulgata e altre): le edizioni principali del sito non lo contengono.", prol: "Prologo", tit: "Titolo", title: "Biblioteca: altre edizioni", hint: "Si scaricano solo quando le attivi.", loading: "Caricamento…", error: "Impossibile caricare il testo. Riprova con la connessione attiva.", nv: "allineamento non verificato in questo capitolo", none: "non presente in questo capitolo", src: "Fonte e licenza" },
+  es: { only: "Este capítulo solo está en algunas ediciones de la biblioteca (Septuaginta, Vulgata y otras): las ediciones principales del sitio no lo contienen.", prol: "Prólogo", tit: "Título", title: "Biblioteca: otras ediciones", hint: "Se descargan solo cuando las activas.", loading: "Cargando…", error: "No se pudo cargar el texto. Vuelve a intentarlo con conexión.", nv: "alineación no verificada en este capítulo", none: "no presente en este capítulo", src: "Fuente y licencia" },
+}[lang];
+
+// edizioni visibili all'apertura (l'utente può cambiarle; la scelta resta sul dispositivo)
+const defaults: Record<Lang, string[]> = { it: ["wlc", "sblgnt", "diodati", "riveduta"], es: ["wlc", "sblgnt", "rv1909"] };
+
+// ---- righe: griglia standard TVTMS (campo s); ogni versetto mantiene il proprio numero (n, c)
+const key = (n: string) => (n === "tit" ? -1 : parseInt(n, 10) + (/\D/.test(n) ? 0.5 : 0));
+const rows = [...new Set(eds.flatMap((e) => ch.editions[e.id].map((v) => v.s)))].sort((a, z) => key(a) - key(z));
+const byEd: Record<string, Map<string, Verse[]>> = Object.fromEntries(
+  eds.map((e) => {
+    const m = new Map<string, Verse[]>();
+    for (const v of ch.editions[e.id]) m.set(v.s, [...(m.get(v.s) ?? []), v]);
+    return [e.id, m];
+  })
+);
+// numero proprio del versetto, nella forma "3,19" quando il capitolo differisce
+const own = (v: Verse) => (v.n === "tit" ? t.title : v.c !== undefined ? `${v.c},${v.n}` : v.n);
+const moved = (v: Verse) => v.c !== undefined || v.n !== v.s;
+const anyMoved = eds.some((e) => ch.editions[e.id].some(moved));
+const unverified = (ch.non_verificato ?? []).map(sourceById).filter((e) => eds.includes(e));
+// edizioni che contengono il libro ma nessun testo in questo capitolo della griglia standard
+const absent = b.edizioni.filter((id) => !(id in ch.editions)).map(sourceById);
+const anchor = (s: string) => `v${s === "tit" ? "0" : s}`;
+
+// ---- resa dei testi
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+// ---- parole greche collegate al lessico: tabelle locali al capitolo (lemmi e codici)
+const lx = L[lang];
+const LEX = lexicon();
+const LEXHE = lexiconHe();
+const lemIdx = new Map<string, number>();
+const codeIdx = new Map<string, number>();
+const idxOf = (m: Map<string, number>, k: string) => (m.has(k) ? m.get(k)! : (m.set(k, m.size), m.size - 1));
+const WORD = /[\p{L}\p{M}][\p{L}\p{M}’ʼ'᾽]*/gu;
+
+function hebrew(tokens: Token[]): string {
+  let out = "";
+  for (const tk of tokens) {
+    // dopo il maqaf (־) la parola seguente è unita, senza spazio
+    const sep = out.endsWith("־") ? "" : " ";
+    if (tk.g !== undefined) out += esc(tk.g);
+    else if (tk.p) out += ` <span class="pm" title="${esc(tk.p === "פ" ? t.petuchah : t.setumah)}">${tk.p}</span>`;
+    else if (tk.k) {
+      out += `${sep}<span class="ketiv" title="${esc(t.ketiv)}">${esc(tk.t ?? "")}</span>`;
+      if (tk.q) out += `<span class="qere" title="${esc(t.qere)}"><span class="qmark" aria-hidden="true">ק</span>${esc(tk.q)}</span>`;
+    } else if (tk.l !== undefined || tk.m) {
+      const li = idxOf(lemIdx, "heb:" + hebKey(tk.l ?? "")), mi = idxOf(codeIdx, "heb:" + (tk.m ?? ""));
+      out += `${sep}<span class="w gw" tabindex="0" data-w="${li}.${mi}">${esc(tk.t ?? "")}</span>`;
+    } else out += `${sep}<span class="w">${esc(tk.t ?? "")}</span>`;
+  }
+  return out.trim();
+}
+
+function greek(text: string, w?: [string, string][]): string {
+  if (!w) return marks(text);
+  const found = [...text.matchAll(WORD)];
+  if (found.length !== w.length) return marks(text);   // non dovrebbe accadere: la pipeline ha già verificato
+  let out = "", last = 0;
+  found.forEach((m, k) => {
+    out += marks(text.slice(last, m.index));
+    out += `<span class="gw" tabindex="0" data-w="${idxOf(lemIdx, w[k][0])}.${idxOf(codeIdx, w[k][1])}">${esc(m[0])}</span>`;
+    last = m.index! + m[0].length;
+  });
+  return out + marks(text.slice(last));
+}
+
+function marks(text: string): string {
+  // un solo passaggio: i testi dei title contengono a loro volta i segni sostituiti
+  return esc(text).replace(/[⸀⸁⸂⸃⸄⸅⸆⟦⟧]/g, (m) =>
+    m === "⟦" || m === "⟧"
+      ? `<span class="dbl" title="${esc(t.doubleBrackets)}">${m}</span>`
+      : `<span class="sig" title="${esc(t.sigla)}">${m}</span>`
+  );
+}
+
+const added = (html: string) => html.replace(/<i class="add">/g, `<i class="add" title="${esc(t.added)}">`);
+const edName = (s: string) => (EDITIONS_GNT[s]?.[lang] ?? s);
+
+// ---- navigazione
+const idx = all.findIndex((x) => x.osis === b.osis);
+const prev = c > 1 ? { b, c: c - 1 } : idx > 0 ? { b: all[idx - 1], c: all[idx - 1].capitoli } : null;
+const next = c < b.capitoli ? { b, c: c + 1 } : idx < all.length - 1 ? { b: all[idx + 1], c: 1 } : null;
+const title = `${b.nome[lang]} ${c}`;
+// ---- riferimenti incrociati (OpenBible.info): per riga della griglia standard
+// sezioni di Eusebio che iniziano in questo capitolo: riga standard -> [sezione, canone]
+const EUS: Record<string, [number, string]> = (ch as any).eus ?? {};
+const eT = ET[lang];
+const ES = Object.keys(EUS).length ? eusebio().sezioni : {};
+// titoli di sezione: scelte editoriali delle edizioni (it: Diodati; es: Palabra de Dios para ti)
+const TIT: Record<string, [string, string?]> = ((ch as any).tit ?? {})[lang] ?? {};
+const titSrc = lang === "it" ? "Diodati" : "PDT";
+const titT = {
+  it: { toggle: "Titoli di sezione", jump: "Sezioni del capitolo", src: "Titolo della Diodati (1885): scelta editoriale, non fa parte del testo antico" },
+  es: { toggle: "Títulos de sección", jump: "Secciones del capítulo", src: "Título de «Palabra de Dios para ti» (2020, CC BY 4.0): decisión editorial, no forma parte del texto antiguo" },
+}[lang];
+// audio della Reina-Valera (LibriVox, pubblico dominio)
+const AU: { url: string; da: number; a: number; lettore: string; secondi: number; pagina: string } | undefined = (ch as any).audio?.es;
+const auT = {
+  it: { label: "Ascolta il capitolo in spagnolo (Reina-Valera)", multi: (a: number, z: number) => `Il file contiene i capitoli ${a}–${z}: questo capitolo può trovarsi più avanti nella registrazione.`, by: "lettura di", pd: "registrazione LibriVox, pubblico dominio" },
+  es: { label: "Escuchar el capítulo (Reina-Valera)", multi: (a: number, z: number) => `El archivo contiene los capítulos ${a}–${z}: este capítulo puede estar más adelante en la grabación.`, by: "lectura de", pd: "grabación de LibriVox, dominio público" },
+}[lang];
+const mmss = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`;
+const XR = ch.xref ?? {};
+// TSK: [parola chiave, [rimandi], nota?] per riga standard
+const TSKD: Record<string, [string, string[], ...string[]][]> = (ch as any).tsk ?? {};
+const TSKO: [number, string][] = (ch as any).tsko ?? [];
+const tskCount = (s: string) => (TSKD[s] ?? []).reduce((a, g) => a + g[1].length, 0);
+const xrN = (s: string) => tskCount(s) || (XR[s]?.length ?? 0);
+const hasXr = (s: string) => xrN(s) > 0;
+const xrBooks: Record<string, [string, string]> = {};
+const allRefs = [...Object.values(XR).flatMap((l) => l.map((x) => x[0])), ...Object.values(TSKD).flatMap((gs) => gs.flatMap((g) => g[1]))];
+for (const r of allRefs) {
+  const o = r.split(".")[0];
+  const bb = all.find((x) => x.osis === o);
+  if (bb && !xrBooks[o]) xrBooks[o] = [bb.nome[lang], bookSlug(bb)];
+}
+const xrT = {
+  it: { tabTsk: "Per parola chiave (TSK)", tabOb: "Per voti (OpenBible)", noteTsk: "Treasury of Scripture Knowledge (c. 1880, pubblico dominio): le parole chiave sono quelle della King James, in inglese, a cui si riferiscono i rimandi. Le note in corsivo sono le note marginali dell'opera (letture letterali dall'ebraico o dal greco). Collegamenti tematici dei compilatori, non prove di dipendenza tra testi.", title: "Riferimenti incrociati", btn: "{n} riferimenti incrociati", note: "Rimandi tematici dal Treasury of Scripture Knowledge (XIX secolo) raccolti da OpenBible.info, ordinati per voti degli utenti. Non sono prove di dipendenza tra testi né un giudizio accademico.", votes: "voti", preview: "Testo", all: "Mostra tutti ({n})", loading: "Caricamento del testo…", none: "—" },
+  es: { tabTsk: "Por palabra clave (TSK)", tabOb: "Por votos (OpenBible)", noteTsk: "Treasury of Scripture Knowledge (c. 1880, dominio público): las palabras clave son las de la King James, en inglés, a las que se refieren las remisiones. Las notas en cursiva son las notas marginales de la obra (lecturas literales del hebreo o del griego). Enlaces temáticos de los compiladores, no pruebas de dependencia entre textos.", title: "Referencias cruzadas", btn: "{n} referencias cruzadas", note: "Remisiones temáticas del Treasury of Scripture Knowledge (siglo XIX) recogidas por OpenBible.info, ordenadas por votos de los usuarios. No son pruebas de dependencia entre textos ni un juicio académico.", votes: "votos", preview: "Texto", all: "Mostrar todas ({n})", loading: "Cargando el texto…", none: "—" },
+}[lang];
+// ---- testimoni manoscritti (CNTR): per riga della griglia standard
+const WIT = ch.wit ?? {};
+const MSS = Object.keys(WIT).length ? manuscripts() : {};
+const wT = {
+  it: { title: "Manoscritti antichi", btn: "{n} manoscritti antichi (fino al IV secolo circa)", own: "numerato {r} in questo manoscritto", images: "Immagini e scheda (NTVMR, Münster)", page: "Scheda del manoscritto", legend: "Legenda", note: "Trascrizioni del Center for New Testament Restoration (Alan Bunning, CC BY-SA 4.0) dei testimoni greci datati fino al IV secolo circa. Le lettere chiare e le parole in grigio sono integrazioni del trascrittore, non testo leggibile." + (intfMetaOk() ? " Datazioni e collocazioni dal catalogo dell'INTF (NTVMR): sono paleografiche e approssimative." : "") + "", seen: "lettere leggibili" },
+  es: { title: "Manuscritos antiguos", btn: "{n} manuscritos antiguos (hasta el siglo IV aprox.)", own: "numerado {r} en este manuscrito", images: "Imágenes y ficha (NTVMR, Münster)", page: "Ficha del manuscrito", legend: "Leyenda", note: "Transcripciones del Center for New Testament Restoration (Alan Bunning, CC BY-SA 4.0) de los testigos griegos datados hasta el siglo IV aproximadamente. Las letras claras y las palabras en gris son suplementos del transcriptor, no texto legible." + (intfMetaOk() ? " Dataciones y ubicaciones del catálogo del INTF (NTVMR): son paleográficas y aproximadas." : ""), seen: "letras legibles" },
+}[lang];
+const witUrl = (id: string) => url.manuscript(lang, id);
+const previewEds = eds.filter((e) => e.tipo === "traduzione").map((e) => [e.id, e.sigla]);
+const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="${e.id}"]{display:none}`).join("");
+---
+<Base lang={lang} title={title} alt={url.chapter(other, bookSlug(b), c)} section="bible">
+  <Fragment set:html={`<style>${hideRules}</style>`} />
+  <div class="wrap">
+    <p class="eyebrow"><a href={url.bible(lang)}>{t.nav.bible}</a> · <a href={url.book(lang, bookSlug(b))}>{b.nome[lang]}</a></p>
+    <div class="head-row">
+      <h1>{title}</h1>
+      <nav class="pager" aria-label={t.chapter}>
+        {prev ? <a href={url.chapter(lang, bookSlug(prev.b), prev.c)} rel="prev" aria-label={t.prev}>‹ {prev.b.nome[lang]} {prev.c}</a> : <span />}
+        {next ? <a href={url.chapter(lang, bookSlug(next.b), next.c)} rel="next" aria-label={t.next}>{next.b.nome[lang]} {next.c} ›</a> : <span />}
+      </nav>
+    </div>
+
+    {libOnly && <p class="note info" role="note">{libT.only}</p>}
+    <fieldset class="picker" hidden={libOnly}>
+      <legend>{t.editions}</legend>
+      {eds.map((e) => (
+        <label>
+          <input type="checkbox" data-toggle={e.id} checked={defaults[lang].includes(e.id)} />
+          <span><strong>{e.sigla}</strong> <span class="muted">{e.titolo[lang]}</span></span>
+        </label>
+      ))}
+    </fieldset>
+    {libEds.length > 0 && (
+      <details class="picker libpicker" open={libOnly}>
+        <summary>{libT.title} · {libEds.length} <span class="muted">— {libT.hint}</span></summary>
+        {libGroups.map(([l, list]) => (
+          <details class="libgroup" open={openGroup(l, list)}>
+            <summary class="libl">{langName(l, lang)} <span class="muted">· {list.length}</span></summary>
+            <div class="libitems">
+              {list.map((e) => (
+                <label title={e.descrizione[lang]}>
+                  <input type="checkbox" data-toggle={e.id} data-lib={e.id} data-def={libDefault.has(e.id) ? "1" : undefined} />
+                  <span><strong>{e.sigla}</strong> <span class="muted">{e.titolo[lang]}</span></span>
+                </label>
+              ))}
+            </div>
+          </details>
+        ))}
+      </details>
+    )}
+
+    {AU && (
+      <div class="audiobar" lang={lang}>
+        <span class="ab-l">{auT.label}</span>
+        <audio controls preload="none" src={AU.url}></audio>
+        <span class="ab-m">
+          {AU.da !== AU.a && <>{auT.multi(AU.da, AU.a)} · </>}
+          {mmss(AU.secondi)} · {auT.by} {AU.lettore} · <a href={AU.pagina} rel="noopener" target="_blank">{auT.pd}</a>
+        </span>
+      </div>
+    )}
+    {Object.keys(TIT).length > 0 && (
+      <div class="secbar">
+        <label class="sectoggle"><input type="checkbox" id="showtit" checked /> {titT.toggle} <span class="muted">({titSrc})</span></label>
+        <details class="secjump">
+          <summary>{titT.jump} · {Object.keys(TIT).length}</summary>
+          <ol>{Object.entries(TIT).map(([s2, [ti]]) => <li><a href={`#sez-${s2 === "tit" ? "0" : s2}`}><span class="sj-v">{s2 === "tit" ? t.title : s2}</span> {ti}</a></li>)}</ol>
+        </details>
+      </div>
+    )}
+    {anyMoved && <p class="note info" role="note">{t.alignedNote}</p>}
+    {("sblgnt" in ch.editions || "wlc" in ch.editions) && <p class="hint">{lx.wordHint}</p>}
+    {TSKO.length > 0 && (
+      <details class="tsko">
+        <summary>{lang === "it" ? "Sommario del capitolo (Treasury of Scripture Knowledge, c. 1880, in inglese)" : "Sumario del capítulo (Treasury of Scripture Knowledge, c. 1880, en inglés)"}</summary>
+        <ol lang="en">
+          {TSKO.map(([v, txt]) => <li><a href={`#v${v}`} lang={lang}>{v}</a> {txt}</li>)}
+        </ol>
+      </details>
+    )}
+    {unverified.length > 0 && (
+      <p class="note" role="note">{t.unverifiedNote(unverified.map((e) => e.sigla).join(", "))}</p>
+    )}
+    {absent.length > 0 && (
+      <p class="note" role="note">{t.absentChapter(absent.map((e) => e.sigla).join(", "), c)}</p>
+    )}
+
+    <div class={"reader withxr " + [...eds.filter((e) => !defaults[lang].includes(e.id)), ...libEds].map((e) => "off-" + e.id).join(" ")} data-book={b.osis}
+         data-lib-url={`/biblioteca/{ed}/${b.osis.toLowerCase()}.json`} data-chapter={c}
+         data-lib-t={JSON.stringify({ loading: libT.loading, error: libT.error, nv: libT.nv, none: libT.none, prol: libT.prol, tit: libT.tit })}>
+      <div class="row headrow" aria-hidden="true">
+        {eds.map((e) => (
+          <div class="cell colhead" data-ed={e.id}>
+            <span class="sigla">{e.sigla}</span>
+            <span class="tag">{t.type[e.tipo]}</span>
+            {e.stato_licenza === "da_verificare" && <span class="tag warn">{t.licenseState.da_verificare}</span>}
+          </div>
+        ))}
+        {libEds.map((e) => <span hidden data-libmeta={e.id} data-l={e.lingua} data-d={e.dir} />)}
+        {libEds.map((e) => (
+          <div class="cell colhead lib" data-ed={e.id} data-libhead={e.id} data-libgrc={(e as any).lemmi ? "1" : undefined}>
+            <span class="sigla">{e.sigla}</span>
+            <span class="tag">{t.type[e.tipo]}</span>
+            <a class="tag srcl" href={e.home} rel="noopener" target="_blank" title={`${e.licenza} · ${e.attribuzione}`}>{libT.src}</a>
+          </div>
+        ))}
+      </div>
+
+      {rows.map((s) => (
+        <>
+        {TIT[s] && (
+          <div class="sechead" id={`sez-${s === "tit" ? "0" : s}`}>
+            <span class="sh-t">{TIT[s][0]}</span>
+            {TIT[s][1] && <span class="sh-r">({TIT[s][1]})</span>}
+            <span class="sh-src" title={titT.src}>{titSrc}</span>
+          </div>
+        )}
+        <div class={"row" + (hasXr(s) || WIT[s] || EUS[s] ? " hasxr" : "")} id={anchor(s)}>
+          {(hasXr(s) || WIT[s] || EUS[s]) && (
+            <div class="rowtools">
+              {EUS[s] && <button type="button" class="eus" data-s={s} title={eT.marginTitle(EUS[s][0], EUS[s][1])} aria-label={eT.marginTitle(EUS[s][0], EUS[s][1])}><span class="eus-n">{EUS[s][0]}</span><span class="eus-c">{EUS[s][1] || "–"}</span></button>}
+              {WIT[s] && <button type="button" class="wb" data-s={s} aria-label={wT.btn.replace("{n}", String(WIT[s].length))} title={wT.btn.replace("{n}", String(WIT[s].length))}><span aria-hidden="true" class="wbi">ms</span>{WIT[s].length}</button>}
+              {hasXr(s) && <button type="button" class="xr" data-s={s} aria-label={xrT.btn.replace("{n}", String(xrN(s)))} title={xrT.btn.replace("{n}", String(xrN(s)))}><span aria-hidden="true">↗</span>{xrN(s)}</button>}
+            </div>
+          )}
+          {eds.map((e) => {
+            const list = byEd[e.id].get(s) ?? [];
+            return (
+              <div class="cell" data-ed={e.id} data-sig={e.sigla} lang={e.lingua} dir={e.dir}>
+                {list.map((v) => {
+                  const html = v.tokens ? hebrew(v.tokens) : v.text ? greek(v.text, v.w) : added(v.html ?? "");
+                  const std = s === "tit" ? t.title : `${c},${s}`;
+                  return (
+                  <span class="verse">
+                    <a class={"vn" + (moved(v) ? " own" : "")} href={`#${anchor(s)}`} dir="ltr"
+                       title={moved(v) ? t.ownNumber(own(v), std) : undefined}>{own(v)}</a>
+                    {v.p && <span class="part" title={t.partial}>½</span>}
+                    <span class={"txt" + (e.id === "sblgnt" && !v.w ? " nolink" : "")} title={e.id === "sblgnt" && !v.w ? lx.notLinked : undefined} set:html={html} />
+                    {v.app && (
+                      <details class="app" lang={lang} dir="ltr">
+                        <summary>{t.appSummary(v.app.length)}</summary>
+                        <p class="appnote">{t.appNote}</p>
+                        <ul>
+                          {v.app.map((a) =>
+                            a.lemma !== undefined ? (
+                              <li>
+                                <span class="rd" lang="grc">{a.lemma || "—"}</span>
+                                <span class="eds">{["SBLGNT", ...a.ed!.filter((x) => x !== "Holmes")].map(edName).join(", ")}</span>
+                                {a.alts!.map((x) => (
+                                  <span class="alt">
+                                    <span class="rd" lang="grc">{x.r || "—"}</span>
+                                    <span class="eds">{x.ed.map(edName).join(", ")}</span>
+                                  </span>
+                                ))}
+                              </li>
+                            ) : (
+                              <li class="raw" lang="grc">{a.raw}</li>
+                            )
+                          )}
+                        </ul>
+                      </details>
+                    )}
+                  </span>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>
+        </>
+      ))}
+    </div>
+
+    {lemIdx.size > 0 && (
+      <>
+        <script type="application/json" id="lexdata" set:html={JSON.stringify({
+          l: [...lemIdx.keys()].map((k) => {
+            const heb = k.startsWith("heb:");
+            const key = heb ? k.slice(4) : k;
+            const e = heb ? LEXHE[key] : LEX[key];
+            return [heb ? (e?.he ?? "—") : key, e?.id ?? "", e?.tr ?? "", (e?.en ?? []).join("; "), (e?.strong ?? []).join(" "), e?.n ?? 0,
+                    e?.[lang] ? [e[lang]!.g, lx.reviewedBy(e[lang]!.rev, e[lang]!.data)] : null, e?.forma_en ?? "", heb ? 1 : 0];
+          }),
+          m: [...codeIdx.keys()].map((c) => (c.startsWith("heb:") ? decodeHebrew(c.slice(4), lang) : decodeGreek(c, lang))),
+          base: url.lemma(lang, ""),
+          // tabelle per decodificare l'analisi delle parole delle edizioni della biblioteca (Tischendorf, TR, RP)
+          gm: { pos: Object.fromEntries(Object.entries(G_POS).map(([k, v]) => [k, v[lang === "it" ? 0 : 1]])), f: G_FIELDS.map((t) => Object.fromEntries(Object.entries(t).map(([k, v]) => [k, v[lang === "it" ? 0 : 1]]))) },
+          libEd: lang === "it" ? "Edizione della biblioteca · collegata al lessico" : "Edición de la biblioteca · enlazada al léxico",
+          libNoLemma: lang === "it" ? "Parola non collegata a una voce del lessico (manca il lemma o il numero Strong è ambiguo)." : "Palabra no enlazada a una entrada del léxico (falta el lema o el número Strong es ambiguo).",
+          libNoMorph: lang === "it" ? "senza analisi nella fonte" : "sin análisis en la fuente",
+          t: { close: lx.close, analysis: lx.analysis, strong: lx.strong, gloss: lx.gloss, pending: lx.glossPending,
+               pendingWhy: lx.glossPendingWhy, enRef: lx.enRef, enRefNote: lx.enRefNote, open: lx.openEntry,
+               occ: lx.occurrences(0).replace("0", "{n}"), occ1: lx.occurrences(1), inSBLGNT: lx.inSBLGNT, inWLC: lx.inWLC, noLemma: lx.noLemma,
+               here: lx.sameLemma(0).replace("0", "{n}"), noEn: lx.noEn, other: lx.otherSpelling("{f}") },
+        }).replace(/</g, "\\u003c")} />
+        <div id="wordcard" class="wordcard" role="dialog" aria-modal="false" aria-labelledby="wc-form" hidden lang={lang}></div>
+      </>
+    )}
+
+    {Object.keys(EUS).length > 0 && (
+      <>
+        {Object.entries(EUS).map(([s, [n, can]]) => {
+          const pars = can && can !== "X" ? parallels(b.osis, n) : [];
+          return (
+            <template id={`eus-${s}`}>
+              <div class="xr-head"><h2>{eT.panelTitle}</h2><button type="button" class="wc-close" data-close aria-label="×">×</button></div>
+              <p class="xr-sub">{eT.marginTitle(n, can)} · {b.nome[lang]} {secRange(ES[b.osis][String(n)])}</p>
+              {!can && <p class="eus-msg">{eT.noCanon}</p>}
+              {can === "X" && <p class="eus-msg">{eT.onlyHere}</p>}
+              {pars.map(([r, cells, ri]) => (
+                <section class="eus-row">
+                  <h3>{eT.canon(r)} · {eT.canons[r]}</h3>
+                  <ol class="xr-list">
+                    {cells.map(([g, sn]) => {
+                      const sec = ES[g]?.[String(sn)];
+                      const bk = all.find((x) => x.osis === g)!;
+                      return sec ? (
+                        <li class={g === b.osis ? "here" : ""} data-p={JSON.stringify([g, sec.da[0], sec.da[1], sec.a[0], sec.a[1]])}>
+                          <div class="xr-top"><a class="xr-ref" href={`${url.chapter(lang, bookSlug(bk), sec.da[0])}#v${sec.da[1]}`}>{bk.nome[lang]} {secRange(sec)}</a><span class="xr-votes">§{sn}</span></div>
+                          <p class="xp"></p>
+                        </li>
+                      ) : null;
+                    })}
+                  </ol>
+                  <a class="eus-open" href={`${url.harmony(lang)}#c${r}-${ri}`}>{eT.openTable} →</a>
+                </section>
+              ))}
+              <p class="xr-note">{eT.note}</p>
+            </template>
+          );
+        })}
+        <aside id="epanel" class="xrpanel" hidden lang={lang} data-ed={lang === "it" ? "diodati" : "rv1909"} data-loading={eT.loading}></aside>
+        <script>import "../../../../scripts/eus-panel.ts";</script>
+      </>
+    )}
+    {Object.keys(WIT).length > 0 && (
+      <>
+        {Object.entries(WIT).map(([s, list]) => (
+          <template id={`wit-${s}`}>
+            <div class="xr-head"><h2 id="w-h">{wT.title}</h2><button type="button" class="wc-close" data-close aria-label="×">×</button></div>
+            <p class="xr-sub">{b.nome[lang]} {c},{s === "tit" ? t.title : s} · {list.length}</p>
+            <ol class="wit-list">
+              {list.map(([ms, mes, ownRef]) => {
+                const m = MSS[ms];
+                return (
+                  <li>
+                    <div class="wit-top">
+                      <a class="wit-id" href={witUrl(ms)}>{ms}</a>
+                      <span class="wit-meta">{[m?.nome, m?.secolo ? formatCentury(m.secolo, lang, m.anni) : "", m?.luoghi?.[0]?.citta].filter(Boolean).join(" · ")}</span>
+                    </div>
+                    {ownRef && <p class="wit-own">{wT.own.replace("{r}", ownRef)}</p>}
+                    <p class="wit-text" lang="grc" set:html={renderMES(mes, lang)} />
+                    {m?.docID && <a class="wit-link" href={ntvmrUrl(m.docID)} rel="noopener" target="_blank">{wT.images} ↗</a>}
+                  </li>
+                );
+              })}
+            </ol>
+            <details class="wit-legend"><summary>{wT.legend}</summary>
+              <ul>
+                <li><span lang="grc">λογ<span class="ms-dmg">ο</span>σ</span> — {lang === "it" ? "lettera danneggiata" : "letra dañada"}</li>
+                <li><span lang="grc">λογ<span class="ms-miss">οσ</span></span> — {lang === "it" ? "lettere mancanti, integrate" : "letras perdidas, suplidas"}</li>
+                <li><span lang="grc"><span class="ms-sup">λογοσ</span></span> — {lang === "it" ? "parola integrata dal trascrittore" : "palabra suplida por el transcriptor"}</li>
+                <li><span lang="grc"><span class="ms-ns">κσ</span></span> — nomen sacrum</li>
+                <li><span lang="grc"><span class="ms-corr ms-cx">αυτω<sup>*</sup></span> <span class="ms-corr ms-ca">αυτου<sup>c²</sup></span></span> — {lang === "it" ? "lezione originale e correzione successiva" : "lectura original y corrección posterior"}</li>
+                <li><span class="ms-gap">⋯</span> — {lang === "it" ? "lacuna" : "laguna"}</li>
+              </ul>
+            </details>
+            <p class="xr-note">{wT.note}</p>
+          </template>
+        ))}
+        <aside id="wpanel" class="xrpanel" hidden aria-labelledby="w-h" lang={lang}></aside>
+      </>
+    )}
+    {(Object.keys(XR).length > 0 || Object.keys(TSKD).length > 0) && (
+      <>
+        <script type="application/json" id="xrdata" set:html={JSON.stringify({
+          x: XR, k: TSKD, b: xrBooks, base: url.bible(lang), book: b.nome[lang], c, t: xrT, eds: previewEds,
+          def: lang === "it" ? "diodati" : "rv1909", title: t.title,
+          v: { it: "versetto", es: "versículo" }[lang],
+        }).replace(/</g, "\\u003c")} />
+        <aside id="xrpanel" class="xrpanel" hidden aria-labelledby="xr-h" lang={lang}></aside>
+      </>
+    )}
+
+    <script type="application/json" id="studycfg" set:html={JSON.stringify({
+      lang, osis: b.osis, c, book: b.nome[lang], title: t.title, study: url.study(lang), base: url.bible(lang),
+      eds: eds.map((e) => ({ id: e.id, sigla: e.sigla, titolo: e.titolo[lang], licenza: e.licenza, fonte: e.attribuzione, lingua: e.lingua, dir: e.dir })),
+      lib: libEds.map((e) => ({ id: e.id, sigla: e.sigla, titolo: e.titolo[lang], licenza: e.licenza, fonte: e.attribuzione, lingua: e.lingua, dir: e.dir })),
+    }).replace(/</g, "\\u003c")} />
+    <script type="application/json" id="histcfg" set:html={JSON.stringify({
+      lang, book: b.nome[lang], osis: b.osis, c, title: t.title,
+      mss: Object.fromEntries(Object.entries(WIT).map(([s2, list]) => [s2, list.map(([ms]) => {
+        const m = MSS[ms];
+        const y = Number(m?.anni?.[0]) || 0;
+        return [ms, m?.secolo ? formatCentury(m.secolo, lang, m.anni) : "", y, [m?.nome, m?.luoghi?.[0]?.citta].filter(Boolean).join(" · ")];
+      })])),
+      t: {
+        it: { title: "Storia del passo", sub: "dai testimoni antichi a oggi", all: "Tutto",
+              cats: { ms: "Manoscritti", orig: "Testo originale", ant: "Versioni antiche", it: "Italiano", es: "Spagnolo" },
+              changes: "Evidenzia che cosa cambia", changesHint: "Ogni testo è confrontato con il precedente nella stessa lingua: parole diverse evidenziate, ‸ dove manca qualcosa.",
+              ms: "manoscritto greco (trascrizione CNTR)", msOpen: "Vedi la trascrizione", loading: "Carico i testi…", none: "Nessun testo di questa categoria per il versetto.",
+              error: "Non è stato possibile caricare i testi.", open: "Storia del passo", menu: "Storia del passo",
+              note: "Date come le indica ciascuna fonte; l'ordine è approssimativo (primo secolo o anno citato). Solo testi presenti in Biblo, senza commenti aggiunti." + (intfMetaOk() ? " Le date dei manoscritti vengono dal NTVMR." : " I manoscritti non hanno ancora una data: la licenza di questi metadati è in verifica.") },
+        es: { title: "Historia del pasaje", sub: "de los testigos antiguos a hoy", all: "Todo",
+              cats: { ms: "Manuscritos", orig: "Texto original", ant: "Versiones antiguas", it: "Italiano", es: "Español" },
+              changes: "Resaltar qué cambia", changesHint: "Cada texto se compara con el anterior del mismo idioma: palabras distintas resaltadas, ‸ donde falta algo.",
+              ms: "manuscrito griego (transcripción CNTR)", msOpen: "Ver la transcripción", loading: "Cargando los textos…", none: "No hay textos de esta categoría para el versículo.",
+              error: "No se pudieron cargar los textos.", open: "Historia del pasaje", menu: "Historia del pasaje",
+              note: "Fechas tal como las indica cada fuente; el orden es aproximado (primer siglo o año citado). Solo textos presentes en Biblo, sin comentarios añadidos." + (intfMetaOk() ? " Las fechas de los manuscritos vienen del NTVMR." : " Los manuscritos todavía no tienen fecha: la licencia de esos metadatos está en verificación.") },
+      }[lang],
+    }).replace(/</g, "\\u003c")} />
+    <script>import "../../../../scripts/hist.ts";</script>
+    <script>import "../../../../scripts/comdict.ts";</script>
+    <script>import "../../../../scripts/desk.ts";</script>
+    <script>import "../../../../scripts/diff.ts";</script>
+    <script>import "../../../../scripts/study.ts";</script>
+    <script type="application/json" id="studiocfg" set:html={JSON.stringify({ t: {
+      it: { toggle: "Spazio di studio", exit: "Torna alla lettura", resize: "Ridimensiona le colonne",
+            hint: "Tocca un versetto: i pannelli lo seguono (tasti J e K). Trascina le schede per riordinare.",
+            notAvail: "Non disponibile in questo capitolo.",
+            layouts: { lettura: "Lettura", parole: "Studio delle parole", critica: "Critica testuale", confronto: "Confronto", completo: "Scrivania completa", storia: "Storia del testo", commento: "Commenti e dizionario" },
+            slots: { refs: "Riferimenti incrociati", notes: "Le mie note", word: "Parola", mss: "Manoscritti antichi", app: "Apparato e varianti", eus: "Armonia (Eusebio)", comp: "Tutte le edizioni", nb: "Quaderno", hist: "Storia del passo", coms: "Commenti storici", dict: "Dizionario" },
+            add: "+ Pannello", save: "Salva disposizione", saveName: "Nome della disposizione", saveOk: "Salva", cancel: "Annulla", delLayout: "Elimina la disposizione",
+            pin: "Fissa su questo versetto (non segue gli altri)", unpin: "Smetti di fissare: torna a seguire il versetto attivo", pinnedAt: "Fissato su {r}",
+            close: "Chiudi il pannello", move: "Sposta il pannello", newCol: "In una nuova colonna", below: "Sotto, in questa colonna", joinWith: "Insieme a: {p}",
+            dragHint: "Trascina una scheda per spostarla: al centro di un pannello si unisce, su un bordo crea una colonna o una riga. I divisori si spostano col mouse o con le frecce.",
+            allOpen: "Tutti i pannelli sono già aperti.",
+            nb: { pick: "Pagina del quaderno", diary: "Diario", today: "oggi", newEntry: "Nuova voce di diario", cite: "+ Cita {r}", untitled: "Senza titolo", saved: "Salvata alle {t}", ph: "Appunti mentre leggi. Cita i passi come «Gv 3,16».", open: "Apri il quaderno completo" },
+            empty: { refs: "Nessun riferimento incrociato per questo versetto.", word: "Tocca una parola ebraica o greca nel testo per vederne lemma, analisi e glossa.", mss: "Nessun manoscritto antico trascritto contiene questo versetto.", app: "Nessuna variante registrata per questo versetto (apparato della SBLGNT).", eus: "Nessuna sezione di Eusebio fino a questo versetto nel capitolo." } },
+      es: { toggle: "Espacio de estudio", exit: "Volver a la lectura", resize: "Cambiar el ancho de las columnas",
+            hint: "Toca un versículo: los paneles lo siguen (teclas J y K). Arrastra las pestañas para reordenar.",
+            notAvail: "No disponible en este capítulo.",
+            layouts: { lettura: "Lectura", parole: "Estudio de palabras", critica: "Crítica textual", confronto: "Comparación", completo: "Escritorio completo", storia: "Historia del texto", commento: "Comentarios y diccionario" },
+            slots: { refs: "Referencias cruzadas", notes: "Mis notas", word: "Palabra", mss: "Manuscritos antiguos", app: "Aparato y variantes", eus: "Armonía (Eusebio)", comp: "Todas las ediciones", nb: "Cuaderno", hist: "Historia del pasaje", coms: "Comentarios históricos", dict: "Diccionario" },
+            add: "+ Panel", save: "Guardar disposición", saveName: "Nombre de la disposición", saveOk: "Guardar", cancel: "Cancelar", delLayout: "Eliminar la disposición",
+            pin: "Fijar en este versículo (no sigue a los demás)", unpin: "Dejar de fijar: vuelve a seguir el versículo activo", pinnedAt: "Fijado en {r}",
+            close: "Cerrar el panel", move: "Mover el panel", newCol: "En una columna nueva", below: "Debajo, en esta columna", joinWith: "Junto a: {p}",
+            dragHint: "Arrastra una pestaña para moverla: al centro de un panel se une, en un borde crea una columna o una fila. Los divisores se mueven con el ratón o con las flechas.",
+            allOpen: "Todos los paneles ya están abiertos.",
+            nb: { pick: "Página del cuaderno", diary: "Diario", today: "hoy", newEntry: "Nueva entrada de diario", cite: "+ Citar {r}", untitled: "Sin título", saved: "Guardada a las {t}", ph: "Apuntes mientras lees. Cita pasajes como «Jn 3,16».", open: "Abrir el cuaderno completo" },
+            empty: { refs: "No hay referencias cruzadas para este versículo.", word: "Toca una palabra hebrea o griega del texto para ver su lema, análisis y glosa.", mss: "Ningún manuscrito antiguo transcrito contiene este versículo.", app: "No hay variantes registradas para este versículo (aparato del SBLGNT).", eus: "No hay ninguna sección de Eusebio hasta este versículo en el capítulo." } },
+    }[lang] }).replace(/</g, "\\u003c")} />
+    <script>import "../../../../scripts/studio.ts";</script>
+
+    <section class="credits">
+      <h2>{t.legend}</h2>
+      <ul class="legend">
+        <li><i class="add">{lang === "it" ? "corsivo" : "cursiva"}</i> — {t.added}</li>
+        <li><span class="sig">⸀ ⸂ ⸃</span> — {t.sigla}</li>
+        <li><span class="dbl">⟦ ⟧</span> — {t.doubleBrackets}</li>
+        <li><span lang="he" class="qere"><span class="qmark">ק</span></span> — {t.qere}</li>
+        <li><span lang="he" class="pm">פ ס</span> — {t.petuchah}; {t.setumah}</li>
+      </ul>
+      <h2>{t.source}</h2>
+      <ul class="srcs">
+        {eds.map((e) => (
+          <li data-ed-credit={e.id}>
+            <strong>{e.sigla}</strong> — {e.attribuzione}. {t.license}: <a href={e.licenza_url}>{e.licenza}</a>
+            {e.rischio && <span class="tag warn">{e.rischio[lang]}</span>}
+          </li>
+        ))}
+        {Object.keys(WIT).length > 0 && (intfMetaOk() ? ["cntr", "ntvmr"] : ["cntr"]).map(sourceById).map((e) => (
+          <li><strong>{e.sigla}</strong> — {e.attribuzione}. {t.license}: <a href={e.licenza_url}>{e.licenza}</a>
+            {e.stato_licenza === "da_verificare" && <span class="tag warn">{t.licenseState.da_verificare}</span>}</li>
+        ))}
+        {AU && (() => { const e = sourceById("librivox"); return (
+          <li><strong>{e.sigla}</strong> — {e.attribuzione}. {t.license}: <a href={e.licenza_url}>{e.licenza}</a></li>
+        ); })()}
+        {Object.keys(TIT).length > 0 && lang === "es" && (() => { const e = sourceById("pdt"); return (
+          <li><strong>{e.sigla}</strong> — {e.attribuzione}. {t.license}: <a href={e.licenza_url}>{e.licenza}</a></li>
+        ); })()}
+        {Object.keys(TSKD).length > 0 && (() => { const e = sourceById("tsk"); return (
+          <li><strong>{e.sigla}</strong> — {e.attribuzione}. {t.license}: <a href={e.licenza_url}>{e.licenza}</a></li>
+        ); })()}
+        {Object.keys(XR).length > 0 && (() => { const e = sourceById("openbible"); return (
+          <li><strong>{e.sigla}</strong> — {e.attribuzione}. {t.license}: <a href={e.licenza_url}>{e.licenza}</a></li>
+        ); })()}
+        {lemIdx.size > 0 && ["morphgnt", "tbesg"].map(sourceById).map((e) => (
+          <li><strong>{e.sigla}</strong> — {e.attribuzione}. {t.license}: <a href={e.licenza_url}>{e.licenza}</a></li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<script is:inline>
+  (() => {
+    const box = document.getElementById("showtit");
+    if (!box) return;
+    const KEY = "showtit";
+    try { box.checked = localStorage.getItem(KEY) !== "0"; } catch {}
+    const apply = () => document.querySelector(".reader")?.classList.toggle("notit", !box.checked);
+    box.addEventListener("change", () => { apply(); try { localStorage.setItem(KEY, box.checked ? "1" : "0"); } catch {} });
+    apply();
+  })();
+</script>
+
+<script is:inline>
+  (() => {
+    const reader = document.querySelector(".reader");
+    if (!reader) return;
+    const KEY = "editions:" + document.documentElement.lang;
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch {}
+    const boxes = [...document.querySelectorAll("[data-toggle]")];
+    const LT = JSON.parse(reader.dataset.libT || "{}");
+    const loaded = new Map();
+    const keyOf = (s) => (s === "tit" ? -1 : parseFloat(s) + (/\D/.test(s) ? 0.5 : 0));
+    async function loadLib(ed) {
+      if (loaded.has(ed)) return loaded.get(ed);
+      const head = reader.querySelector('[data-libhead="' + ed + '"]');
+      const msg = document.createElement("span"); msg.className = "tag"; msg.textContent = LT.loading; head?.append(msg);
+      const p = fetch(reader.dataset.libUrl.replace("{ed}", ed)).then((r) => { if (!r.ok) throw 0; return r.json(); }).then((d) => {
+        msg.remove();
+        const c = reader.dataset.chapter, vs = d.c[c] || [];
+        if (d.nv.includes(Number(c))) { const w = document.createElement("span"); w.className = "tag warn"; w.textContent = LT.nv; head?.append(w); }
+        if (!vs.length) { const w = document.createElement("span"); w.className = "tag"; w.textContent = LT.none; head?.append(w); }
+        const by = new Map();
+        for (const v of vs) by.set(v.s, [...(by.get(v.s) || []), v]);
+        const sig = head?.querySelector(".sigla")?.textContent || ed;
+        for (const [s, list] of by) {
+          const id = "v" + (s === "tit" ? "0" : s);
+          let row = document.getElementById(id);
+          if (!row) {   // riga che le edizioni principali non hanno: la inserisce al suo posto
+            row = document.createElement("div"); row.className = "row"; row.id = id;
+            const next = [...reader.querySelectorAll(".row[id^='v']")].find((r) => keyOf(r.id.slice(1)) > keyOf(s === "tit" ? "0" : s));
+            reader.insertBefore(row, next || null);
+          }
+          const cell = document.createElement("div");
+          cell.className = "cell"; cell.dataset.ed = ed; cell.dataset.sig = sig;
+          const src = document.querySelector('[data-lib="' + ed + '"]');
+          const lang = src?.closest("[data-lang]")?.dataset.lang;
+          for (const v of list) {
+            const own = v.lab === "prol" ? LT.prol : v.n === "tit" ? LT.tit : v.c !== undefined ? v.c + "," + v.n : v.n;
+            const moved = v.c !== undefined || v.n !== v.s;
+            const sp = document.createElement("span"); sp.className = "verse";
+            const a = document.createElement("a"); a.className = "vn" + (moved ? " own" : ""); a.href = "#" + id; a.dir = "ltr"; a.textContent = own;
+            const tx = document.createElement("span"); tx.className = "txt";
+            if (v.w && head?.dataset.libgrc) {
+              // parole collegate al lessico: stessa divisione in parole della pipeline; se non coincide, solo testo
+              const text = (v.html || "").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&");
+              const found = [...text.matchAll(/[\p{L}][\p{L}\p{M}’ʼ'᾽]*/gu)];
+              if (found.length === v.w.length) {
+                let last = 0;
+                found.forEach((m, k) => {
+                  tx.append(text.slice(last, m.index));
+                  const [lem, code] = v.w[k];
+                  const sp = document.createElement("span"); sp.className = "gw lw"; sp.tabIndex = 0; sp.textContent = m[0];
+                  sp.dataset.lw = lem + "|" + code;
+                  tx.append(sp); last = m.index + m[0].length;
+                });
+                tx.append(text.slice(last));
+              } else tx.innerHTML = v.html || "";
+            } else tx.innerHTML = v.html || "";
+            sp.append(a, " ");
+            if (v.p) { const pp = document.createElement("span"); pp.className = "part"; pp.textContent = "½"; sp.append(pp); }
+            sp.append(tx);
+            cell.append(sp);
+          }
+          const meta = document.querySelector('[data-libmeta="' + ed + '"]');
+          if (meta) { cell.lang = meta.dataset.l; cell.dir = meta.dataset.d; }
+          row.append(cell);
+        }
+        return true;
+      }).catch(() => { msg.textContent = LT.error; msg.classList.add("warn"); loaded.delete(ed); return false; });
+      loaded.set(ed, p);
+      return p;
+    }
+    const done = new Set();
+    window.__lib = { load: (ed) => loadLib(ed).then((ok) => { if (ok) done.add(ed); return ok; }), done, ids: boxes.filter((b) => b.dataset.lib).map((b) => b.dataset.lib) };
+    const apply = () => {
+      for (const b of boxes) if (b.checked && b.dataset.lib) window.__lib.load(b.dataset.lib);
+      for (const b of boxes) reader.classList.toggle("off-" + b.dataset.toggle, !b.checked);
+      const n = boxes.filter((b) => b.checked).length;
+      reader.style.setProperty("--cols", String(Math.max(1, n)));
+      reader.classList.toggle("single", n === 1);
+    };
+    if (Array.isArray(saved)) for (const b of boxes) b.checked = saved.includes(b.dataset.toggle);
+    // ?mostra=<edizione>: arriva dalla ricerca, attiva quell'edizione (scelta salvata come le altre)
+    const want = new URLSearchParams(location.search).get("mostra");
+    const wb = want && boxes.find((b) => b.dataset.toggle === want);
+    if (wb) { wb.checked = true; const d = wb.closest("details"); if (d) d.open = true; }
+    if (!boxes.some((b) => b.checked)) {
+      const def = boxes.filter((b) => b.dataset.def);
+      (def.length ? def : boxes.slice(0, 1)).forEach((b) => (b.checked = true));
+    }
+    boxes.forEach((b) => b.addEventListener("change", () => {
+      if (!boxes.some((x) => x.checked)) b.checked = true;
+      apply();
+      try { localStorage.setItem(KEY, JSON.stringify(boxes.filter((x) => x.checked).map((x) => x.dataset.toggle))); } catch {}
+    }));
+    apply();
+  })();
+</script>
+
+<script is:inline>
+  (() => {
+    const dataEl = document.getElementById("lexdata");
+    const card = document.getElementById("wordcard");
+    if (!dataEl || !card) return;
+    const D = JSON.parse(dataEl.textContent);
+    const T = D.t;
+    let current = null;
+    const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
+    const row = (label, value, cls) => { const d = el("div", "wc-row" + (cls ? " " + cls : "")); d.append(el("span", "wc-k", label), value); return d; };
+
+    const docked = () => document.documentElement.classList.contains("studio") && card.closest(".sg-dock");
+    function close() {
+      card.hidden = true;
+      document.querySelectorAll(".gw.same, .gw.on").forEach((x) => x.classList.remove("same", "on"));
+      if (current) current.focus({ preventScroll: true });
+      current = null;
+    }
+
+    // parole delle edizioni della biblioteca: voce dal lessico completo (scaricato al primo uso)
+    let LEX = null;
+    const loadLex = () => (LEX ??= fetch("/lessico.json").then((r) => r.json()).then((rows) => new Map(rows.filter((r) => !r[8]).map((r) => [r[1], r]))));
+    const decodeG = (code) => {
+      if (!code) return "";
+      const [pos, parse = ""] = code.split(".");
+      return [D.gm.pos[pos] ?? pos, ...[...parse].map((ch, k) => D.gm.f[k]?.[ch]).filter(Boolean)].join(", ");
+    };
+    async function openLib(w) {
+      const [lemKey, code] = w.dataset.lw.split("|");
+      const lex = lemKey ? await loadLex() : null;
+      const r = lex?.get(lemKey);
+      const g = r ? (document.documentElement.lang === "it" ? r[6] : r[7]) : "";
+      // stessa voce anche nelle parole della SBLGNT di questo capitolo
+      const li = D.l.findIndex((x) => !x[8] && x[0] === lemKey);
+      const same = lemKey ? [...document.querySelectorAll('.lw[data-lw^="' + CSS.escape(lemKey) + '|"]'), ...(li >= 0 ? document.querySelectorAll('.gw[data-w^="' + li + '."]') : [])] : [w];
+      render(w, { lemma: r ? r[1] : (lemKey || "—"), id: r ? r[0] : "", tr: r ? r[2] : "", en: r ? r[3] : "", strong: r ? r[4] : "", n: r ? r[5] : 0,
+        gloss: g ? [g, ""] : null, formaEn: "", heb: 0, morph: decodeG(code) || D.libNoMorph, same, lib: true, noLemma: !lemKey });
+    }
+
+    function open(w) {
+      if (w.dataset.lw !== undefined) { openLib(w); return; }
+      const [li, mi] = w.dataset.w.split(".").map(Number);
+      const [lemma, id, tr, en, strong, n, gloss, formaEn, heb] = D.l[li];
+      const same = id ? [...document.querySelectorAll('.gw[data-w^="' + li + '."]')] : [w];
+      render(w, { lemma, id, tr, en, strong, n, gloss, formaEn, heb, morph: D.m[mi], same, lib: false });
+    }
+
+    function render(w, I) {
+      const { lemma, id, tr, en, strong, n, gloss, formaEn, heb, same } = I;
+      const L2 = heb ? "he" : "grc";
+      document.querySelectorAll(".gw.same, .gw.on").forEach((x) => x.classList.remove("same", "on"));
+      same.forEach((x) => x.classList.add("same"));
+      w.classList.add("on");
+      current = w;
+
+      card.replaceChildren();
+      const head = el("div", "wc-head");
+      const form = el("span", "wc-form", w.textContent); form.id = "wc-form"; form.lang = L2; if (heb) form.dir = "rtl";
+      const x = el("button", "wc-close", "×"); x.type = "button"; x.setAttribute("aria-label", T.close); x.onclick = close;
+      head.append(form, x);
+      card.append(head);
+
+      const lem = el(id ? "a" : "span", "wc-lemma", lemma); lem.lang = L2; if (heb) lem.dir = "rtl";
+      if (id) lem.href = D.base + id + "/";
+      const lemWrap = el("div", "wc-lemrow"); lemWrap.append(lem);
+      if (tr) lemWrap.append(el("span", "wc-tr", tr));
+      card.append(lemWrap);
+      card.append(row(T.analysis, el("span", null, I.morph)));
+      if (strong) card.append(row(T.strong, el("span", null, strong)));
+
+      if (gloss) {
+        const g = el("span", "wc-gloss"); g.append(el("strong", null, gloss[0]), el("span", "wc-sub", gloss[1]));
+        card.append(row(T.gloss, g));
+      } else {
+        const g = el("span", "wc-pending", T.pending); g.title = T.pendingWhy;
+        card.append(row(T.gloss, g));
+      }
+      if (en) {
+        const v = el("span", "wc-en"); v.lang = "en"; v.textContent = en; v.title = T.enRefNote;
+        card.append(row(T.enRef, v, "wc-ref"));
+        if (formaEn) card.append(el("p", "wc-note", T.other.replace("{f}", formaEn)));
+      } else card.append(el("p", "wc-note", I.noLemma ? D.libNoLemma : id ? T.noEn : T.noLemma));
+      if (I.lib) card.append(el("p", "wc-note", D.libEd));
+
+      if (id) card.append(el("p", "wc-stats", (n === 1 ? T.occ1 : T.occ.replace("{n}", n)) + " " + (heb ? T.inWLC : T.inSBLGNT) + " · " + T.here.replace("{n}", same.length)));
+      if (id) { const a = el("a", "wc-open", T.open + " →"); a.href = D.base + id + "/"; card.append(a); }
+
+      card.hidden = false;
+      if (docked()) { card.style.left = card.style.top = ""; return; }
+      place(w);
+      x.focus({ preventScroll: true });
+    }
+
+    function place(w) {
+      if (window.matchMedia("(max-width: 760px)").matches) {
+        // pannello in basso: la parola toccata deve restare visibile sopra il pannello
+        card.style.left = card.style.top = "";
+        const r = w.getBoundingClientRect(), limit = window.innerHeight - card.offsetHeight - 16;
+        if (r.bottom > limit) window.scrollBy(0, r.bottom - limit);
+        return;
+      }
+      const r = w.getBoundingClientRect();
+      const cw = card.offsetWidth, ch = card.offsetHeight;
+      let left = r.left + window.scrollX;
+      left = Math.max(window.scrollX + 12, Math.min(left, window.scrollX + document.documentElement.clientWidth - cw - 12));
+      let top = r.bottom + window.scrollY + 8;
+      // sopra la parola solo se c'è spazio sotto l'intestazione; altrimenti sotto (la pagina scorre)
+      if (r.bottom + ch + 16 > window.innerHeight && r.top - ch - 8 > 72) top = r.top + window.scrollY - ch - 8;
+      card.style.left = left + "px"; card.style.top = top + "px";
+    }
+
+    document.addEventListener("click", (e) => {
+      const w = e.target.closest && e.target.closest(".gw");
+      if (w) { e.preventDefault(); w === current && !card.hidden ? close() : open(w); return; }
+      if (!card.hidden && !docked() && !e.composedPath().includes(card)) close();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !card.hidden && !docked()) { close(); return; }
+      const w = e.target.closest && e.target.closest(".gw");
+      if (w && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(w); }
+    });
+    window.addEventListener("resize", () => { if (!card.hidden && current && !docked()) place(current); });
+  })();
+</script>
+
+<script is:inline>
+  (() => {
+    const el0 = document.getElementById("xrdata"), panel = document.getElementById("xrpanel");
+    if (!el0 || !panel) return;
+    const D = JSON.parse(el0.textContent), T = D.t;
+    const KEY = "xrpreview";
+    let ed = D.def;
+    try { ed = localStorage.getItem(KEY) || ed; } catch {}
+    if (!D.eds.some((e) => e[0] === ed)) ed = D.eds[0] ? D.eds[0][0] : null;
+    const cache = {};
+    // testo di un libro (/passi/<ed>/<libro>.json: pochi KB) invece dell'indice di ricerca dell'intera edizione
+    const loadBook = (id, b) => (cache[id + "/" + b] ??= fetch("/passi/" + id + "/" + b.toLowerCase() + ".json")
+      .then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
+    const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
+    const parse = (r) => r.split("-").map((p) => { const [b, c, v] = p.split("."); return { b, c: +c, v: +v }; });
+    function label(r) {
+      const [a, z] = parse(r);
+      const name = D.b[a.b] ? D.b[a.b][0] : a.b;
+      let s = name + " " + a.c + "," + a.v;
+      if (z) s += "–" + (z.b !== a.b ? (D.b[z.b] ? D.b[z.b][0] : z.b) + " " + z.c + "," + z.v : z.c !== a.c ? z.c + "," + z.v : z.v);
+      return s;
+    }
+    const href = (r) => { const [a] = parse(r); return D.b[a.b] ? D.base + D.b[a.b][1] + "/" + a.c + "/#v" + a.v : "#"; };
+    let current = null, opener = null;
+    const docked = () => document.documentElement.classList.contains("studio") && panel.closest(".sg-dock");
+    // spazio di studio: il pannello segue il versetto attivo
+    (window.__dock ??= {}).xr = (s) => {
+      const b = document.querySelector('.xr[data-s="' + s + '"]');
+      if (b) open(b); else { panel.replaceChildren(); current = null; }
+    };
+
+    function close() { panel.hidden = true; document.querySelectorAll(".row.xron").forEach((x) => x.classList.remove("xron")); if (opener) opener.focus({ preventScroll: true }); current = null; }
+
+    async function fillPreviews(list) {
+      if (!ed) return;
+      const items = [...list.querySelectorAll("li[data-r]")];
+      items.forEach((li) => { const p = li.querySelector(".xp"); if (p && !p.textContent) p.textContent = T.loading; });
+      await Promise.all(items.map(async (li) => {
+        const [a, z] = parse(li.dataset.r);
+        const p = li.querySelector(".xp");
+        const ch = (await loadBook(ed, a.b))[a.c] || {};
+        if (!ch[a.v]) { p.textContent = T.none; return; }
+        // al massimo 4 versetti; un intervallo che prosegue in un altro capitolo o libro si chiude con «…»
+        const same = z && z.b === a.b && z.c === a.c;
+        const end = !z ? a.v : same ? z.v : Infinity;
+        const parts = [];
+        for (let v = a.v; v <= end && parts.length < 4 && ch[v]; v++) parts.push(ch[v]);
+        p.textContent = parts.join(" ") + (z && (!same || z.v > a.v + 3) ? " …" : "");
+      }));
+    }
+
+    function open(btn) {
+      const s = btn.dataset.s, all = D.x[s] || [], groups = (D.k && D.k[s]) || [];
+      opener = btn; current = s;
+      document.querySelectorAll(".row.xron").forEach((x) => x.classList.remove("xron"));
+      btn.closest(".row").classList.add("xron");
+      panel.replaceChildren();
+      const head = el("div", "xr-head");
+      const h = el("h2", null, T.title); h.id = "xr-h";
+      const x = el("button", "wc-close", "×"); x.type = "button"; x.setAttribute("aria-label", "×"); x.onclick = close;
+      head.append(h, x);
+      panel.append(head, el("p", "xr-sub", D.book + " " + D.c + "," + (s === "tit" ? D.title : s)));
+      const body = el("div", "xr-body");
+      const showTsk = () => {
+        body.replaceChildren();
+        for (const g of groups) {
+          const sec = el("section", "tsk-g");
+          if (g[0]) sec.append(el("h3", "tsk-k", g[0]));
+          g.slice(2).forEach((n) => { const p = el("p", "tsk-n", n); p.lang = "en"; sec.append(p); });
+          if (g[1].length) {
+            const ol = el("ol", "xr-list");
+            g[1].forEach((r) => {
+              const li = el("li"); li.dataset.r = r;
+              const a = el("a", "xr-ref", label(r)); a.href = href(r);
+              li.append(el("div", "xr-top")); li.firstChild.append(a); li.append(el("p", "xp"));
+              ol.append(li);
+            });
+            sec.append(ol);
+          }
+          body.append(sec);
+        }
+        body.append(el("p", "xr-note", T.noteTsk));
+        fillPreviews(body);
+      };
+      const showOb = () => {
+        body.replaceChildren();
+        const list = el("ol", "xr-list");
+        const render = (n) => {
+          list.replaceChildren(...all.slice(0, n).map(([r, v]) => {
+            const li = el("li"); li.dataset.r = r;
+            const top = el("div", "xr-top");
+            const a = el("a", "xr-ref", label(r)); a.href = href(r);
+            top.append(a, el("span", "xr-votes", v + " " + T.votes));
+            li.append(top, el("p", "xp"));
+            return li;
+          }));
+          fillPreviews(list);
+        };
+        render(15);
+        body.append(list);
+        if (all.length > 15) {
+          const more = el("button", "ghostbtn", T.all.replace("{n}", all.length)); more.type = "button";
+          more.onclick = () => { render(all.length); more.remove(); };
+          body.append(more);
+        }
+        body.append(el("p", "xr-note", T.note));
+      };
+      if (groups.length && all.length) {
+        const tabs = el("div", "xr-tabs"); tabs.setAttribute("role", "tablist");
+        const mk = (txt, fn, on) => {
+          const b = el("button", "xr-tab" + (on ? " on" : ""), txt); b.type = "button"; b.setAttribute("role", "tab");
+          b.onclick = () => { tabs.querySelectorAll(".xr-tab").forEach((t) => t.classList.remove("on")); b.classList.add("on"); fn(); };
+          return b;
+        };
+        tabs.append(mk(T.tabTsk + " · " + groups.reduce((a, g) => a + g[1].length, 0), showTsk, true), mk(T.tabOb + " · " + all.length, showOb, false));
+        panel.append(tabs);
+      }
+      if (D.eds.length) {
+        const lab = el("label", "xr-ed"); lab.append(el("span", null, T.preview + " "));
+        const sel = document.createElement("select");
+        D.eds.forEach(([id, sig]) => { const o = el("option", null, sig); o.value = id; sel.append(o); });
+        sel.value = ed;
+        sel.onchange = () => { ed = sel.value; try { localStorage.setItem(KEY, ed); } catch {} body.querySelectorAll(".xp").forEach((p) => (p.textContent = "")); fillPreviews(body); };
+        lab.append(sel); panel.append(lab);
+      }
+      panel.append(body);
+      (groups.length ? showTsk : showOb)();
+      panel.hidden = false;
+      panel.scrollTop = 0;
+      if (!docked()) x.focus({ preventScroll: true });
+    }
+
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest && e.target.closest(".xr");
+      if (b) { e.preventDefault(); current === b.dataset.s && !panel.hidden && !docked() ? close() : open(b); return; }
+      if (docked()) return;
+      // composedPath: il bottone cliccato può essere già stato rimosso dal pannello ("mostra tutti")
+      const path = e.composedPath();
+      if (!panel.hidden && !path.includes(panel) && !(e.target.closest && e.target.closest(".gw, .wordcard"))) close();
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden && !docked()) close(); });
+  })();
+</script>
+
+<script is:inline>
+  (() => {
+    const panel = document.getElementById("wpanel");
+    if (!panel) return;
+    let current = null, opener = null;
+    const docked = () => document.documentElement.classList.contains("studio") && panel.closest(".sg-dock");
+    (window.__dock ??= {}).wit = (s) => {
+      const b = document.querySelector('.wb[data-s="' + s + '"]');
+      if (b) open(b); else { panel.replaceChildren(); current = null; }
+    };
+    function close() { panel.hidden = true; document.querySelectorAll(".row.wron").forEach((x) => x.classList.remove("wron")); if (opener) opener.focus({ preventScroll: true }); current = null; }
+    function open(btn) {
+      const tpl = document.getElementById("wit-" + btn.dataset.s);
+      if (!tpl) return;
+      const other = document.getElementById("xrpanel");
+      if (other && !other.hidden && !docked()) other.querySelector(".wc-close")?.click();
+      opener = btn; current = btn.dataset.s;
+      document.querySelectorAll(".row.wron").forEach((x) => x.classList.remove("wron"));
+      btn.closest(".row").classList.add("wron");
+      panel.replaceChildren(tpl.content.cloneNode(true));
+      panel.querySelector("[data-close]").onclick = close;
+      panel.hidden = false;
+      panel.scrollTop = 0;
+      if (!docked()) panel.querySelector("[data-close]").focus({ preventScroll: true });
+    }
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest && e.target.closest(".wb");
+      if (b) { e.preventDefault(); current === b.dataset.s && !panel.hidden && !docked() ? close() : open(b); return; }
+      if (!panel.hidden && !docked() && !e.composedPath().includes(panel)) close();
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden && !docked()) close(); });
+  })();
+</script>
+
+<style is:global>
+  /* ---------------------------------------------------------------- storia del passo */
+  .hist-bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 4px 0 12px; font-family: var(--f-ui); }
+  .hist-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .hist-chip { font: inherit; font-size: .78rem; border: 1px solid var(--rule); background: none; color: var(--muted); border-radius: 999px; padding: 4px 10px; min-height: 30px; cursor: pointer; }
+  .hist-chip[aria-pressed="true"] { border-color: var(--lapis); color: var(--lapis); background: var(--tint); font-weight: 600; }
+  .hist-changes { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; color: var(--muted); cursor: pointer; }
+  .hist-changes input { width: 16px; height: 16px; accent-color: var(--lapis); }
+  .hist-list { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--rule); display: grid; gap: 14px; }
+  .hist-item { position: relative; display: grid; grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr); gap: 4px 12px; }
+  .hist-item::before { content: ""; position: absolute; left: -20px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--surface); border: 2px solid var(--muted); }
+  .hist-ms::before { border-color: var(--rubric); background: var(--rubric); }
+  .hist-orig::before { border-color: var(--lapis); background: var(--lapis); }
+  .hist-ant::before { border-color: var(--water); background: var(--water); }
+  .hist-when { font-family: var(--f-ui); font-size: .75rem; color: var(--muted); line-height: 1.35; padding-top: 2px; }
+  .hist-top { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; font-family: var(--f-ui); font-size: .85rem; }
+  .hist-meta { color: var(--muted); font-size: .76rem; }
+  .hist-text { margin: 3px 0 0; line-height: 1.5; }
+  .hist-text[lang="grc"], .hist-text[lang="he"] { font-size: 1.05rem; }
+  .hist-msopen { font-size: .8rem; }
+  .sg-dock .hist-item { grid-template-columns: 1fr; }
+  @media (max-width: 560px) { .hist-item { grid-template-columns: 1fr; } }
+  /* ---------------------------------------------------------------- differenze tra edizioni */
+  .dfbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 8px 0; font-family: var(--f-ui); font-size: .88rem; }
+  .dftoggle { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; font-weight: 600; }
+  .dftoggle input, .dfstrict input { width: 18px; height: 18px; accent-color: var(--lapis); }
+  .dfopts { display: contents; }
+  .dfbase { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+  .dfbase select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 3px 8px; min-height: 32px; }
+  .dfstrict { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); cursor: pointer; }
+  .dflegend { color: var(--muted); font-size: .8rem; cursor: help; }
+  .dfnone { color: var(--muted); font-size: .84rem; max-width: 70ch; }
+  mark.df { background: color-mix(in srgb, #f2b33d 38%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  :root[data-theme="dark"] mark.df { background: color-mix(in srgb, #f2b33d 30%, transparent); }
+  .df-om { display: inline-block; color: var(--rubric); font-weight: 700; font-family: var(--f-ui); font-size: .9em; line-height: 1; padding: 0 2px; cursor: help; vertical-align: baseline; }
+  .df-om:focus-visible { outline: 2px solid var(--rubric); border-radius: 3px; }
+  .reader.df-on .cell.df-base { box-shadow: inset 0 3px 0 color-mix(in srgb, var(--lapis) 45%, transparent); }
+  .cmp-list li.df-base .cmp-top strong::after { content: " · base"; font-weight: 400; color: var(--muted); font-size: .8em; }
+  /* ---------------------------------------------------------------- spazio di studio */
+  .sg-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 12px 0 10px; font-family: var(--f-ui); }
+  .sg-toggle { font: inherit; font-size: .9rem; font-weight: 600; color: var(--lapis); background: var(--surface); border: 1px solid var(--lapis); border-radius: 10px; padding: 7px 14px; min-height: 40px; cursor: pointer; }
+  .sg-toggle[aria-pressed="true"] { background: var(--lapis); color: var(--bg); }
+  .sg-lays, .sg-tools { display: none; gap: 6px; flex-wrap: wrap; align-items: center; }
+  html.studio .sg-lays, html.studio .sg-tools { display: flex; }
+  .sg-laywrap { display: inline-flex; align-items: center; }
+  .sg-lay { font: inherit; font-size: .85rem; border: 1px solid var(--rule); background: none; color: var(--muted); border-radius: 999px; padding: 6px 13px; min-height: 36px; cursor: pointer; }
+  .sg-laywrap.mine .sg-lay { border-style: dashed; padding-right: 30px; }
+  .sg-laydel { margin-left: -28px; width: 24px; height: 24px; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; font-size: 1rem; line-height: 1; }
+  .sg-laydel:hover { background: var(--tint); color: var(--rubric); }
+  .sg-lay[aria-pressed="true"] { border-color: var(--lapis); color: var(--lapis); font-weight: 600; background: var(--tint); }
+  .sg-tools { padding-left: 8px; border-left: 1px solid var(--rule); }
+  .sg-toolbtn { font: inherit; font-size: .85rem; color: var(--lapis); background: none; border: 1px solid var(--rule); border-radius: 10px; padding: 6px 12px; min-height: 36px; cursor: pointer; list-style: none; display: inline-flex; align-items: center; }
+  .sg-toolbtn::-webkit-details-marker { display: none; }
+  .sg-toolbtn:hover { border-color: var(--lapis); }
+  .sg-toolbtn.sg-strong { background: var(--lapis); color: var(--bg); border-color: var(--lapis); }
+  .sg-savebox { display: inline-flex; gap: 6px; align-items: center; }
+  .sg-savename { font: inherit; font-size: .88rem; padding: 6px 10px; min-height: 36px; border: 1px solid var(--lapis); border-radius: 10px; background: var(--surface); color: var(--ink); width: 15em; }
+  .sg-add, .sg-move { position: relative; }
+  .sg-menu { position: absolute; z-index: 60; top: calc(100% + 4px); left: 0; min-width: 230px; display: grid; gap: 2px; padding: 6px; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; box-shadow: 0 12px 30px rgb(0 0 0 / .16); }
+  .sg-menu-r { left: auto; right: 0; }
+  .sg-menuitem { font: inherit; font-size: .88rem; text-align: left; color: var(--ink); background: none; border: 0; border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+  .sg-menuitem:hover, .sg-menuitem:focus-visible { background: var(--tint); }
+  .sg-menuitem.sg-danger { color: var(--rubric); }
+  .sg-menuempty { margin: 6px 8px; font-size: .85rem; color: var(--muted); }
+  .sg-hint { display: none; font-size: .8rem; color: var(--muted); cursor: help; }
+  html.studio .sg-hint { display: inline; }
+  html.studio .wrap { max-width: none; }
+  .studio-grid { display: grid; grid-template-columns: minmax(0, 62fr) 10px minmax(0, 38fr); height: calc(100dvh - var(--sg-top, 0px) - 12px);
+    position: sticky; top: var(--sg-top, 0px); border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); overflow: hidden; }
+  .sg-main { overflow: auto; padding: 0 14px 40px; overscroll-behavior: contain; }
+  .sg-main .reader { margin: 0; }
+  .sg-gutter { cursor: col-resize; background: var(--rule); background-clip: content-box; padding: 0 4px; touch-action: none; }
+  .sg-rgutter { cursor: row-resize; background: var(--rule); background-clip: content-box; padding: 3px 0; touch-action: none; }
+  .sg-gutter:hover, .sg-gutter:focus-visible, .sg-gutter.drag, .sg-rgutter:hover, .sg-rgutter:focus-visible, .sg-rgutter.drag { background-color: var(--lapis); outline: none; }
+  .sg-col { display: grid; min-height: 0; min-width: 0; }
+  .sg-group { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+  .sg-ghead { display: flex; align-items: stretch; gap: 4px; background: var(--bg); border-bottom: 1px solid var(--rule); min-height: 38px; }
+  .sg-tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: thin; flex: 1; min-width: 0; padding: 0 4px; }
+  .sg-tab { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-family: var(--f-ui); font-size: .8rem; white-space: nowrap; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); padding: 8px 10px 6px; cursor: grab; touch-action: none; user-select: none; }
+  .sg-tab:hover { color: var(--ink); }
+  .sg-tab.on { color: var(--lapis); border-bottom-color: var(--lapis); font-weight: 600; }
+  .sg-tpin { display: inline-flex; align-items: center; gap: 2px; font-size: .72rem; font-weight: 600; color: var(--rubric); }
+  .sg-gacts { display: flex; align-items: center; gap: 2px; padding-right: 4px; }
+  .sg-act { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; font: inherit; font-size: 1.05rem; line-height: 1; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; list-style: none; }
+  .sg-act::-webkit-details-marker { display: none; }
+  .sg-act:hover { background: var(--tint); color: var(--ink); }
+  .sg-act.on { color: var(--rubric); background: var(--tint); }
+  .sg-slot { display: none; }
+  .sg-slot.cur { display: block; }
+  .sg-body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+  .sg-empty { display: none; margin: 14px; font-family: var(--f-ui); font-size: .88rem; color: var(--muted); }
+  .sg-na, .sg-body > .xrpanel:empty + .sg-empty, .sg-body > .wordcard:empty + .sg-empty, .sg-body > [hidden]:empty + .sg-empty { display: block; }
+  .sg-dock .xrpanel, .sg-dock .wordcard { position: static; display: block !important; width: auto; max-height: none; box-shadow: none; border: 0; border-radius: 0; background: none; padding: 10px 14px 24px; z-index: auto; }
+  .sg-dock .xrpanel:empty, .sg-dock .wordcard:empty { display: none !important; }
+  .sg-dock .wc-close, .sg-dock [data-close], .sg-dock .xr-head h2 { display: none; }
+  .sg-dock .xr-head { min-height: 0; }
+  .row.sg-on { background: color-mix(in srgb, var(--lapis) 9%, transparent); box-shadow: inset 3px 0 0 var(--lapis); }
+  .row.sg-pinrow { box-shadow: inset -3px 0 0 var(--rubric); }
+  .row.sg-on.sg-pinrow { box-shadow: inset 3px 0 0 var(--lapis), inset -3px 0 0 var(--rubric); }
+  .sg-appbox { margin-bottom: 12px; }
+  .sg-appsig { margin: 4px 0; font-size: .85rem; color: var(--muted); }
+  .sg-appbox details.app summary { display: none; }
+  .sg-ghost { position: fixed; left: 0; top: 0; z-index: 90; pointer-events: none; font-family: var(--f-ui); font-size: .82rem; font-weight: 600; color: var(--bg); background: var(--lapis); border-radius: 8px; padding: 6px 10px; box-shadow: 0 8px 20px rgb(0 0 0 / .2); }
+  .sg-drop { position: fixed; z-index: 85; pointer-events: none; background: color-mix(in srgb, var(--lapis) 16%, transparent); border: 2px solid var(--lapis); border-radius: 8px; transition: left .08s, top .08s, width .08s, height .08s; }
+  .sg-drop[hidden] { display: none; }
+  html.sg-dragging, html.sg-dragging * { cursor: grabbing !important; user-select: none; }
+  /* pannello quaderno */
+  .nbpanel { font-family: var(--f-ui); }
+  .nbp-top { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .nbp-sel { flex: 1 1 12em; min-width: 0; font: inherit; font-size: .85rem; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 5px 8px; min-height: 34px; }
+  .nbp-cite { font: inherit; font-size: .82rem; font-weight: 600; color: var(--lapis); background: var(--tint); border: 1px solid transparent; border-radius: 8px; padding: 5px 10px; min-height: 34px; cursor: pointer; white-space: nowrap; }
+  .nbp-cite:hover { border-color: var(--lapis); }
+  .nbp-cite:empty { display: none; }
+  .nbp-foot { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin-top: 6px; font-size: .76rem; }
+  .nbp-status { margin: 0; color: var(--muted); min-height: 1em; }
+  .nbp-open { white-space: nowrap; }
+  .nbpanel .rte-area { min-height: 10em; max-height: none; }
+  @media (max-width: 900px) {
+    .studio-grid { display: block; height: auto; position: static; border: 0; background: none; overflow: visible; }
+    .sg-main { overflow: visible; padding: 0 0 52vh; }
+    .sg-gutter, .sg-rgutter { display: none; }
+    .sg-sheet { position: fixed; z-index: 25; left: 0; right: 0; bottom: 0; height: 46vh; background: var(--surface); border-top: 1px solid var(--rule); border-radius: 14px 14px 0 0; box-shadow: 0 -8px 24px rgb(0 0 0 / .12); padding-bottom: env(safe-area-inset-bottom); }
+    .sg-sheet .sg-ghead { border-radius: 14px 14px 0 0; }
+    .sg-tab { cursor: pointer; min-height: 40px; }
+    .sg-tools .sg-savebox { display: none; }
+  }
+  /* audio */
+  .audiobar { display: grid; gap: 4px; margin: 10px 0; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); font-family: var(--f-ui); max-width: 720px; }
+  .ab-l { font-weight: 600; font-size: .9rem; }
+  .audiobar audio { width: 100%; height: 40px; }
+  .ab-m { font-size: .78rem; color: var(--muted); }
+  /* titoli di sezione */
+  .sechead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 18px 46px 6px 0; border-bottom: 1px solid var(--rule); scroll-margin-top: 72px; }
+  .sh-t { font-family: var(--f-ui); font-weight: 600; font-size: 1rem; color: var(--ink); }
+  .sh-r { font-family: var(--f-ui); font-size: .8rem; color: var(--muted); }
+  .sh-src { margin-left: auto; font-family: var(--f-ui); font-size: .66rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); border: 1px solid var(--rule); border-radius: 99px; padding: 0 7px; cursor: help; }
+  .reader.notit .sechead { display: none; }
+  .secbar { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; font-family: var(--f-ui); font-size: .88rem; margin: 4px 0 8px; }
+  .sectoggle { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; }
+  .sectoggle input { width: 18px; height: 18px; accent-color: var(--lapis); }
+  .secjump summary { cursor: pointer; color: var(--lapis); min-height: 36px; display: flex; align-items: center; }
+  .secjump ol { list-style: none; padding: 0; margin: 4px 0 0; display: grid; gap: 2px; max-width: 70ch; }
+  .secjump a { text-decoration: none; }
+  .sj-v { display: inline-block; min-width: 2.2em; color: var(--rubric); font-weight: 600; }
+  /* studio personale */
+  .row[data-hl] { background: var(--hl); }
+  .row[data-hl="giallo"] { --hl: color-mix(in srgb, #e9c400 22%, transparent); }
+  .row[data-hl="verde"] { --hl: color-mix(in srgb, #3fa34d 20%, transparent); }
+  .row[data-hl="azzurro"] { --hl: color-mix(in srgb, #3b8fd6 20%, transparent); }
+  .row[data-hl="rosa"] { --hl: color-mix(in srgb, #e0559a 18%, transparent); }
+  .row[data-hl="arancio"] { --hl: color-mix(in srgb, #ee8a2b 22%, transparent); }
+  .row[data-hl="viola"] { --hl: color-mix(in srgb, #8d5fd3 20%, transparent); }
+  .row.vsel { outline: 2px solid var(--lapis); outline-offset: -2px; }
+  .vn { cursor: pointer; }
+  .smarks { display: inline-flex; gap: 2px; margin-inline-end: .35em; vertical-align: super; line-height: 0; }
+  .sm-bm { color: #d4a000; font-size: .8rem; }
+  .sm-note { border: 0; background: none; color: var(--lapis); font-size: .85rem; cursor: pointer; padding: 0 2px; }
+  .vmenu {
+    position: absolute; z-index: 40; min-width: 240px; background: var(--surface); color: var(--ink); border: 1px solid var(--rule);
+    border-radius: 12px; padding: 8px; box-shadow: 0 10px 30px rgb(0 0 0 / .16); font-family: var(--f-ui); font-size: .9rem; display: grid; gap: 2px;
+  }
+  .vm-title { margin: 2px 6px 6px; font-weight: 600; color: var(--muted); font-size: .8rem; }
+  .vm-colors { display: flex; gap: 6px; padding: 4px 6px 8px; border-bottom: 1px solid var(--rule); margin-bottom: 4px; }
+  .vm-sw { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; }
+  .vm-sw[data-c="giallo"] { background: #f2d43a; } .vm-sw[data-c="verde"] { background: #6cc072; } .vm-sw[data-c="azzurro"] { background: #6cb0ea; }
+  .vm-sw[data-c="rosa"] { background: #ee8fbd; } .vm-sw[data-c="arancio"] { background: #f4ac64; } .vm-sw[data-c="viola"] { background: #b08ee6; }
+  .vm-sw.on { border-color: var(--ink); box-shadow: 0 0 0 2px var(--surface) inset; }
+  .vm-sw.none { background: var(--tint); color: var(--muted); font-size: 1rem; line-height: 1; }
+  .vm-item { text-align: left; border: 0; background: none; color: var(--ink); font: inherit; padding: 8px 10px; min-height: 38px; border-radius: 8px; cursor: pointer; }
+  .vm-item:hover, .vm-item:focus-visible { background: var(--tint); outline: none; }
+  .studypanel textarea, .studypanel input[type="text"], .studypanel select {
+    width: 100%; box-sizing: border-box; font: inherit; font-size: .95rem; color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 10px; padding: 8px 10px;
+  }
+  .sn-preview { font-family: var(--f-text); color: var(--muted); font-size: .92rem; margin-bottom: 10px; border-left: 3px solid var(--rule); padding-left: 10px; }
+  .sn-preview p { margin: 0 0 4px; }
+  .sn-status { font-size: .75rem; color: var(--muted); margin: 4px 0 12px; min-height: 1em; }
+  .sn-label { display: block; font-weight: 600; font-size: .82rem; color: var(--muted); margin-bottom: 6px; }
+  .sn-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .chip-tag { display: inline-flex; align-items: center; gap: 4px; background: var(--tint); border-radius: 999px; padding: 3px 4px 3px 10px; font-size: .82rem; }
+  .chip-tag button { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: .95rem; width: 22px; height: 22px; border-radius: 50%; }
+  .sc-form { display: grid; gap: 10px; }
+  .sc-eds { border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 6px 10px 10px; }
+  .sc-eds legend { font-size: .78rem; color: var(--muted); padding: 0 4px; }
+  .sc-eds label, .sc-check { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; cursor: pointer; font-size: .88rem; }
+  .sc-field { display: grid; gap: 4px; font-size: .82rem; color: var(--muted); }
+  .sc-out { font-family: var(--f-text) !important; font-size: .88rem !important; }
+  .primarybtn { font: inherit; font-weight: 600; background: var(--lapis); color: var(--surface); border: 0; border-radius: 10px; padding: 10px 18px; min-height: 42px; cursor: pointer; justify-self: start; }
+  .cmp-list { list-style: none; padding: 0; margin: 0; }
+  .cmp-list li { padding: 10px 0; border-top: 1px solid var(--rule); }
+  .cmp-top { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+  .cmp-title { color: var(--muted); font-size: .8rem; }
+  .cmp-own, .cmp-absent { margin: 2px 0 0; font-size: .76rem; color: var(--muted); }
+  .cmp-text { margin: 4px 0 0; font-family: var(--f-text); line-height: 1.6; }
+  .cmp-text[lang="grc"] { font-family: var(--f-grc); } .cmp-text[lang="he"] { font-family: var(--f-he); font-size: 1.2rem; text-align: right; }
+  .linkbtn { border: 0; background: none; color: var(--lapis); font: inherit; font-size: .8rem; cursor: pointer; padding: 0; }
+  .toast { position: fixed; z-index: 60; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 10px; font-family: var(--f-ui); font-size: .88rem; }
+
+  .reader.withxr .row { padding-right: 46px; }
+  .row.hasxr { position: relative; }
+  .rowtools { position: absolute; right: 0; top: 8px; display: flex; flex-direction: column; gap: 4px; }
+  .row.hasxr:has(.rowtools > :nth-child(2)) { min-height: 84px; }
+  .row.hasxr:has(.rowtools > :nth-child(3)) { min-height: 124px; }
+  .xr, .wb {
+    display: inline-flex; align-items: center; gap: 2px; min-width: 40px; min-height: 32px; justify-content: center;
+    font: 600 .72rem var(--f-ui); color: var(--muted); background: none; border: 1px solid var(--rule); border-radius: 8px; cursor: pointer; padding: 0 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .xr:hover, .row.xron .xr, .wb:hover, .row.wron .wb { color: var(--lapis); border-color: var(--lapis); }
+  .xr:focus-visible, .wb:focus-visible { outline: 2px solid var(--lapis); outline-offset: 1px; }
+  .row.xron, .row.wron { background: var(--tint); }
+  .eus { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 40px; min-height: 36px; border: 1px solid var(--rule); background: none; border-radius: 8px; cursor: pointer; padding: 2px 4px; font-family: var(--f-ui); line-height: 1.1; }
+  .eus-n { font-size: .7rem; font-weight: 700; color: var(--rubric); }
+  .eus-c { font-size: .62rem; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 1px; }
+  .eus:hover, .row.eon .eus { border-color: var(--lapis); }
+  .row.eon { background: var(--tint); }
+  .eus-row h3 { font-size: .9rem; margin: 14px 0 4px; }
+  .eus-row li.here .xr-ref { color: var(--ink); }
+  .eus-open { font-size: .8rem; text-decoration: none; display: inline-flex; min-height: 32px; align-items: center; }
+  .eus-msg { font-size: .9rem; }
+  .wbi { font-size: .62rem; letter-spacing: .02em; margin-right: 2px; text-transform: uppercase; }
+  .wit-list { list-style: none; padding: 0; margin: 0; }
+  .wit-list li { padding: 10px 0; border-top: 1px solid var(--rule); }
+  .wit-top { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+  .wit-id { font-weight: 700; text-decoration: none; }
+  .wit-meta { color: var(--muted); font-size: .82rem; }
+  .wit-own { margin: 2px 0 0; font-size: .78rem; color: var(--muted); }
+  .wit-link { font-size: .8rem; text-decoration: none; display: inline-flex; min-height: 32px; align-items: center; }
+  .wit-legend { margin-top: 12px; font-size: .82rem; }
+  .wit-legend summary { cursor: pointer; color: var(--lapis); min-height: 32px; display: flex; align-items: center; }
+  .wit-legend ul { padding-left: 1rem; display: grid; gap: 4px; }
+  .wit-legend [lang="grc"] { font-family: var(--f-grc); font-size: 1.05rem; }
+  .xrpanel {
+    position: fixed; z-index: 30; top: 0; right: 0; bottom: 0; width: min(440px, 100vw); overflow: auto; background: var(--surface); color: var(--ink);
+    border-left: 1px solid var(--rule); box-shadow: -12px 0 32px rgb(0 0 0 / .14); padding: 14px 18px 28px; font-family: var(--f-ui);
+  }
+  .xr-head { display: flex; align-items: center; justify-content: space-between; }
+  .xr-head h2 { margin: 0; font-size: 1.1rem; }
+  .xr-sub { margin: 2px 0 10px; color: var(--muted); font-size: .88rem; }
+  .xr-ed { display: flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--muted); margin-bottom: 8px; }
+  .xr-ed select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 8px; padding: 4px 8px; min-height: 36px; }
+  .xr-list { list-style: none; padding: 0; margin: 0; display: grid; }
+  .xr-list li { padding: 9px 0; border-top: 1px solid var(--rule); }
+  .xr-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .xr-ref { font-weight: 600; text-decoration: none; }
+  .xr-votes { color: var(--muted); font-size: .75rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .xp { margin: 3px 0 0; font-family: var(--f-text); font-size: .95rem; line-height: 1.5; }
+  .xp:empty { display: none; }
+  .ghostbtn { font: inherit; color: var(--lapis); background: none; border: 1px solid var(--rule); border-radius: 10px; padding: 8px 14px; min-height: 40px; cursor: pointer; margin-top: 10px; }
+  .xr-note { margin-top: 14px; font-size: .78rem; color: var(--muted); }
+  .xr-tabs { display: flex; gap: 6px; margin: 0 0 10px; flex-wrap: wrap; }
+  .xr-tab { font: inherit; font-size: .82rem; border: 1px solid var(--rule); background: none; color: var(--muted); border-radius: 999px; padding: 5px 12px; min-height: 34px; cursor: pointer; }
+  .xr-tab.on { border-color: var(--lapis); color: var(--lapis); font-weight: 600; }
+  .tsk-g { margin-bottom: 8px; }
+  .tsko { margin: 10px 0 0; font-family: var(--f-ui); font-size: .85rem; }
+  .tsko summary { cursor: pointer; color: var(--lapis); min-height: 32px; display: flex; align-items: center; }
+  .tsko ol { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 2px; color: var(--muted); max-width: 80ch; }
+  .tsko a { font-weight: 600; text-decoration: none; margin-right: .4em; }
+  .tsk-k { font-size: .9rem; margin: 12px 0 2px; font-style: italic; }
+  .tsk-k::after { content: ":"; }
+  .tsk-n { margin: 2px 0 4px; font-size: .8rem; color: var(--muted); font-style: italic; }
+
+  .hint { font-family: var(--f-ui); font-size: .85rem; color: var(--muted); margin: 4px 0 0; }
+  .gw { cursor: pointer; border-radius: 3px; transition: background-color .12s ease; }
+  .gw:hover { background: var(--tint); }
+  .gw:focus-visible { outline: 2px solid var(--lapis); outline-offset: 1px; }
+  .gw.same { background: color-mix(in srgb, var(--lapis) 14%, transparent); }
+  .gw.on { background: color-mix(in srgb, var(--lapis) 30%, transparent); }
+  .txt.nolink { text-decoration: underline dotted var(--rule); text-underline-offset: 5px; }
+  .wordcard {
+    position: absolute; z-index: 20; width: min(390px, calc(100vw - 24px)); background: var(--surface); color: var(--ink);
+    border: 1px solid var(--rule); border-radius: 12px; padding: 12px 14px 14px; font-family: var(--f-ui); font-size: .9rem;
+    box-shadow: 0 10px 30px rgb(0 0 0 / .14), 0 2px 6px rgb(0 0 0 / .08);
+  }
+  .wc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .wc-form { font-family: var(--f-grc); font-size: 1.45rem; }
+  .wc-form[lang="he"], .wc-lemma[lang="he"] { font-family: var(--f-he); font-size: 1.6rem; }
+  .wc-close { border: 0; background: none; color: var(--muted); font-size: 1.5rem; line-height: 1; width: 40px; height: 40px; cursor: pointer; border-radius: 8px; }
+  .wc-close:hover { background: var(--tint); color: var(--ink); }
+  .wc-lemrow { display: flex; align-items: baseline; gap: 10px; margin: 2px 0 8px; }
+  .wc-lemma { font-family: var(--f-grc); font-size: 1.15rem; font-weight: 600; }
+  .wc-tr { color: var(--muted); font-style: italic; }
+  .wc-row { display: grid; grid-template-columns: 8.5rem 1fr; gap: 10px; padding: 5px 0; border-top: 1px solid var(--rule); }
+  .wc-k { color: var(--muted); font-size: .78rem; line-height: 1.5; }
+  .wc-gloss { display: grid; }
+  .wc-sub { color: var(--muted); font-size: .78rem; }
+  .wc-pending { color: var(--muted); font-style: italic; cursor: help; }
+  .wc-ref .wc-en { cursor: help; }
+  .wc-note { margin: 4px 0 0; font-size: .78rem; color: var(--muted); }
+  .wc-stats { margin: 8px 0 6px; font-size: .8rem; color: var(--muted); }
+  .wc-open { font-weight: 600; text-decoration: none; display: inline-flex; min-height: 36px; align-items: center; }
+
+  .head-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; }
+  .pager { display: flex; gap: 16px; font-family: var(--f-ui); font-size: .9rem; }
+  .pager a { text-decoration: none; }
+  .picker { border: 1px solid var(--rule); border-radius: 12px; padding: 10px 16px 12px; margin: 16px 0; display: flex; flex-wrap: wrap; gap: 6px 22px; font-family: var(--f-ui); font-size: .9rem; background: var(--surface); }
+  .picker.libpicker { display: block; }
+  .libpicker summary { cursor: pointer; font-weight: 600; }
+  .libpicker[open] summary { margin-bottom: 8px; }
+  .libgroup { padding: 6px 0; border-top: 1px solid var(--rule); }
+  .libl { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); cursor: pointer; min-height: 32px; display: flex; align-items: center; gap: 4px; }
+  .libitems { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: baseline; padding-top: 4px; }
+  .colhead .srcl { text-decoration: none; }
+  .picker legend { font-weight: 600; padding: 0 6px; color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; }
+  .picker label { display: flex; gap: 8px; align-items: center; min-height: 36px; cursor: pointer; }
+  .picker input { width: 18px; height: 18px; accent-color: var(--lapis); }
+  .muted { color: var(--muted); }
+
+  .reader { --cols: 3; margin-top: 12px; }
+  .row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 28px; padding: 8px 0; border-bottom: 1px solid var(--rule); scroll-margin-top: 72px; }
+  .row:target { background: var(--tint); }
+  .headrow { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 10px 0; border-bottom: 2px solid var(--ink); }
+  .colhead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-family: var(--f-ui); }
+  .colhead .sigla { font-weight: 600; color: var(--rubric); margin-right: 4px; }
+  .cell { min-width: 0; }
+  .vn { font-family: var(--f-ui); font-size: .72rem; font-weight: 600; color: var(--rubric); text-decoration: none; margin-inline-end: .4em; vertical-align: super; line-height: 0; font-variant-numeric: tabular-nums; }
+  .cell[dir="rtl"] { text-align: right; }
+  .verse { display: block; }
+  .verse + .verse { margin-top: 6px; }
+  .vn.own { background: var(--tint); color: var(--lapis); border-radius: 4px; padding: 0 4px; cursor: help; }
+  .part { font-family: var(--f-ui); font-size: .7rem; color: var(--muted); margin-inline-end: .3em; cursor: help; }
+  .note.info { background: var(--tint); color: var(--ink); }
+  i.add { color: var(--muted); }
+  .sig, .dbl { color: var(--rubric); font-weight: 600; cursor: help; }
+  .ketiv { text-decoration: underline dotted var(--muted); text-underline-offset: 6px; cursor: help; }
+  .qere { font-size: .72em; color: var(--lapis); margin-inline: .2em; white-space: nowrap; cursor: help; }
+  .qmark { font-weight: 600; margin-inline-end: .15em; }
+  .pm { color: var(--muted); font-size: .75em; cursor: help; }
+
+  .app { margin-top: 6px; font-family: var(--f-ui); font-size: .82rem; }
+  .app summary { cursor: pointer; color: var(--lapis); min-height: 32px; display: flex; align-items: center; }
+  .appnote { color: var(--muted); font-size: .8rem; margin: 4px 0 6px; }
+  .app ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 6px; }
+  .app .rd { font-weight: 600; }
+  .app .rd[lang="grc"] { font-size: 1.05em; }
+  .app .eds { color: var(--muted); margin-left: .4em; }
+  .app .alt { display: block; padding-left: .8rem; border-left: 2px solid var(--rule); margin-top: 2px; }
+  .app .raw { font-family: var(--f-grc); }
+
+  .credits { margin-top: 32px; font-family: var(--f-ui); font-size: .88rem; }
+  .credits ul { padding-left: 1.1rem; display: grid; gap: 6px; max-width: 90ch; }
+
+  @media (max-width: 760px) {
+    .xrpanel { top: auto; left: 0; width: auto; max-height: 75vh; border-left: 0; border-top: 1px solid var(--rule); border-radius: 16px 16px 0 0; box-shadow: 0 -10px 30px rgb(0 0 0 / .16); padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+    .xr { top: 10px; }
+    .wordcard { position: fixed; left: 0 !important; right: 0; bottom: 0; top: auto !important; width: auto; border-radius: 16px 16px 0 0; max-height: 70vh; overflow: auto; padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+    .headrow { display: none; }
+    .row { grid-auto-flow: row; grid-auto-columns: auto; gap: 6px; padding: 12px 0; }
+    .cell[data-sig]::before {
+      content: attr(data-sig); display: block; font-family: var(--f-ui); font-size: .68rem; font-weight: 600;
+      letter-spacing: .05em; text-transform: uppercase; color: var(--muted); direction: ltr; text-align: left;
+    }
+    .cell:empty::before, .reader.single .cell::before { content: none; }
+  }
+</style>

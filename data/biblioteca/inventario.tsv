@@ -1,0 +1,241 @@
+lingua	sigla	titolo	esito	fonte	evidenza	nota
+Afrikaans	Afrikaans OV	Afrikaans Ou Vertaling	C	C:afr1953 · permesso a CrossWire	crosswire_afr1953.conf	
+Afrikaans	Afrikaans NV	Afrikaans Nuwe Vertaling	C	permesso di Bible Society of South Africa		
+Akuapem Twi	Akuapem Twi OCB	Akuapem Twi Biblica Open Contemporary Bible	A	E:twi · CC BY-SA	ebible_twi.txt	
+Albanian	Albanian	Albanian Bible	A	C:alb · PD	crosswire_alb.conf	
+Arabic	Arabic ONV	Arabic Biblica Open New Version	A	E:arbnav · CC BY-SA	ebible_arbnav.txt	
+Arabic	Arabic SVD	Arabic Smith and Van Dyke Bible	A	E:arb-vd · PD	ebible_arb-vd.txt	
+Asante Twi	Asante Twi OCB	Asante Twi Biblica Open Contemporary Bible	A	E:twiasante · CC BY-SA	ebible_twiasante.txt	
+Assamese	Assamese IRV	Assamese Indian Revised Version	A	E:asmfb · CC BY-SA	ebible_asmfb.txt	
+Awadhi	Awadhi ERV NT	Awadhi Easy-to-Read Version (NT)	C	permesso di World Bible Translation Center (Bible League)		
+Bengali	Bengali ERV NT	Bengali Easy-to-Read Version (NT)	C	E:ben2006 · ARR	ebible_ben2006.txt	
+Bengali	Bengali IRV	Bengali Indian Revised Version	A	E:benirv · CC BY-SA	ebible_benirv.txt	
+Bulgarian	Bulgarian	Bulgarian Bible	C	C:bulcarigrad · permesso a CrossWire	crosswire_bulcarigrad.conf	Bibbia sinodale 1925/1940: lo stato dei diritti non è chiaro (dipende dai traduttori) e le versioni digitali hanno diritti propri
+Cebuano	Cebuano	Cebuano Bible	A	C:cebpinadayag · PD	crosswire_cebpinadayag.conf	verificare che sia l'Ang Biblia 1917
+Chichewa	Chichewa NT	Chichewa New Testament	A	E:nya · CC BY-SA	ebible_nya.txt	eBible ha la Buku Lopatulika di Biblica
+Chinese	Chinese JMSJ (T)	Chinese Jian Ming Sheng Jing (Traditional)	C	permesso di Tucson Chinese Bible Society		
+Chinese	Chinese NET (T)	Chinese New English Translation (Traditional)	C	permesso di Biblical Studies Press (bible.org)		
+Chinese	Chinese UV (S)	Chinese Union Version (Simplified)	A	C:chiuns · PD	crosswire_chiuns.conf	
+Chinese	Chinese UV (T)	Chinese Union Version (Traditional)	A	C:chiun · PD	crosswire_chiun.conf	
+Croatian	Croatian ONT	Croatian Biblica Open New Testament	A	E:hrvbib · CC BY-SA	ebible_hrvbib.txt	
+Czech	Czech BK	Czech Bible Kralicka	A	C:czebkr · PD	crosswire_czebkr.conf	
+Czech	Czech OLNT	Czech Biblica Open Living New Testament	A	E:ceslb · CC BY-SA	ebible_ceslb.txt	
+Danish	Danish	Danish Bible	A	C:daot1871nt1907 · PD	crosswire_daot1871nt1907.conf	AT 1871 + NT 1907 autorizzati (CrossWire, pubblico dominio); l'AT 1931 è ancora © Det Danske Bibelselskab
+Dutch	Dutch SV	Dutch Staten Vertaling	A	E:nldov · PD	ebible_nldov.txt	
+English	AFV	A Faithful Version	B	C:afv2020 · solo non commerciale	crosswire_afv2020.conf	
+English	ASV	American Standard Version	A	E:eng-asv · PD	ebible_eng-asv.txt	
+English	ABP+	Apostolic Bible Polyglot w/ Strong's	C	C:abp · permesso a CrossWire	crosswire_abp.conf	
+English	BSB	Berean Standard Bible	A	C:bsb · CC0	crosswire_bsb.conf	
+English	BBE	Bible in Basic English	A	E:engBBE · PD	ebible_engBBE.txt	
+English	Brenton	Brenton's English Septuagint	A	E:eng-Brenton · PD	ebible_eng-Brenton.txt	
+English	CEV	Contemporary English Version	C	permesso di American Bible Society		
+English	Darby	Darby Bible	A	E:engDBY · PD	ebible_engDBY.txt	
+English	DRB	Douay-Rheims Bible	A	C:drc · PD	crosswire_drc.conf	
+English	ERV	Easy-to-Read Version	C	permesso di World Bible Translation Center (Bible League)		
+English	EMTV	English Majority Text Version	B	E:engemtv · CC BY-NC-ND	ebible_engemtv.txt	
+English	ESV	English Standard Version	C	permesso di Crossway		
+English	Cepher	Eth Cepher	C	permesso di Cepher Publishing Group		
+English	Cepher ME	Eth Cepher Millennium Edition	C	permesso di Cepher Publishing Group		
+English	GW	GOD'S WORD	C	C:godsword · permesso a CrossWire	crosswire_godsword.conf	
+English	GNB	Good News Bible	C	permesso di American Bible Society		
+English	ISV	International Standard Version	C	C:isv · permesso a CrossWire	crosswire_isv.conf	
+English	Murdock	James Murdock New Testament	A	C:murdock · PD	crosswire_murdock.conf	
+English	JPS	Jewish Publication Society Old Testament	A	C:jps · PD	crosswire_jps.conf	
+English	JUB	Jubilee Bible	B	C:jubilee2000 · solo non commerciale	crosswire_jubilee2000.conf	
+English	KJV-BRG	King James BRG Bible	C	permesso di BRG Bible Ministries		
+English	KJV	King James Version	A	E:eng-kjv2006 · PD	ebible_eng-kjv2006.txt	
+English	KJVA	King James Version w/ Apocrypha	A	E:eng-kjv · PD	ebible_eng-kjv.txt	
+English	KJV+	King James Version w/ Strong's	A	C:kjv · GPL	crosswire_kjv.conf	i numeri Strong si possono anche ricavare dai nostri dati (OSHB, MorphGNT)
+English	LEB	Lexham English Bible	B	C:leb · solo non commerciale	crosswire_leb.conf	
+English	LSV	Literal Standard Version	A	E:englsv · CC BY-SA	ebible_englsv.txt	
+English	LITV	Literal Translation of the Holy Bible	C	C:litv · permesso a CrossWire	crosswire_litv.conf	
+English	MKJV	Modern King James Version	C	C:mkjv · permesso a CrossWire	crosswire_mkjv.conf	
+English	MLV2026-RL	Modern Literal Version Study Set	C	permesso di G. Allen Walker (lettera 26)		Verificato 28/12/2026 (modernliteralversion.org/mlv/copyright.pdf): uso su siti web «requires permission», testo senza modifiche; solo PDF e moduli per programmi biblici, nessun USFM/OSIS.
+English	NET	New English Translation	C	C:netfree · Copyrighted	crosswire_netfree.conf	
+English	NENT	Numeric English New Testament	D	nessun testo digitale		Verificato 28/12/2026: testo 1914 di pubblico dominio (Panin †1942), ma nessuna trascrizione o scansione affidabile dell'edizione inglese (né Gutenberg, né Wikisource, né eBible); servirebbe trascriverla da una scansione.
+English	RNKJV	Restored Name King James Version	A	C:rnkjv · PD	crosswire_rnkjv.conf	
+English	RGT	Revised Geneva Translation	C	permesso di Five Talents Audio		
+English	RV	Revised Version	A	E:eng-rv · PD	ebible_eng-rv.txt	
+English	TCENT	Text-Critical English New Testament	A	E:engtcent · CC BY	ebible_engtcent.txt	
+English	Remedy	The Remedy New Testament	C	permesso di Timothy R. Jennings		
+English	TS2009	The Scriptures 2009	C	permesso di Institute for Scripture Research		
+English	TLV	Tree of Life Version	C	permesso di Messianic Jewish Family Bible Society		
+English	UASV+	Updated American Standard Version	C	permesso di Christian Publishing House		
+English	Webster	Webster Common Version	A	C:webster · PD	crosswire_webster.conf	
+English	Weymouth	Weymouth New Testament	A	C:weymouth · PD	crosswire_weymouth.conf	
+English	Williams	Williams New Testament	X	in copyright fino al 2032		Rinnovo del copyright confermato: R361504 (18/05/1965) per A126955 (1937), eredi Williams. Negli USA protetto fino al 31/12/2032.
+English	WEB	World English Bible	A	E:eng-web · PD	ebible_eng-web.txt	
+English	YLT	Young's Literal Translation	A	C:ylt · PD	crosswire_ylt.conf	
+English	AMPC	Amplified Bible (Classic)	C	permesso di The Lockman Foundation		
+English	AMP	Amplified Bible Study Set	C	permesso di The Lockman Foundation		
+English	CSB	Christian Standard Bible	C	permesso di Holman Bible Publishers		
+English	CJB	Complete Jewish Bible	C	permesso di David H. Stern / Messianic Jewish Publishers		
+English	EHV	Evangelical Heritage Version	C	permesso di Wartburg Project		
+English	LSB	Legacy Standard Bible Study Set	C	permesso di The Lockman Foundation		
+English	NAS95	New American Standard Bible (1995)	C	permesso di The Lockman Foundation		
+English	NASB	New American Standard Bible Study Set	C	permesso di The Lockman Foundation		
+English	NET+	New English Translation Study Set	C	permesso di Biblical Studies Press (bible.org)		
+English	NIV	New International Version	C	permesso di Biblica		
+English	NIV84	New International Version (1984)	C	permesso di Biblica		
+English	NKJV	New King James Version	C	permesso di Thomas Nelson (HarperCollins)		
+English	NLT	New Living Translation	C	permesso di Tyndale House		
+English	NRSV	New Revised Standard Version	C	permesso di National Council of Churches		
+English	NRSVue	NRSV Updated Edition	C	permesso di National Council of Churches		
+English	RSV	Revised Standard Version	C	permesso di National Council of Churches		
+English	TLB	The Living Bible	C	permesso di Tyndale House		
+English	MSG	The Message	C	permesso di NavPress		
+English	Wuest	Wuest's Expanded Translation	C	permesso di Eerdmans		
+English	NRSV-CE	NRSV Catholic Anglicized Edition	C	permesso di National Council of Churches		
+Ewe	Ewe OCS	Ewe Biblica Open Contemporary Scriptures	A	E:ewe · CC BY-SA	ebible_ewe.txt	
+Faroese	Faroese	Faroese Bible	C	permesso di Faroese Bible Foundation		
+Farsi	Farsi	Farsi Tarjomeh-ye Ghadeem	A	E:pesOPV · PD	ebible_pesOPV.txt	
+Finnish	Finnish OLNNT	Finnish Biblica Open Living News NT	A	E:fin · CC BY-SA	ebible_fin.txt	
+Finnish	Finnish PR	Finnish Pyhä Raamattu	A	C:finpr · PD	crosswire_finpr.conf	
+French	French DB	French Darby Bible	A	E:frajnd · PD	ebible_frajnd.txt	
+French	French LS	French Louis Segond Bible	A	E:fraLSG · PD	ebible_fraLSG.txt	
+French	French OB	French Ostervald Bible	A	E:fra_fob · PD	ebible_fra_fob.txt	
+German	German EB	German Elberfelder Bible	A	C:gerelb1905 · PD	crosswire_gerelb1905.conf	
+German	German LB	German Luther Bible	A	E:deu1912 · PD	ebible_deu1912.txt	
+German	German NeÜ	German Neue evangelistische Übersetzung	C	C:gerneue · permesso a CrossWire	crosswire_gerneue.conf	
+German	German SB	German Schlachter Bible	A	E:deu1951 · CC BY	ebible_deu1951.txt	eBible la dichiara CC BY: verificare con la Genfer Bibelgesellschaft
+Greek	Greek ABP+	Greek Apostolic Bible Polyglot w/ Strong's	C	C:abpgrk · permesso a CrossWire	crosswire_abpgrk.conf	
+Greek	Greek NT	Greek New Testament	A	C:nestle1904 · PD	crosswire_nestle1904.conf	
+Greek	Greek NT BYZ+	Greek NT (Byzantine) w/ Strong's	A	E:grcmt · PD	ebible_grcmt.txt	Robinson-Pierpont 2018 (su eBible grcmt; grcbyz è invece l'edizione patriarcale del 1904)
+Greek	Greek NT INT+	Greek NT (Interlinear) w/ Strong's	A	E:grcmt · PD	ebible_grcmt.txt	interlineare: lo costruiamo noi con le glosse già fatte
+Greek	Greek NT TR	Greek NT (Textus Receptus)	A	E:grctr · PD	ebible_grctr.txt	
+Greek	Greek NT TR+	Greek NT (Textus Receptus) w/ Strong's	A	E:grctr · PD	ebible_grctr.txt	Strong aggiunti da noi
+Greek	Greek NT WH+	Greek NT (Westcott-Hort) w/ Strong's	=	già nel progetto		integrato da github.com/byztxt/greektext-westcott-hort (M. A. Robinson, pubblico dominio), con Strong e analisi
+Greek	Greek OT	Greek Old Testament (Septuagint)	A	E:grcbrent · PD	ebible_grcbrent.txt	Rahlfs 1935 NON è di dominio pubblico (Deutsche Bibelgesellschaft); verificare quale testo sia grclxx
+Greek	Greek OT+	Greek OT (Septuagint) w/ Strong's	B	E:grclxx · PD	ebible_grclxx.txt	Orthodox Media Network: dominio pubblico dichiarato, con l'obbligo di riportare la loro nota (riportata nella scheda della fonte). Edizione di base non dichiarata: testo ecclesiastico greco; anche un'eventuale tutela trentennale delle edizioni critiche sarebbe scaduta. Integrata il 28/12/2026 come «fonte secondaria».
+Greek	Greek TCM NT	Text-Critical Greek Majority Text (NT)	C	permesso di Wycliffe Bible Translators		diverso dal Text-Critical Greek NT di Boyd (eBible grctcgnt, PD)
+Greek	Greek VB	Greek (Modern) Vamvas Bible	A	C:grevamvas · PD	crosswire_grevamvas.conf	
+Gujarati	Gujarati ERV NT	Gujarati Easy-to-Read Version (NT)	C	E:guj2009 · licenza WBTC: niente server web senza permesso scritto	ebible_guj2009.txt	Licenza letta il 28/12/2026: «may not be hosted on any kind of server… without written permission». Serve la lettera 05 (Bible League).
+Gujarati	Gujarati IRV	Gujarati Indian Revised Version	A	E:guj2017 · CC BY-SA	ebible_guj2017.txt	
+Haitian	Haitian NTP	Haitian Creole NT and Psalms	C	permesso di Church of God in Christ, Mennonite		alternativa libera: E:hat (Bible 1985, PD)
+Haitian	Haitian NT	Haitian Kreyòl La New Testament	C	permesso di Bibles International		
+Hausa	Hausa OCB	Hausa Biblica Open Contemporary Bible	A	E:hausa · CC BY-SA	ebible_hausa.txt	
+Hebrew	Hebrew NT DD	Hebrew New Testament (Dalman-Delitzsch)	C	C:hebdelitzsch · permesso a CrossWire	crosswire_hebdelitzsch.conf	testo di Delitzsch (1877/1892) PD; l'edizione digitale con niqqud va verificata
+Hebrew	Hebrew NT SG	Hebrew New Testament (Salkinson-Ginsburg)	A	E:hebsg · PD	ebible_hebsg.txt	
+Hebrew	Hebrew OT	Hebrew Old Testament (Tanach)	=	già nel progetto		abbiamo già WLC (Westminster Leningrad Codex)
+Hebrew	Hebrew OT+	Hebrew Old Testament (Tanach) w/ Strong's	=	già nel progetto		abbiamo già OSHB con lemmi e morfologia (più dei numeri Strong)
+Hebrew	Hebrew OLNT	Hebrew Biblica Open Living NT	A	E:heblb · CC BY-SA	ebible_heblb.txt	
+Hindi	Hindi ERV	Hindi Easy-to-Read Version	C	E:hin2010 · licenza WBTC: niente server web senza permesso scritto	ebible_hin2010.txt	Licenza letta il 28/12/2026: «may not be hosted on any kind of server… without written permission». Serve la lettera 05 (Bible League).
+Hindi	Hindi IRV	Hindi Indian Revised Version	A	E:hin2017 · CC BY-SA	ebible_hin2017.txt	
+Hungarian	Hungarian ONT	Hungarian Biblica Open New Testament	A	E:hun · CC BY-SA	ebible_hun.txt	
+Hungarian	Hungarian KB	Hungarian Károli Bible	A	C:hunkar · PD	crosswire_hunkar.conf	CrossWire: revisione 1908
+Icelandic	Icelandic	Icelandic Bible	C	permesso di Icelandic Bible Society		
+Igbo	Igbo OCB	Igbo Biblica Open Contemporary Bible	A	E:ibo · CC BY-SA	ebible_ibo.txt	
+Indonesian	Indonesian BIS	Bahasa Indonesia Sehari-hari	C	permesso di Lembaga Alkitab Indonesia		
+Indonesian	Indonesian MB	Indonesian Modern Bible	C	permesso di Yayasan Anugerah Kebenaran Indonesia		
+Indonesian	Indonesian TB	Terjemahan Baru	C	permesso di Lembaga Alkitab Indonesia		
+Italian	Italian GD	Italian Giovanni Diodati	C	permesso di Società Biblica di Ginevra		Nuova Diodati (1991/1994)
+Italian	Italian NR	Italian Nuova Riveduta	C	permesso di Società Biblica di Ginevra		Nuova Riveduta (1994/2006)
+Italian	Italian RL	Italian Riveduta Luzzi	=	già nel progetto		abbiamo già la Riveduta: pubblico dominio (Luzzi morto nel 1948; testo fornito dalla Società Biblica in Italia)
+Japanese	Japanese KY	Japanese Kougo-yaku	A	C:japkougo · PD	crosswire_japkougo.conf	copyright scaduto il 1° gennaio 2006 (opera collettiva, 50 anni dalla pubblicazione), secondo la fonte
+Kannada	Kannada ERV	Kannada Easy-to-Read Version	C	E:kan2010 · licenza WBTC: niente server web senza permesso scritto	ebible_kan2010.txt	Licenza letta il 28/12/2026: «may not be hosted on any kind of server… without written permission». Serve la lettera 05 (Bible League).
+Kannada	Kannada IRV	Kannada Indian Revised Version	A	E:kanirv · CC BY-SA	ebible_kanirv.txt	
+Kikuyu	Kikuyu OHWG	Kikuyu Biblica Open Holy Word of God	A	E:kik · CC BY-SA	ebible_kik.txt	
+Kiswahili	Kiswahili OCS	Kiswahili Biblica Open Contemporary Scriptures	A	E:swhonmm · CC BY-SA	ebible_swhonmm.txt	
+Kiswahili	Kiswahili OCV	Kiswahili Biblica Open Contemporary Version	A	E:swhonen · CC BY-SA	ebible_swhonen.txt	
+Korean	Korean RV	Korean Revised Version	A	C:korrv · PD	crosswire_korrv.conf	la Società Biblica Coreana dichiara estinti i diritti patrimoniali il 31/12/2011 (evidenze/bskorea_copyright_2.html); restano i diritti morali: testo senza modifiche
+Koulango	Koulango	Koulango Bible	C	permesso di Lonnie Palmer		
+Kurdish	Kurdish OSV	Kurdish Biblica Open Standard Version	A	E:ckb · CC BY-SA	ebible_ckb.txt	è la Biblica Open Standard Version in curdo sorani
+Latin	Latin	Latin Vulgate	A	E:latVUC · PD	ebible_latVUC.txt	
+Latvian	Latvian Gl	Latvian Glück 8th edition	A	C:lvgluck8 · PD	crosswire_lvgluck8.conf	
+Luo	Luo ONT	Luo Biblica Open New Translation	A	E:luo · da leggere	ebible_luo.txt ⚠ la pagina di licenza contraddice il catalogo	Biblica Open: la pagina riporta la formula «All rights reserved» di Biblica, ma il contenuto di open.bible è CC BY-SA 4.0
+Malayalam	Malayalam ERV NT	Malayalam Easy-to-Read Version (NT)	C	permesso di World Bible Translation Center (Bible League)		
+Malayalam	Malayalam IRV	Malayalam Indian Revised Version	A	E:mal · CC BY-SA	ebible_mal.txt	
+Malayalam	Malayalam OV	Malayalam Original Version	A	E:mal2015 · CC BY-SA	ebible_mal2015.txt	
+Marathi	Marathi ERV	Marathi Easy-to-Read Version	C	permesso di World Bible Translation Center (Bible League)		
+Marathi	Marathi IRV	Marathi Indian Revised Version	A	E:mar · CC BY-SA	ebible_mar.txt	
+Nagamese	Nagamese ISV NT	Nagamese Indian Standard Version (NT)	A	E:nag · CC BY-SA	ebible_nag.txt	
+Nepali	Nepali ERV	Nepali Easy-to-Read Version	C	E:npi2010 · ARR	ebible_npi2010.txt	
+Norwegian	Norwegian	Norwegian Bible	A	C:norsk · PD	crosswire_norsk.conf	
+Norwegian	Norwegian OLNT	Norwegian Biblica Open Living NT	A	E:noblb · CC BY-SA	ebible_noblb.txt	
+Odia	Odia IRV	Odia Indian Revised Version	A	E:ory · CC BY-SA	ebible_ory.txt	
+Polish	Polish BG	Polish Biblia Gdanska	A	C:polgdanska · PD	crosswire_polgdanska.conf	
+Polish	Polish OLNT	Polish Biblica Open Living NT	A	E:polsz · CC BY-SA	ebible_polsz.txt	
+Polish	Polish UBG	Polish Uwspółcześniona Biblia Gdańska	B	E:polubg · CC BY-ND	ebible_polubg.txt	
+Polish	Polish WP	Polish Warsaw-Prague	C	permesso di Kazimierz Romaniuk (eredi) / editore		
+Portuguese	Portuguese JFAA	João Ferreira de Almeida Atualizada	C	permesso di Sociedade Bíblica do Brasil		la Almeida Revista e Atualizada è del 1959 (SBB): non è di pubblico dominio
+Portuguese	Portuguese JFAC	João Ferreira de Almeida Corrigida	A	C:poralmeida1911 · GPL	crosswire_poralmeida1911.conf	verificare edizione
+Portuguese	Portuguese KJA	King James Atualizada	C	permesso di Sociedade Bíblica Ibero-Americana / Abba Press		
+Punjabi	Punjabi ERV NT	Punjabi Easy-to-Read Version (NT)	C	permesso di World Bible Translation Center (Bible League)		
+Punjabi	Punjabi IRV	Punjabi Indian Revised Version	A	E:pan · CC BY-SA	ebible_pan.txt	
+Romanian	Romanian DCT	Romanian Dumitru Cornilescu	C	C:romcor · Copyrighted. Distribution permitted to CrossWire Bible Society	crosswire_romcor.conf	Cornilescu morì nel 1975: il dominio pubblico dichiarato da alcune fonti è dubbio
+Romanian	Romanian FB	Romanian Fidela Biblie	C	permesso di Andrei Benjamin Lariu		
+Romanian	Romanian OB	Romanian Orthodox Bible	D	fonte da trovare		le edizioni ortodosse del 1938 (Galaction, morto nel 1961) non sono libere; la traduzione di Nicodim (1944, morto nel 1948) lo è dal 2019, ma manca un testo digitale con fonte verificabile
+Russian	Russian ST	Russian Synodal Text	A	C:russynodal · PD	crosswire_russynodal.conf	
+Samoan	Samoan	Samoan Bible	D	solo OCR grezzo (archive.org oletusipaiaole00lond)		Edizione 1887 (BFBS) di pubblico dominio, scansione Smithsonian su archive.org con OCR non revisionato: integrabile solo dopo trascrizione rivista da persone (macron e intestazioni inaffidabili). Non usare il testo 2010 della Bible Society of the South Pacific (©).
+Serbian	Serbian DK (L)	Serbian Daničić Karadžić (Latin)	A	C:srkdijekav · PD	crosswire_srkdijekav.conf	
+Shona	Shona OCB	Shona Biblica Open Contemporary Bible	A	E:sna · CC BY-SA	ebible_sna.txt	
+Somali	Somali	Somali Bible	B	E:som · CC BY-NC-ND	ebible_som.txt	eBible: CC BY-NC-ND (testo forse diverso)
+Spanish	Spanish LBLA	La Biblia de las Américas	C	permesso di The Lockman Foundation		
+Spanish	Spanish PDT	La Palabra de Dios Para Todos	C	permesso di World Bible Translation Center (Bible League)		≠ «Palabra de Dios para ti» (ABL, CC BY) che usiamo già per i titoli
+Spanish	Spanish NBLA	Nueva Biblia de las Américas	C	permesso di The Lockman Foundation		
+Spanish	Spanish RV	Reina Valera (1909)	=	già nel progetto		abbiamo già la Reina-Valera 1909
+Spanish	Spanish RV-BRG	Reina Valera BRG Bible	C	permesso di BRG Bible Ministries		
+Spanish	Spanish RVG	Reina Valera Gómez	B	C:sparvg · CC BY-NC-ND	crosswire_sparvg.conf	
+Spanish	Spanish RV-SBT	Reina-Valera de la Sociedad Bíblica Trinitaria	C	permesso di Sociedad Bíblica Trinitaria		
+Spanish	Spanish RV+	Reina-Valera w/ Strong's	C	C:sparv1909 · permesso a CrossWire	crosswire_sparv1909.conf	Strong: si possono ricavare anche dai nostri dati
+Spanish	Spanish V1602P	Valera 1602 Purificada	B	E:spav1602p · solo non commerciale	ebible_spav1602p.txt	Licenza letta su eBible (28/12/2026): si può riprodurre senza alterarne il contenuto e senza fini di lucro; eBible la distribuisce in digitale. Biblo la mostra senza modifiche e gratis.
+Spanish	Spanish RVR60	Reina-Valera 1960	C	permesso di Sociedades Bíblicas Unidas		
+Swahili	Swahili UV	Swahili Union Version	C	permesso di Bible Society of Tanzania / Bible Society of Kenya		alternativa: C:swahili (NT, PD)
+Swedish	Swedish	Swedish Bible	A	C:swe1917 · PD	crosswire_swe1917.conf	
+Swedish	Swedish FB15	Svenska Folkbibeln 15	C	C:swefolk · permesso a CrossWire	crosswire_swefolk.conf	
+Swedish	Swedish F98	Svenska Folkbibeln 98	C	permesso di Stiftelsen Svenska Folkbibeln		
+Swedish	Swedish RB26	Swedish Reformation Bible 2026	C	permesso di Swedish Reformation Bible Society		
+Tagalog	Tagalog AB	Tagalog Ang Biblia	A	C:tagangbiblia · PD	crosswire_tagangbiblia.conf	
+Tamil	Tamil ERV	Tamil Easy-to-Read Version	C	E:tam2008 · licenza WBTC: niente server web senza permesso scritto	ebible_tam2008.txt	Licenza letta il 28/12/2026: «may not be hosted on any kind of server… without written permission». Serve la lettera 05 (Bible League).
+Tamil	Tamil IRV	Tamil Indian Revised Version	A	E:tam2017 · CC BY-SA	ebible_tam2017.txt	
+Tamil	Tamil OV	Tamil Old Version	C	permesso di Bible Society of India		Union Version 1871: la Bible Society of India ne è custode e il testo digitale attuale ha diritti
+Telugu	Telugu ERV	Telugu Easy-to-Read Version	C	E:tel2010 · licenza WBTC: niente server web senza permesso scritto	ebible_tel2010.txt	Licenza letta il 28/12/2026: «may not be hosted on any kind of server… without written permission». Serve la lettera 05 (Bible League).
+Telugu	Telugu IRV	Telugu Indian Revised Version	A	E:tel2017 · CC BY-SA	ebible_tel2017.txt	
+Thai	Thai KJV	Thai King James Version	A	E:thaKJV · CC BY-NC-ND	crosswire_thaikjv.conf	eBible la pubblica con CC BY-NC-ND 4.0 (copr.htm verificata il 28/12/2026)	
+Tongan	Tongan	Tongan Revised West Version	A	E:ton · PD	ebible_ton.txt	
+Turkish	Turkish 1665	Ottoman Turkish Bible (Ali Ufki) 1665	C	permesso di Bible Society in Turkey / Translation Trust		
+Turkish	Turkish KK	Turkish Kutsal Kitap	C	C:turntb · permesso a CrossWire	crosswire_turntb.conf	
+Ukrainian	Ukrainian	Ukrainian Bible	C	permesso di titolari dei diritti di Ivan Ohienko (Società Biblica Ucraina)		Ohienko morì nel 1972: in Ucraina protetto fino al 2042. Alternativa libera aggiunta: Bibbia di Kulish (1871, E:ukr1871)
+Ukrainian	Ukrainian ONT	Ukrainian Biblica Open New Translation (NT+Ps)	A	E:ukronpu · CC BY-SA	ebible_ukronpu.txt	
+Urdu	Urdu ERV NT	Urdu Easy-to-Read Version (NT)	C	permesso di World Bible Translation Center (Bible League)		
+Urdu	Urdu IRV	Urdu Indian Revised Version	A	E:urd · CC BY-SA	ebible_urd.txt	
+Vietnamese	Vietnamese	Vietnamese Bible	A	C:viet · PD	crosswire_viet.conf	
+Vietnamese	Vietnamese OCB	Vietnamese Biblica Open Contemporary Bible	A	E:vieovcb · CC BY-SA	ebible_vieovcb.txt	
+Welsh	Welsh BCN	Beibl Cymraeg Newydd Argraffiad Diwygiedig	C	permesso di Bible Society (British and Foreign Bible Society)		
+Xhosa	Xhosa	Xhosa Bible	C	permesso di BFBS / MissionAssist (lettera 27)		Unico testo digitale dell'Appleyard (1902): digitalizzazione 2021 di MissionAssist per la Bible Society su Bible.com (versione 3526), senza licenza dichiarata. Non usare l'upload anonimo «TheHolyBibleInXhosa» (probabilmente testo protetto).
+Yoruba	Yoruba OCB	Yoruba Biblica Open Contemporary Bible	A	E:yor · CC BY-SA	ebible_yor.txt	
+(extra)	C:aleppo	Codice di Aleppo (ebraico; NON integrato: testo di Mechon Mamre, che rivendica diritti sulle sue edizioni; usiamo MapM)	A	C:aleppo · PD	crosswire_aleppo.conf	il nostro plus
+(extra)	C:mapm	Miqra al pi ha-Masorah (ebraico, testo masoretico)	A	C:mapm · CC BY-SA	crosswire_mapm.conf	il nostro plus
+(extra)	C:sp	Pentateuco samaritano	B	C:sp · solo non commerciale	crosswire_sp.conf	il nostro plus
+(extra)	C:peshitta	Peshitta siriaca	A	C:peshitta · PD	crosswire_peshitta.conf	il nostro plus
+(extra)	C:wulfila	Bibbia gotica di Wulfila	A	C:wulfila · PD	crosswire_wulfila.conf	il nostro plus
+(extra)	C:cslelizabeth	Bibbia slava ecclesiastica di Elisabetta (1757)	A	C:cslelizabeth · PD	crosswire_cslelizabeth.conf	il nostro plus
+(extra)	C:copsahhorner	NT copto saidico (Horner)	A	C:copsahhorner · PD	crosswire_copsahhorner.conf	il nostro plus
+(extra)	E:copbhc	NT copto boairico	A	E:copbhc · PD	ebible_copbhc.txt	il nostro plus
+(extra)	C:geez	Bibbia ge'ez	B	C:geez · solo non commerciale	crosswire_geez.conf	il nostro plus
+(extra)	C:armeastern	Bibbia armena orientale	A	C:armeastern · PD	crosswire_armeastern.conf	il nostro plus
+(extra)	C:chiunl	Bibbia cinese in wenli	A	C:chiunl · PD	crosswire_chiunl.conf	il nostro plus
+(extra)	C:tisch	NT greco di Tischendorf (8ª ed.)	A	C:tisch · PD	crosswire_tisch.conf	il nostro plus
+(extra)	E:grc-tisch	NT greco di Tischendorf (eBible)	A	E:grc-tisch · PD	ebible_grc-tisch.txt	il nostro plus
+(extra)	C:tnt	NT greco di Tregelles	B	C:tnt · CC BY-NC-SA	crosswire_tnt.conf	il nostro plus
+(extra)	C:statresgnt	Statistical Restoration GNT	A	C:statresgnt · CC BY	crosswire_statresgnt.conf	il nostro plus
+(extra)	E:grcmt	NT greco testo maggioritario	A	E:grcmt · PD	ebible_grcmt.txt	il nostro plus
+(extra)	E:grctcgnt	Text-Critical Greek NT (Boyd)	A	E:grctcgnt · PD	ebible_grctcgnt.txt	il nostro plus
+(extra)	C:vulgsistine	Vulgata Sistina (1590)	A	C:vulgsistine · PD	crosswire_vulgsistine.conf	il nostro plus
+(extra)	C:vulgclementine	Vulgata Clementina	A	C:vulgclementine · PD	crosswire_vulgclementine.conf	il nostro plus
+(extra)	C:vulghetzenauer	Vulgata Clementina, ed. Hetzenauer	A	C:vulghetzenauer · PD	crosswire_vulghetzenauer.conf	il nostro plus
+(extra)	C:vulgate_hebps	Salterio di Girolamo dall'ebraico (NON integrato: il modulo dichiara la numerazione KJV ma segue quella greca)	A	C:vulgate_hebps · PD	crosswire_vulgate_hebps.conf	il nostro plus
+(extra)	C:itadio	Diodati «1649» (CrossWire; NON integrata: confrontata versetto per versetto è identica al 97% alla revisione ottocentesca che abbiamo già, differenze solo ortografiche)	A	C:itadio · PD	crosswire_itadio.conf	il nostro plus
+(extra)	E:itafb	Italian Freedom Bible	A	E:itafb · PD	ebible_itafb.txt	il nostro plus
+(extra)	E:ukr1871	Bibbia ucraina di Kulish (1871)	A	E:ukr1871 · PD	ebible_ukr1871.txt	il nostro plus
+(extra)	C:spaplatense	Biblia Platense (Straubinger; pubblico dominio solo dal 1° gennaio 2027: autore morto nel 1956, Argentina e Germania vita + 70)	A	C:spaplatense · PD	crosswire_spaplatense.conf	il nostro plus
+(extra)	C:sparv1865	Reina-Valera 1865	A	C:sparv1865 · PD	crosswire_sparv1865.conf	il nostro plus
+(extra)	C:spavnt	Reina-Valera NT 1858	A	C:spavnt · PD	crosswire_spavnt.conf	il nostro plus
+(extra)	C:spasciont	NT di Felipe Scío (1797)	A	C:spasciont · PD	crosswire_spasciont.conf	il nostro plus
+(extra)	C:spatorresamat1884	Torres Amat (1884)	A	C:spatorresamat1884 · PD	crosswire_spatorresamat1884.conf	il nostro plus
+(extra)	E:spabes	Biblia en Español Sencillo	A	E:spabes · PD	ebible_spabes.txt	il nostro plus
+(extra)	E:spablm	Biblia Libre para el Mundo	A	E:spablm · PD	ebible_spablm.txt	il nostro plus
+(extra)	E:spabll	Spanish BLL	A	E:spabll · PD	ebible_spabll.txt	il nostro plus
+(extra)	E:spaonbv	Nueva Biblia Viva (Biblica Open)	A	E:spaonbv · CC BY-SA	ebible_spaonbv.txt	il nostro plus
+(extra)	E:spavbl	Versión Biblia Libre	A	E:spavbl · CC BY-SA	ebible_spavbl.txt	il nostro plus
+(extra)	E:ronbl	Biblia Liberă (Nuovo Testamento rumeno)	A	E:ronbl · PD	ebible_ronbl.txt	il nostro plus: bozza di traduzione libera, dominio pubblico dichiarato (sostituisce la Cornilescu, non libera)

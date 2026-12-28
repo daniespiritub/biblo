@@ -1,0 +1,11 @@
+---
+// Pagina unica delle schede del lessico (vedi components/LemmaClient.astro e public/_redirects).
+import LemmaClient from "../../../components/LemmaClient.astro";
+import { LANGS } from "../../../lib/i18n";
+import type { Lang } from "../../../lib/data";
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Lang;
+---
+<LemmaClient lang={lang} />

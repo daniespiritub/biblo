@@ -1,0 +1,126 @@
+---
+import LogoMark from "../components/LogoMark.astro";
+import "@fontsource/literata/400.css";
+import "@fontsource/literata/400-italic.css";
+import "@fontsource/literata/600.css";
+import "@fontsource/instrument-sans/500.css";
+import "@fontsource/instrument-sans/600.css";
+import "@fontsource/noto-serif-hebrew/400.css";
+import "@fontsource/gentium-book-plus/400.css";
+import "../styles/global.css";
+import type { Lang } from "../lib/data";
+import { T, url } from "../lib/i18n";
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description?: string;
+  /** percorso equivalente nell'altra lingua */
+  alt: string;
+  section?: "home" | "bible" | "search" | "manuscripts" | "lexicon" | "sources" | "method" | "study" | "harmony";
+}
+const { lang, title, description, alt, section } = Astro.props;
+const t = T[lang];
+const other: Lang = lang === "it" ? "es" : "it";
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{title} · {t.siteName}</title>
+  {description && <meta name="description" content={description} />}
+  <link rel="alternate" hreflang={other} href={alt} />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#14171e" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icon-180.png" />
+  <script is:inline>
+    // Preferenze locali dell'utente: nessun dato lascia il dispositivo.
+    try {
+      const th = localStorage.getItem("theme");
+      if (th) document.documentElement.dataset.theme = th;
+      const fs = localStorage.getItem("fontScale");
+      if (fs) document.documentElement.style.setProperty("--scale", fs);
+    } catch {}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">{t.skip}</a>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href={url.home(lang)} aria-label={`${t.siteName} — ${t.tagline}`}>
+        <LogoMark /><span class="wordmark">biblo</span>
+      </a>
+      <nav aria-label="Principale">
+        <a href={url.bible(lang)} aria-current={section === "bible" ? "page" : undefined}>{t.nav.bible}</a>
+        <a href={url.search(lang)} aria-current={section === "search" ? "page" : undefined}>{t.nav.search}</a>
+        <a href={url.manuscripts(lang)} aria-current={section === "manuscripts" ? "page" : undefined}>{t.nav.manuscripts}</a>
+        <a href={url.harmony(lang)} aria-current={section === "harmony" ? "page" : undefined}>{t.nav.harmony}</a>
+        <a href={url.study(lang)} aria-current={section === "study" ? "page" : undefined}>{t.nav.study}</a>
+        <a href={url.lexicon(lang)} aria-current={section === "lexicon" ? "page" : undefined}>{t.nav.lexicon}</a>
+        <a href={url.dictionary(lang)} aria-current={section === "dictionary" ? "page" : undefined}>{t.nav.dictionary}</a>
+        <a href={url.sources(lang)} aria-current={section === "sources" ? "page" : undefined}>{t.nav.sources}</a>
+        <a href={url.method(lang)} aria-current={section === "method" ? "page" : undefined}>{t.nav.method}</a>
+      </nav>
+      <div class="tools">
+        <div class="size" role="group" aria-label={t.textSize}>
+          <button type="button" data-size="-1" aria-label={t.smaller}>A−</button>
+          <button type="button" data-size="1" aria-label={t.larger}>A+</button>
+        </div>
+        <button type="button" class="theme" aria-label={t.theme} title={t.theme}>◐</button>
+        <a class="lang" href={alt} hreflang={other} lang={other}>{t.otherLang}</a>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <slot />
+  </main>
+  <footer class="foot">
+    <p>
+      {lang === "it"
+        ? "Progetto in sviluppo. Ogni testo riporta fonte e licenza; nulla è generato automaticamente."
+        : "Proyecto en desarrollo. Cada texto indica fuente y licencia; nada se genera automáticamente."}
+      {" "}<a href={url.sources(lang)}>{t.nav.sources}</a> · <a href={url.method(lang)}>{t.nav.method}</a>
+    </p>
+    <p class="foot-lic">
+      {lang === "it" ? "Codice del sito: " : "Código del sitio: "}<a href="https://www.gnu.org/licenses/agpl-3.0.html" rel="license">GNU AGPL-3.0</a>{lang === "it" ? "; i testi hanno ciascuno la licenza della propria fonte." : "; cada texto tiene la licencia de su fuente."}
+      {import.meta.env.PUBLIC_SOURCE_URL && <> · <a href={import.meta.env.PUBLIC_SOURCE_URL}>{lang === "it" ? "Codice sorgente" : "Código fuente"}</a></>}
+    </p>
+  </footer>
+  <script is:inline>
+    (() => {
+      const root = document.documentElement;
+      const save = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+      document.querySelector(".theme")?.addEventListener("click", () => {
+        // chiaro -> seppia -> scuro -> chiaro
+        const cur = root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        root.dataset.theme = cur === "light" ? "sepia" : cur === "sepia" ? "dark" : "light";
+        save("theme", root.dataset.theme);
+      });
+      document.querySelectorAll("[data-size]").forEach((b) =>
+        b.addEventListener("click", () => {
+          const cur = parseFloat(getComputedStyle(root).getPropertyValue("--scale")) || 1;
+          const next = Math.min(1.8, Math.max(0.85, +(cur + 0.1 * +b.dataset.size).toFixed(2)));
+          root.style.setProperty("--scale", String(next));
+          save("fontScale", String(next));
+        })
+      );
+      // su computer «Biblia» e «Apri la Bibbia» portano direttamente all'escritorio, all'ultimo capitolo letto
+      if (matchMedia("(min-width: 1000px)").matches) {
+        const lang = root.lang.slice(0, 2), bible = lang === "it" ? "/it/bibbia/" : "/es/biblia/";
+        let on = true, last = null;
+        try { const st = JSON.parse(localStorage.getItem("studio2") || "null"); if (st && st.on === false) on = false; last = localStorage.getItem("desk:last"); } catch {}
+        if (on) {
+          const target = last && last.startsWith(bible) ? last : bible + "gen/1/";
+          document.querySelectorAll(`a[href="${bible}"]`).forEach((a) => { if (!a.closest(".eyebrow")) a.href = target; });
+        }
+      }
+      if ("serviceWorker" in navigator && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      }
+    })();
+  </script>
+</body>
+</html>

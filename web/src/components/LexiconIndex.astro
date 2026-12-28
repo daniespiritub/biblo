@@ -1,0 +1,118 @@
+---
+import { lemmi, glossReport, type Lang } from "../lib/data";
+import { url } from "../lib/i18n";
+import { L } from "../lib/lex-i18n";
+
+const { lang } = Astro.props as { lang: Lang };
+const lx = L[lang];
+const all = Object.entries(lemmi()).sort((a, z) => z[1].n - a[1].n);
+const topHe = all.filter(([, e]) => e.corpus === "heb").slice(0, 100);
+const topGr = all.filter(([, e]) => e.corpus === "grc").slice(0, 100);
+const rep = glossReport();
+const totalVerses = rep.morfologia.versetti_collegati + rep.morfologia.versetti_diversi.length + rep.morfologia.versetti_senza_dati.length;
+---
+<div class="wrap lexidx">
+  <h1>{lx.title}</h1>
+  <p class="lede">{lx.lede}</p>
+  <p class="status">
+    {lx.coverage(rep.morfologia.versetti_collegati, totalVerses)}
+    {" "}{lx.statusText(rep.lessico.lingue[lang].approvate + rep.ebraico.lingue[lang].approvate, rep.lessico.lemmi + rep.ebraico.lemmi)}
+  </p>
+
+  <div class="search">
+    <label for="q">{lx.search}</label>
+    <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="λόγος · logos · word · G3056" aria-describedby="qhint" />
+    <p id="qhint" class="small">{lx.searchHint}</p>
+  </div>
+  <p id="count" class="small" aria-live="polite"></p>
+  <ol id="results" class="lemmas" hidden></ol>
+
+  <div id="topsec" class="tops">
+    {[[lx.topHe, topHe, "he"], [lx.topGr, topGr, "grc"]].map(([h, list, lg]) => (
+      <section>
+        <h2>{h as string}</h2>
+        <ol class="lemmas">
+          {(list as typeof topHe).map(([id, e]) => (
+            <li>
+              <a href={url.lemma(lang, id)}><span lang={lg as string} class={lg as string} dir={lg === "he" ? "rtl" : "ltr"}>{e.lemma}</span></a>
+              <span class="tr">{e.tr}</span>
+              <span class="gl">{e[lang]?.g ?? <span lang="en" class="en">{(e.en ?? []).join("; ")}</span>}</span>
+              <span class="n">{e.n}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+  </div>
+</div>
+
+<script is:inline define:vars={{ base: url.lemma(lang, ""), lang, noRes: lx.noResults, resT: lx.results(0) }}>
+  (() => {
+    const q = document.getElementById("q"), out = document.getElementById("results"),
+      count = document.getElementById("count"), topsec = document.getElementById("topsec");
+    let rows = null, loading = null;
+    const fold = (s) => s.normalize("NFD").replace(/[̀-֑ͯ-ׇ׳״.]/g, "").replace(/ς/g, "σ").toLowerCase();
+    const load = () => (loading ??= fetch("/lessico.json").then((r) => r.json()).then((d) => {
+      rows = d.map((r) => ({ r, key: fold([r[1], r[2], r[3], r[4], r[6], r[7]].join(" | ")) }));
+    }));
+    const li = (r) => {
+      const el = document.createElement("li");
+      const a = document.createElement("a"); a.href = base + r[0] + "/";
+      const g = document.createElement("span"); g.lang = r[8] ? "he" : "grc"; g.className = g.lang; g.dir = r[8] ? "rtl" : "ltr"; g.textContent = r[1]; a.append(g);
+      const tr = document.createElement("span"); tr.className = "tr"; tr.textContent = r[2];
+      const gl = document.createElement("span"); gl.className = "gl";
+      const own = lang === "it" ? r[6] : r[7];
+      if (own) gl.textContent = own; else { const en = document.createElement("span"); en.lang = "en"; en.className = "en"; en.textContent = r[3]; gl.append(en); }
+      const n = document.createElement("span"); n.className = "n"; n.textContent = r[5];
+      el.append(a, tr, gl, n);
+      return el;
+    };
+    async function run() {
+      const term = fold(q.value.trim());
+      if (!term) { out.hidden = true; topsec.hidden = false; count.textContent = ""; return; }
+      await load();
+      const hits = rows.filter((x) => x.key.includes(term));
+            // corrispondenza esatta > inizio della parola > altrove; a parità, per frequenza (ordine di partenza)
+      const tier = (r) => {
+        const f = [fold(r[1]), fold(r[2]), r[4].toLowerCase()];
+        return f.some((x) => x === term) ? 3 : f.some((x) => x.startsWith(term)) ? 2 : 1;
+      };
+      hits.forEach((x) => (x.t = tier(x.r)));
+      hits.sort((a, z) => z.t - a.t);
+      out.replaceChildren(...hits.slice(0, 200).map((x) => li(x.r)));
+      out.hidden = false; topsec.hidden = true;
+      count.textContent = hits.length ? resT.replace("0", hits.length) : noRes;
+    }
+    let tmr; q.addEventListener("input", () => { clearTimeout(tmr); tmr = setTimeout(run, 120); });
+    q.addEventListener("focus", load, { once: true });
+    if (q.value) run();
+  })();
+</script>
+
+<style>
+  .status { font-family: var(--f-ui); font-size: .9rem; color: var(--muted); max-width: 80ch; }
+  .search { margin: 20px 0 6px; max-width: 560px; font-family: var(--f-ui); }
+  .search label { display: block; font-weight: 600; margin-bottom: 6px; }
+  .search input {
+    width: 100%; font: inherit; font-size: 1.05rem; padding: 10px 14px; min-height: 48px; border-radius: 10px;
+    border: 1px solid var(--rule); background: var(--surface); color: var(--ink);
+  }
+  .search input:focus-visible { outline: 2px solid var(--lapis); outline-offset: 1px; }
+  .small { font-family: var(--f-ui); font-size: .82rem; color: var(--muted); }
+  :global(.lemmas) { list-style: none; padding: 0; margin: 8px 0 0; display: grid; max-width: 900px; }
+  :global(.lemmas li) { display: grid; grid-template-columns: minmax(8rem, 12rem) minmax(6rem, 10rem) 1fr 4rem; gap: 12px; align-items: baseline; padding: 7px 0; border-bottom: 1px solid var(--rule); font-family: var(--f-ui); font-size: .9rem; }
+  :global(.lemmas a) { text-decoration: none; }
+  :global(.lemmas .grc) { font-family: var(--f-grc); font-size: 1.15rem; }
+  :global(.lemmas .he) { font-family: var(--f-he); font-size: 1.3rem; }
+  .tops { display: grid; gap: 8px 40px; }
+  @media (min-width: 1200px) { .tops { grid-template-columns: 1fr 1fr; } .tops :global(.lemmas li) { grid-template-columns: minmax(6rem, 9rem) minmax(5rem, 7rem) 1fr 3.5rem; } }
+  :global(.lemmas .tr) { color: var(--muted); font-style: italic; }
+  :global(.lemmas .en) { color: var(--muted); }
+  :global(.lemmas .n) { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+  @media (max-width: 620px) {
+    :global(.lemmas li) { grid-template-columns: 1fr auto; gap: 2px 12px; }
+    :global(.lemmas .tr) { grid-column: 1; grid-row: 2; }
+    :global(.lemmas .gl) { grid-column: 1 / -1; }
+    :global(.lemmas .n) { grid-column: 2; grid-row: 1; }
+  }
+</style>

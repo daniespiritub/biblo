@@ -1,0 +1,76 @@
+---
+import { manuscripts, books, intfMetaOk, type Lang } from "../lib/data";
+import { url } from "../lib/i18n";
+import { formatCentury } from "../lib/mss";
+const INTF = intfMetaOk();
+
+const { lang } = Astro.props as { lang: Lang };
+const T = {
+  it: {
+    title: "Manoscritti antichi",
+    lede: "I testimoni greci più antichi del Nuovo Testamento, datati fino al IV secolo circa: papiri, codici maiuscoli e altri frammenti. Per ognuno: datazione, contenuto, versetti assenti e trascrizione, con un collegamento alle immagini conservate dalle istituzioni.",
+    what: "Cosa c'è e cosa manca",
+    whatList: [
+      "Le trascrizioni sono del Center for New Testament Restoration (Alan Bunning, CC BY-SA 4.0): 130 testimoni scelti perché almeno uno studioso li data al IV secolo o prima.",
+      (INTF ? "Datazioni e collocazioni vengono dal catalogo dell'Institut für Neutestamentliche Textforschung (NTVMR, Münster). Sono paleografiche: indicano un intervallo probabile, non una data certa." : "Datazioni e collocazioni non sono ancora mostrate: le abbiamo dal catalogo dell'Institut für Neutestamentliche Textforschung (NTVMR, Münster), ma la licenza di questi metadati non è dichiarata e abbiamo chiesto conferma all'INTF. Nel frattempo ogni scheda rimanda al catalogo, dove si trovano."),
+      "I manoscritti greci del Nuovo Testamento conosciuti sono oltre 5.000; quelli successivi al IV secolo non sono ancora qui. L'elenco completo è nel catalogo dell'INTF.",
+      "Antico Testamento: i dati aperti sui rotoli del Mar Morto (ETCBC, dati di M. Abegg) sono rilasciati con licenza non commerciale (CC BY-NC 4.0), incompatibile con la licenza aperta prevista per i dati del progetto. Per ora non li integriamo.",
+    ],
+    ms: "Sigla", name: "Nome", century: "Datazione", verses: "Versetti", contents: "Libri", letters: "Lettere leggibili",
+    catalog: "Catalogo completo dell'INTF (Kurzgefasste Liste)",
+  },
+  es: {
+    title: "Manuscritos antiguos",
+    lede: "Los testigos griegos más antiguos del Nuevo Testamento, datados hasta el siglo IV aproximadamente: papiros, códices unciales y otros fragmentos. Para cada uno: datación, contenido, versículos ausentes y transcripción, con un enlace a las imágenes conservadas por las instituciones.",
+    what: "Qué hay y qué falta",
+    whatList: [
+      "Las transcripciones son del Center for New Testament Restoration (Alan Bunning, CC BY-SA 4.0): 130 testigos elegidos porque al menos un especialista los data en el siglo IV o antes.",
+      (INTF ? "Dataciones y ubicaciones proceden del catálogo del Institut für Neutestamentliche Textforschung (NTVMR, Münster). Son paleográficas: indican un intervalo probable, no una fecha segura." : "Dataciones y ubicaciones todavía no se muestran: las tenemos del catálogo del Institut für Neutestamentliche Textforschung (NTVMR, Münster), pero la licencia de estos metadatos no está declarada y hemos pedido confirmación al INTF. Mientras tanto, cada ficha enlaza al catálogo, donde se encuentran."),
+      "Los manuscritos griegos del Nuevo Testamento conocidos son más de 5.000; los posteriores al siglo IV todavía no están aquí. La lista completa está en el catálogo del INTF.",
+      "Antiguo Testamento: los datos abiertos sobre los rollos del mar Muerto (ETCBC, datos de M. Abegg) se publican con licencia no comercial (CC BY-NC 4.0), incompatible con la licencia abierta prevista para los datos del proyecto. Por ahora no los integramos.",
+    ],
+    ms: "Sigla", name: "Nombre", century: "Datación", verses: "Versículos", contents: "Libros", letters: "Letras legibles",
+    catalog: "Catálogo completo del INTF (Kurzgefasste Liste)",
+  },
+}[lang];
+const B = Object.fromEntries(books().map((b) => [b.osis, b]));
+const order = books().map((b) => b.osis);
+const age = (m: { anni: string[]; secolo: string }) => (m.anni?.[0] && m.anni?.[1] ? (+m.anni[0] + +m.anni[1]) / 2 : key(m.secolo) * 100);
+const key = (c: string) => { const m = /um (\d+)/.exec(c); if (m) return +m[1] / 100; const R: Record<string, number> = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6 }; const p = (c.match(/\b[IVX]+\b/g) ?? []).map((x) => R[x] ?? 9); return p.length ? p.reduce((a, b) => a + b, 0) / p.length : 99; };
+const rows = Object.values(manuscripts()).sort((a, z) => age(a) - age(z) || a.id.localeCompare(z.id, "en", { numeric: true }));
+---
+<div class="wrap msidx">
+  <h1>{T.title}</h1>
+  <p class="lede">{T.lede}</p>
+  <h2>{T.what}</h2>
+  <ul class="what">{T.whatList.map((x) => <li>{x}</li>)}</ul>
+  <p><a href="https://ntvmr.uni-muenster.de/liste" rel="noopener" target="_blank">{T.catalog} ↗</a></p>
+
+  <div class="scroll">
+    <table class="mst">
+      <thead><tr><th>{T.ms}</th><th>{T.name}</th>{INTF && <th>{T.century}</th>}<th class="num">{T.verses}</th><th>{T.contents}</th><th class="num">{T.letters}</th></tr></thead>
+      <tbody>
+        {rows.map((m) => {
+          const [s, u] = m.lettere;
+          return (
+            <tr>
+              <td><a href={url.manuscript(lang, m.id)}><strong>{m.id}</strong></a></td>
+              <td>{m.nome}</td>
+              {INTF && <td>{formatCentury(m.secolo, lang, m.anni)}</td>}
+              <td class="num">{m.versetti - m.assenti.length}</td>
+              <td class="books">{Object.keys(m.libri).sort((a, z) => order.indexOf(a) - order.indexOf(z)).map((o) => B[o].nome[lang]).join(", ")}</td>
+              <td class="num">{s + u ? Math.round((s / (s + u)) * 100) + "%" : "—"}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+</div>
+<style>
+  .what { max-width: 80ch; display: grid; gap: 6px; }
+  .mst { font-family: var(--f-ui); font-size: .88rem; }
+  .mst a { text-decoration: none; }
+  .mst .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .mst .books { color: var(--muted); max-width: 32ch; }
+</style>

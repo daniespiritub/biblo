@@ -1,0 +1,19 @@
+---
+// Pagina radice: sceglie la lingua del browser (spagnolo o italiano), senza cookie.
+---
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Biblo · Dalla fonte a oggi · De la fuente hasta hoy</title>
+  <meta http-equiv="refresh" content="0; url=/it/" />
+  <script is:inline>
+    if ((navigator.language || "").toLowerCase().startsWith("es")) location.replace("/es/");
+    else location.replace("/it/");
+  </script>
+</head>
+<body>
+  <p><a href="/it/">Italiano</a> · <a href="/es/">Español</a></p>
+</body>
+</html>

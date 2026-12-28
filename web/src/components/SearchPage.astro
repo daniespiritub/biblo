@@ -1,0 +1,690 @@
+---
+// Ricerca nel testo: traduzioni (testo) e testi originali (lemma, forma, analisi grammaticale).
+// Tutto avviene nel browser: i dati di ogni edizione si scaricano solo quando servono.
+import { books, editions, library, bookSlug, type Lang } from "../lib/data";
+import { url } from "../lib/i18n";
+import { S } from "../lib/search-i18n";
+import { langName, sortLangs } from "../lib/langs";
+
+const { lang } = Astro.props as { lang: Lang };
+const s = S[lang];
+const eds = editions();
+const lib = library().filter((e) => !e.nessuna_copia);
+// gruppi per lingua: edizioni principali + biblioteca (solo le lingue con almeno due edizioni)
+const langsOf = sortLangs([...eds, ...lib].map((e) => e.lingua), lang);
+const groups = langsOf.map((l) => [l, [...eds, ...lib].filter((e) => e.lingua === l).map((e) => e.id)] as const).filter(([, ids]) => ids.length > 1);
+const libLangs = langsOf.filter((l) => lib.some((e) => e.lingua === l));
+const defaultEd = lang === "it" ? "diodati" : "rv1909";
+const cfg = {
+  lang,
+  books: Object.fromEntries(books().map((b) => [b.osis, { name: b.nome[lang], slug: bookSlug(b), t: b.testamento }])),
+  order: books().map((b) => b.osis),
+  chapterBase: url.bible(lang),
+  lemmaBase: url.lemma(lang, ""),
+  eds: Object.fromEntries([...eds, ...lib].map((e) => [e.id, { sigla: e.sigla, lingua: e.lingua, dir: e.dir, warn: e.stato_licenza === "da_verificare", lib: !!e.biblioteca, lemmi: !!(e as any).lemmi }])),
+  groups: Object.fromEntries(groups.map(([l, ids]) => ["@" + l, ids])),
+};
+---
+<div class="wrap search-page">
+  <h1>{s.title}</h1>
+  <p class="lede">{s.lede}</p>
+
+  <form id="sform" class="sform" autocomplete="off">
+    <div class="row2">
+      <label class="fld">
+        <span>{s.edition}</span>
+        <select id="ed">
+          <option value="*">{s.allTranslations}</option>
+          <optgroup label={s.mainEds}>
+            {eds.map((e) => <option value={e.id} selected={e.id === defaultEd}>{e.sigla} — {e.titolo[lang]}</option>)}
+          </optgroup>
+          {groups.length > 0 && (
+            <optgroup label={s.groupsLib}>
+              {groups.map(([l, ids]) => <option value={"@" + l}>{s.libGroup(langName(l, lang).toLowerCase(), ids.length)}</option>)}
+            </optgroup>
+          )}
+          {libLangs.map((l) => (
+            <optgroup label={s.libLabel(langName(l, lang))}>
+              {lib.filter((e) => e.lingua === l).map((e) => <option value={e.id}>{e.sigla} — {e.titolo[lang]}</option>)}
+            </optgroup>
+          ))}
+        </select>
+      </label>
+      <label class="fld">
+        <span>{s.scope}</span>
+        <select id="scope"></select>
+      </label>
+    </div>
+
+    <label class="fld wide">
+      <span id="qlabel">{s.text}</span>
+      <input id="q" type="search" spellcheck="false" placeholder={s.textPh} aria-describedby="qhelp" />
+    </label>
+    <p id="qhelp" class="help">{s.textHelp}</p>
+    <p id="libnote" class="help" hidden>{s.libNote}</p>
+    <div class="opts">
+      <label><input type="checkbox" id="acc" checked /> {s.ignoreAccents}</label>
+      <label><input type="checkbox" id="ww" checked /> {s.wholeWord}</label>
+      <label><input type="checkbox" id="cs" /> {s.caseSensitive}</label>
+      <label class="modesel">{s.mode} <select id="mode">
+        <option value="all">{s.modes.all}</option>
+        <option value="any">{s.modes.any}</option>
+        <option value="phrase">{s.modes.phrase}</option>
+        <option value="regex">{s.modes.regex}</option>
+      </select></label>
+    </div>
+
+    <fieldset id="orig" class="orig" hidden>
+      <legend>{s.conditions}</legend>
+      <p class="help">{s.conditionsHelp}</p>
+      <div id="conds"></div>
+      <button type="button" id="addc" class="ghost">+ {s.addCondition}</button>
+    </fieldset>
+
+    <div class="actions">
+      <button type="submit" class="primary">{s.search}</button>
+      <button type="button" id="reset" class="ghost">{s.reset}</button>
+    </div>
+  </form>
+
+  <section id="out" aria-live="polite">
+    <p id="status" class="status"></p>
+    <div id="summary" hidden>
+      <div class="sumrow">
+        <p id="count" class="count"></p>
+        <div class="tools">
+          <button type="button" id="share" class="ghost small">{s.copyLink}</button>
+          <button type="button" id="csv" class="ghost small">{s.exportCsv}</button>
+        </div>
+      </div>
+      <details class="distwrap" open>
+        <summary>{s.distribution}</summary>
+        <ul id="dist" class="dist"></ul>
+      </details>
+    </div>
+    <ol id="results" class="results"></ol>
+    <button type="button" id="more" class="ghost" hidden>{s.more}</button>
+  </section>
+
+  <script type="application/json" id="scfg" set:html={JSON.stringify(cfg).replace(/</g, "\\u003c")} />
+</div>
+
+<script>
+  import {
+    POS, FIELDS, H_POS, H_TYPE, STEM_H, STEM_A, CONJ, PERSON, GENDER, NUMBER, STATE,
+    decodeGreek, decodeHebrew, hebrewFeatures, type HFeat,
+  } from "../lib/morph";
+  import { S } from "../lib/search-i18n";
+
+  type Row = any[];
+  interface EdData { ed: string; books: string[]; lem: string[]; mor: string[]; v: Row[] }
+  interface Cond { lemma?: string; lemmaLabel?: string; form?: string; f: Record<string, string> }
+
+  const C = JSON.parse(document.getElementById("scfg")!.textContent!);
+  const LANG: "it" | "es" = C.lang, T = S[LANG], LI = LANG === "it" ? 0 : 1;
+  const $ = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
+  const edSel = $<HTMLSelectElement>("ed"), scopeSel = $<HTMLSelectElement>("scope"), q = $<HTMLInputElement>("q");
+  const acc = $<HTMLInputElement>("acc"), ww = $<HTMLInputElement>("ww"), orig = $<HTMLFieldSetElement>("orig");
+  const condsBox = $("conds"), status = $("status"), summary = $("summary"), results = $("results"), more = $("more");
+
+  // ---------------------------------------------------------------- dati
+  const cache = new Map<string, Promise<EdData>>();
+  const load = (ed: string) => {
+    if (!cache.has(ed)) cache.set(ed, fetch(`/cerca/${ed}.json`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }));
+    return cache.get(ed)!;
+  };
+  let lexRows: Row[] | null = null;
+  let lexForm: Map<string, string> | null = null;
+  const loadLex = async () => (lexRows ??= await (await fetch("/lessico.json")).json());
+
+  // testi originali con lemmi e analisi: WLC, SBLGNT e le edizioni greche della biblioteca collegate al lessico
+  const isOrig = (ed: string) => ed === "wlc" || ed === "sblgnt" || !!C.eds[ed]?.lemmi;
+  const TRANSL: string[] = Object.entries(C.eds).filter(([id, e]: [string, any]) => !isOrig(id) && !e.lib).map(([id]) => id);
+  const isMulti = (v: string) => v === "*" || v.startsWith("@");
+  const listOf = (v: string): string[] => (v === "*" ? TRANSL : v.startsWith("@") ? C.groups[v] ?? [] : [v]);
+  // gruppi di libri (sezioni tradizionali del canone protestante a 66 libri usato dalla griglia)
+  const GROUPS: [string, string, string][] = [["pent", "Gen", "Deut"], ["hist", "Josh", "Esth"], ["wis", "Job", "Song"], ["maj", "Isa", "Dan"],
+    ["min", "Hos", "Mal"], ["gos", "Matt", "John"], ["acts", "Acts", "Acts"], ["paul", "Rom", "Phlm"], ["gen", "Heb", "Jude"], ["rev", "Rev", "Rev"]];
+
+  // ---------------------------------------------------------------- normalizzazione
+  // greco: l'apostrofo dell'elisione fa parte della parola (δι’), come nel lettore;
+  // italiano e spagnolo: l'apostrofo separa ("l'uomo" -> "l", "uomo")
+  const WORD = /[\p{L}\p{M}][\p{L}\p{M}’ʼ'᾽]*/gu;
+  const WORD_T = /[\p{L}\p{M}]+/gu;
+  const wordRe = (ed: string) => (C.eds[ed]?.lingua === "grc" ? WORD : WORD_T);
+  let CS = false;   // distingui maiuscole/minuscole
+  function fold(s: string, ignoreAccents: boolean) {
+    let x = (CS ? s : s.toLowerCase()).replace(/[’ʼ᾽]/g, "'");
+    if (ignoreAccents) x = x.normalize("NFD").replace(/\p{M}/gu, "").normalize("NFC");
+    return x.replace(/ς/g, "σ");
+  }
+
+  // ---------------------------------------------------------------- query di testo
+  interface Term { kind: "word" | "phrase"; words: { w: string; prefix: boolean }[]; neg: boolean }
+  function parseQuery(src: string, ia: boolean): Term[] {
+    const terms: Term[] = [];
+    const re = /(-?)"([^"]+)"|(-?)(\S+)/g;
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(src))) {
+      const neg = !!(m[1] || m[3]);
+      const raw = m[2] ?? m[4];
+      const words = raw.split(/\s+/).map((w) => {
+        const prefix = w.endsWith("*");
+        const core = fold(w.replace(/\*$/, ""), ia).replace(/[^\p{L}\p{M}']/gu, "");
+        return { w: core, prefix };
+      }).filter((x) => x.w);
+      if (words.length) terms.push({ kind: m[2] ? "phrase" : "word", words, neg });
+    }
+    return terms;
+  }
+  const wordHit = (tok: string, w: { w: string; prefix: boolean }, whole: boolean) =>
+    w.prefix ? tok.startsWith(w.w) : whole ? tok === w.w : tok.includes(w.w);
+
+  /** restituisce gli indici dei token che soddisfano la query, oppure null se il versetto non corrisponde */
+  let firstCount = 0;   // occorrenze del primo termine positivo (una frase conta una volta)
+  function matchText(tokens: string[], terms: Term[], whole: boolean, any = false): Set<number> | null {
+    const hits = new Set<number>();
+    let counted = false, anyHit = false;
+    firstCount = 0;
+    for (const t of terms) {
+      const found: number[] = [];
+      if (t.kind === "word") {
+        tokens.forEach((tok, i) => { if (wordHit(tok, t.words[0], whole)) found.push(i); });
+      } else {
+        for (let i = 0; i + t.words.length <= tokens.length; i++) {
+          if (t.words.every((w, k) => wordHit(tokens[i + k], w, whole))) {
+            for (let k = 0; k < t.words.length; k++) found.push(i + k);
+            if (!t.neg && !counted) firstCount++;
+          }
+        }
+        if (!t.neg && !counted) counted = true;
+      }
+      if (t.kind === "word" && !t.neg && !counted) { firstCount = found.length; counted = true; }
+      if (t.neg) { if (found.length) return null; }
+      else if (any) { if (found.length) { anyHit = true; found.forEach((i) => hits.add(i)); } }
+      else { if (!found.length) return null; found.forEach((i) => hits.add(i)); }
+    }
+    if (any) { if (!anyHit && terms.some((t) => !t.neg)) return null; firstCount = hits.size; }
+    return hits;
+  }
+
+  // ---------------------------------------------------------------- condizioni grammaticali
+  const G_FIELDS = ["person", "tense", "voice", "mood", "case", "number", "gender", "degree"];
+  function greekMatch(code: string, f: Record<string, string>) {
+    const [pos, parse = ""] = code.split(".");
+    if (f.pos && (f.pos === "R*" ? !pos.startsWith("R") : pos !== f.pos)) return false;
+    for (let k = 0; k < G_FIELDS.length; k++) {
+      const want = f[G_FIELDS[k]];
+      if (want && parse[k] !== want) return false;
+    }
+    return true;
+  }
+  const hFeatCache = new Map<string, { aram: boolean; segs: HFeat[] }>();
+  function hebrewMatch(code: string, f: Record<string, string>) {
+    let x = hFeatCache.get(code);
+    if (!x) { x = hebrewFeatures(code); hFeatCache.set(code, x); }
+    if (f.lang && (f.lang === "A") !== x.aram) return false;
+    const keys = ["pos", "type", "stem", "conj", "person", "gender", "number", "state"] as const;
+    return x.segs.some((sg) => keys.every((k) => !f[k] || (sg as any)[k] === f[k]));
+  }
+  const condEmpty = (c: Cond) => !c.lemma && !c.form && !Object.values(c.f).some(Boolean);
+
+  // ---------------------------------------------------------------- interfaccia: ambito
+  function fillScope(data: EdData | null, ed: string) {
+    const keep = scopeSel.value;
+    scopeSel.replaceChildren();
+    const opt = (v: string, label: string, parent: HTMLElement = scopeSel) => { const o = document.createElement("option"); o.value = v; o.textContent = label; parent.append(o); };
+    opt("", T.all);
+    const list: string[] = data ? data.books : C.order;
+    const hasAT = list.some((b) => C.books[b].t === "AT"), hasNT = list.some((b) => C.books[b].t === "NT"), hasDC = list.some((b) => C.books[b].t === "DC");
+    if (hasAT && hasNT) { opt("AT", T.ot); opt("NT", T.nt); }
+    if (hasDC && (hasAT || hasNT)) opt("DC", T.dc);
+    const gg = document.createElement("optgroup"); gg.label = T.groupsLabel;
+    for (const [k, a, z] of GROUPS) if (list.includes(a)) opt("g:" + k, a === z ? T.groups[k] : `${T.groups[k]} (${C.books[a].name}–${C.books[z].name})`, gg);
+    if (gg.children.length > 1) scopeSel.append(gg);
+    for (const t of ["AT", "DC", "NT"]) {
+      const g = document.createElement("optgroup"); g.label = t === "AT" ? T.ot : t === "NT" ? T.nt : T.dc;
+      list.filter((b) => C.books[b].t === t).forEach((b) => opt(b, C.books[b].name, g));
+      if (g.children.length) scopeSel.append(g);
+    }
+    scopeSel.value = [...scopeSel.options].some((o) => o.value === keep) ? keep : "";
+    void ed;
+  }
+  const inScope = (osis: string) => {
+    const v = scopeSel.value;
+    if (v.startsWith("g:")) {
+      const g = GROUPS.find((x) => x[0] === v.slice(2))!, i = C.order.indexOf(osis);
+      return i >= C.order.indexOf(g[1]) && i <= C.order.indexOf(g[2]);
+    }
+    return !v || v === osis || C.books[osis].t === v;
+  };
+
+  // ---------------------------------------------------------------- interfaccia: condizioni
+  let conds: Cond[] = [{ f: {} }];
+  type Opt = [string, string];
+  const opts = (tab: Record<string, [string, string]>): Opt[] => Object.entries(tab).map(([k, v]) => [k, v[LI]]);
+  function greekFields(): [string, string, Opt[]][] {
+    const names = T.gFields;
+    return [
+      ["pos", names.pos, [...opts(POS), ["R*", T.anyPronoun]]],
+      ...G_FIELDS.map((k, i): [string, string, Opt[]] => [k, names[k], opts(FIELDS[i])]),
+    ];
+  }
+  function hebrewFields(lng: string): [string, string, Opt[]][] {
+    const n = T.hFields;
+    const stems: Opt[] = lng === "A" ? Object.entries(STEM_A) : lng === "H" ? Object.entries(STEM_H)
+      : [...new Set([...Object.keys(STEM_H), ...Object.keys(STEM_A)])].map((k) => [k, [STEM_H[k], STEM_A[k] && STEM_A[k] !== STEM_H[k] ? `${STEM_A[k]} (aram.)` : ""].filter(Boolean).join(" / ")]);
+    const types: Opt[] = Object.entries(H_TYPE).flatMap(([p, tab]) => Object.entries(tab).map(([k, v]): Opt => [k, `${v[LI]} (${H_POS[p][LI]})`]));
+    return [
+      ["lang", n.lang, [["H", T.hebrew], ["A", T.aramaic]]],
+      ["pos", n.pos, opts(H_POS)],
+      ["type", n.type, types.filter((x, i, a) => a.findIndex((y) => y[0] === x[0] && y[1] === x[1]) === i)],
+      ["stem", n.stem, stems],
+      ["conj", n.conj, opts(CONJ)],
+      ["person", n.person, opts(PERSON)],
+      ["gender", n.gender, opts(GENDER)],
+      ["number", n.number, opts(NUMBER)],
+      ["state", n.state, opts(STATE)],
+    ];
+  }
+
+  function renderConds() {
+    const ed = edSel.value, heb = ed === "wlc";
+    condsBox.replaceChildren();
+    conds.forEach((c, ci) => {
+      const box = document.createElement("div"); box.className = "cond";
+      const head = document.createElement("div"); head.className = "chead";
+      const h = document.createElement("strong"); h.textContent = `${T.condition} ${ci + 1}`;
+      head.append(h);
+      if (conds.length > 1) {
+        const rm = document.createElement("button"); rm.type = "button"; rm.className = "ghost small"; rm.textContent = T.remove;
+        rm.onclick = () => { conds.splice(ci, 1); renderConds(); };
+        head.append(rm);
+      }
+      box.append(head);
+
+      // lemma con suggerimenti
+      const lw = document.createElement("div"); lw.className = "lemmafld";
+      const ll = document.createElement("label"); ll.className = "fld";
+      const ls = document.createElement("span"); ls.textContent = T.lemma;
+      const li = document.createElement("input"); li.type = "search"; li.placeholder = heb ? "ברא · bara · H1254a" : "λύω · luo · G3089";
+      li.value = c.lemmaLabel ?? ""; li.setAttribute("aria-autocomplete", "list");
+      const sug = document.createElement("ul"); sug.className = "sugg"; sug.hidden = true;
+      ll.append(ls, li); lw.append(ll, sug);
+      li.addEventListener("input", async () => {
+        c.lemma = undefined; c.lemmaLabel = li.value;
+        const term = fold(li.value.trim(), true).replace(/\./g, "");
+        if (!term) { sug.hidden = true; return; }
+        const rows = (await loadLex()).filter((r) => !!r[8] === heb);
+        const f2 = (x: string) => fold(x, true).replace(/\./g, "");
+        const exact = rows.filter((r) => f2(r[1]) === term || f2(r[2]) === term || r[0].toLowerCase() === term || r[4].toLowerCase().split(" ").includes(term));
+        const starts = rows.filter((r) => !exact.includes(r) && (f2(r[1]).startsWith(term) || f2(r[2]).startsWith(term) || r[3].toLowerCase().startsWith(term)));
+        const list = [...exact, ...starts].slice(0, 8);
+        sug.replaceChildren(...list.map((r) => {
+          const item = document.createElement("li");
+          const b = document.createElement("button"); b.type = "button";
+          const g = document.createElement("span"); g.className = heb ? "he" : "grc"; g.lang = heb ? "he" : "grc"; g.textContent = r[1];
+          const meta = document.createElement("span"); meta.className = "meta"; meta.textContent = ` ${r[2]} · ${(LANG === "it" ? r[6] : r[7]) || r[3]} · ${r[0]} · ${r[5]}`;
+          b.append(g, meta);
+          b.onclick = () => { c.lemma = r[0]; c.lemmaLabel = `${r[1]} (${r[0]})`; li.value = c.lemmaLabel; sug.hidden = true; };
+          item.append(b);
+          return item;
+        }));
+        sug.hidden = !list.length;
+      });
+      li.addEventListener("blur", () => setTimeout(() => (sug.hidden = true), 200));
+      box.append(lw);
+
+      // forma
+      const fl = document.createElement("label"); fl.className = "fld";
+      const fs = document.createElement("span"); fs.textContent = T.form;
+      const fi = document.createElement("input"); fi.type = "search"; fi.placeholder = heb ? "בָּרָא · ברא*" : "ἔλυσεν · λυ*"; fi.value = c.form ?? "";
+      fi.oninput = () => (c.form = fi.value);
+      fl.append(fs, fi);
+      box.append(fl);
+
+      // grammatica
+      const grid = document.createElement("div"); grid.className = "ggrid";
+      const fields = heb ? hebrewFields(c.f.lang ?? "") : greekFields();
+      for (const [key, label, options] of fields) {
+        const l = document.createElement("label"); l.className = "fld";
+        const sp = document.createElement("span"); sp.textContent = label;
+        const sel = document.createElement("select");
+        const any = document.createElement("option"); any.value = ""; any.textContent = "—"; sel.append(any);
+        options.forEach(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = t; sel.append(o); });
+        sel.value = c.f[key] ?? "";
+        sel.onchange = () => { if (sel.value) c.f[key] = sel.value; else delete c.f[key]; if (key === "lang") renderConds(); };
+        l.append(sp, sel);
+        grid.append(l);
+      }
+      box.append(grid);
+      condsBox.append(box);
+    });
+    $<HTMLButtonElement>("addc").hidden = conds.length >= 3;
+  }
+
+  function syncMode() {
+    const o = isOrig(edSel.value);
+    $("libnote").hidden = !((C.eds[edSel.value]?.lib && !C.eds[edSel.value]?.lemmi) || edSel.value.startsWith("@"));
+    orig.hidden = !o;
+    $("qlabel").textContent = o ? T.textOrig : T.text;
+    q.placeholder = o ? (edSel.value === "wlc" ? "בְּרֵאשִׁית" : "λόγος") : T.textPh;
+    renderConds();
+  }
+
+  // ---------------------------------------------------------------- ricerca
+  interface Hit { row: Row; marks: Set<number>; n: number; d: EdData }
+  let lastHits: Hit[] = [], lastEds: EdData[] = [], shown = 0;
+  const modeSel = $<HTMLSelectElement>("mode"), csBox = $<HTMLInputElement>("cs");
+
+  async function run(pushState = true) {
+    const sel = edSel.value;
+    const ia = acc.checked, whole = ww.checked, mode = modeSel.value;
+    CS = csBox.checked;
+    const multi = isMulti(sel);
+    const edList = listOf(sel);
+    const active = !multi && isOrig(sel) ? conds.filter((c) => !condEmpty(c)) : [];
+    let terms = mode === "regex" ? [] : parseQuery(q.value, ia);
+    if (mode === "phrase") {
+      const words = terms.filter((t) => !t.neg).flatMap((t) => t.words);
+      terms = words.length ? [{ kind: "phrase", words, neg: false }] : [];
+    }
+    let rx: RegExp | null = null;
+    if (mode === "regex" && q.value.trim()) {
+      try { rx = new RegExp(q.value.trim(), "gu" + (CS ? "" : "i")); } catch { status.textContent = T.regexError; return; }
+    }
+    if (!terms.length && !rx && !active.length) { status.textContent = T.empty; summary.hidden = true; results.replaceChildren(); more.hidden = true; return; }
+    status.textContent = edList.length > 2 ? T.loadingN(edList.length) : T.loading;
+    let datas: EdData[];
+    try { datas = await Promise.all(edList.map(load)); if (active.length) await loadLex(); } catch { status.textContent = T.loadError; return; }
+    lastEds = datas;
+    if (pushState) writeHash();
+    const t0 = performance.now();
+    const hits: Hit[] = [];
+    for (const data of datas) searchEdition(data, terms, rx, active, ia, whole, mode === "any", hits);
+    // più edizioni: ordine per passo (libro, capitolo, riga standard), poi per edizione, così le versioni dello stesso versetto stanno insieme
+    if (multi) {
+      const ek = new Map(datas.map((d, i) => [d, i]));
+      const rk = (s: string) => (s === "tit" ? -1 : parseFloat(s));
+      hits.sort((a, z) => C.order.indexOf(a.d.books[a.row[0]]) - C.order.indexOf(z.d.books[z.row[0]]) || a.row[1] - z.row[1] || rk(String(a.row[2])) - rk(String(z.row[2])) || ek.get(a.d)! - ek.get(z.d)!);
+    }
+    lastHits = hits;
+    renderSummary(hits, Math.round(performance.now() - t0), multi);
+    results.replaceChildren(); shown = 0; renderMore();
+  }
+
+  function searchEdition(data: EdData, terms: Term[], rx: RegExp | null, active: Cond[], ia: boolean, whole: boolean, any: boolean, hits: Hit[]) {
+    const ed = data.ed, isHeb = ed === "wlc";
+    // indici dei lemmi scelti
+    const lemmaIdx: (Set<number> | null)[] = active.map((c) => {
+      if (!c.lemma) return null;
+      const keys = isHeb ? [c.lemma] : (lexRows ?? []).filter((r) => r[0] === c.lemma).map((r) => r[1]);
+      const set = new Set<number>();
+      data.lem.forEach((l, i) => { if (keys.includes(l)) set.add(i); });
+      return set;
+    });
+    const formTerms = active.map((c) => (c.form ? parseQuery(c.form, true)[0]?.words[0] : undefined));
+    const morOk = active.map((c) => {
+      const f = Object.fromEntries(Object.entries(c.f).filter(([, v]) => v));
+      if (!Object.keys(f).length) return null;
+      return data.mor.map((code) => (isHeb ? hebrewMatch(code, f) : greekMatch(code, f)));
+    });
+    const strip = (x: string) => (ia ? x.normalize("NFD").replace(/\p{M}/gu, "").normalize("NFC") : x);
+    for (const row of data.v) {
+      const osis = data.books[row[0]];
+      if (!inScope(osis)) continue;
+      const words: string[] = isHeb ? (row[4] as string[]) : ((row[4] as string).match(wordRe(ed)) ?? []);
+      let marks: Set<number> | null;
+      let n = 0;
+      if (rx) {
+        // espressione regolare sul testo del versetto; si evidenziano le parole toccate dalla corrispondenza
+        const text = strip(isHeb ? words.join(" ") : (row[4] as string));
+        rx.lastIndex = 0;
+        const found = [...text.matchAll(rx)].filter((m) => m[0].length);
+        if (!found.length) continue;
+        marks = new Set<number>();
+        const spans = [...text.matchAll(isHeb ? /\S+/gu : wordRe(ed))].map((m) => [m.index!, m.index! + m[0].length]);
+        for (const m of found) spans.forEach(([a, z], k) => { if (a < m.index! + m[0].length && z > m.index!) marks!.add(k); });
+        n = found.length;
+      } else if (terms.length) {
+        const folded = words.map((w) => fold(w, ia).replace(/[^\p{L}\p{M}']/gu, ""));
+        marks = matchText(folded, terms, whole, any);
+        if (!marks) continue;
+        n = firstCount;
+      } else marks = new Set<number>();
+      if (active.length) {
+        const li: number[] = row[5] ?? [], mi: number[] = row[6] ?? [];
+        if (!li.length) continue;   // versetto senza analisi
+        let ok = true, first = 0;
+        active.forEach((_, ci) => {
+          if (!ok) return;
+          let hit = false;
+          for (let k = 0; k < li.length; k++) {
+            if (lemmaIdx[ci] && !lemmaIdx[ci]!.has(li[k])) continue;
+            if (morOk[ci] && (mi[k] < 0 || !morOk[ci]![mi[k]])) continue;
+            if (formTerms[ci] && !wordHit(fold(words[k], true).replace(/[^\p{L}\p{M}']/gu, ""), formTerms[ci]!, true)) continue;
+            hit = true; marks!.add(k);
+            if (ci === 0) first++;
+          }
+          if (!hit) ok = false;
+        });
+        if (!ok) continue;
+        n = first || n;
+      }
+      hits.push({ row, marks: marks!, n, d: data });
+    }
+  }
+
+  function renderSummary(hits: Hit[], ms: number, multi: boolean) {
+    const occ = hits.reduce((a, h) => a + h.n, 0);
+    status.textContent = hits.length ? "" : T.none;
+    summary.hidden = !hits.length;
+    let txt = T.found(occ, hits.length, ms);
+    if (multi) {
+      const per = lastEds.map((d) => `${C.eds[d.ed].sigla} ${hits.filter((h) => h.d === d).length}`);
+      txt += " · " + per.join(" · ");
+    }
+    $("count").textContent = txt;
+    const per = new Map<string, number>();
+    hits.forEach((h) => { const b = h.d.books[h.row[0]]; per.set(b, (per.get(b) ?? 0) + 1); });
+    const max = Math.max(1, ...per.values());
+    const sorted = [...per.entries()].sort((a, z) => C.order.indexOf(a[0]) - C.order.indexOf(z[0]));
+    $("dist").replaceChildren(...sorted.map(([b, n]) => {
+      const li = document.createElement("li");
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = "chip";
+      btn.innerHTML = `<span></span><span class="bar" style="--w:${Math.max(3, Math.round((n / max) * 100))}%"></span><span class="n">${n}</span>`;
+      (btn.firstChild as HTMLElement).textContent = C.books[b].name;
+      btn.title = T.filterBook;
+      btn.onclick = () => { scopeSel.value = b; run(); };
+      li.append(btn);
+      return li;
+    }));
+  }
+
+  const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  function verseHtml(h: Hit): string {
+    const data = h.d, ed = data.ed, row = h.row;
+    const heb = ed === "wlc", gr = ed === "sblgnt" || !!C.eds[ed]?.lemmi;
+    const li: number[] = row[5] ?? [], mi: number[] = row[6] ?? [];
+    const title = (k: number) => {
+      if (!(heb || gr) || mi[k] === undefined || mi[k] < 0) return "";
+      const code = data.mor[mi[k]];
+      let lem = li[k] >= 0 ? data.lem[li[k]] : "";
+      if (heb && lem && lexRows) { lexForm ??= new Map(lexRows.filter((r) => r[8]).map((r) => [r[0], r[1]])); lem = `${lexForm.get(lem) ?? ""} ${lem}`.trim(); }
+      return ` title="${esc((lem ? lem + " — " : "") + (heb ? decodeHebrew(code, LANG) : decodeGreek(code, LANG)))}"`;
+    };
+    if (heb) {
+      // dopo il maqaf (־) la parola seguente è unita, senza spazio
+      const ws = row[4] as string[];
+      return ws.map((w, k) => (k && !ws[k - 1].endsWith("־") ? " " : "") + (h.marks.has(k) ? `<mark${title(k)}>${esc(w)}</mark>` : `<span${title(k)}>${esc(w)}</span>`)).join("");
+    }
+    const text = row[4] as string;
+    let out = "", last = 0, k = 0;
+    for (const m of text.matchAll(wordRe(ed))) {
+      out += esc(text.slice(last, m.index));
+      const w = esc(m[0]);
+      out += h.marks.has(k) ? `<mark${title(k)}>${w}</mark>` : gr ? `<span${title(k)}>${w}</span>` : w;
+      last = m.index! + m[0].length; k++;
+    }
+    return out + esc(text.slice(last));
+  }
+
+  function refOf(h: Hit) {
+    const row = h.row, b = C.books[h.d.books[row[0]]];
+    const own = row[3] === "tit" ? T.titleShort : row[3];
+    const label = String(own).includes(",") ? `${b.name} ${own}` : `${b.name} ${row[1]},${own}`;
+    // un'edizione della biblioteca si apre già attiva nel lettore
+    const show = C.eds[h.d.ed]?.lib ? `?mostra=${h.d.ed}` : "";
+    return { label, href: `${C.chapterBase}${b.slug}/${row[1]}/${show}#v${row[2] === "tit" ? "0" : row[2]}` };
+  }
+
+  function renderMore() {
+    const multi = lastEds.length > 1;
+    const slice = lastHits.slice(shown, shown + 100);
+    for (const h of slice) {
+      const e = C.eds[h.d.ed];
+      const li = document.createElement("li");
+      const r = refOf(h);
+      const head = document.createElement("span"); head.className = "refbox";
+      const a = document.createElement("a"); a.href = r.href; a.className = "ref"; a.textContent = r.label;
+      head.append(a);
+      if (multi) { const sg = document.createElement("span"); sg.className = "edtag"; sg.textContent = e.sigla; head.append(sg); }
+      const p = document.createElement("span"); p.className = "vt"; p.lang = e.lingua; p.dir = e.dir;
+      p.innerHTML = verseHtml(h);
+      li.append(head, p);
+      results.append(li);
+    }
+    shown += slice.length;
+    more.hidden = shown >= lastHits.length;
+    if (!more.hidden) more.textContent = T.moreN(Math.min(100, lastHits.length - shown), lastHits.length - shown);
+  }
+
+  // ---------------------------------------------------------------- stato nell'indirizzo
+  function writeHash() {
+    const p = new URLSearchParams();
+    p.set("ed", edSel.value);
+    if (scopeSel.value) p.set("in", scopeSel.value);
+    if (q.value.trim()) p.set("q", q.value.trim());
+    if (!acc.checked) p.set("acc", "0");
+    if (!ww.checked) p.set("ww", "0");
+    if (csBox.checked) p.set("cs", "1");
+    if (modeSel.value !== "all") p.set("m", modeSel.value);
+    const cs = isOrig(edSel.value) ? conds.filter((c) => !condEmpty(c)).map((c) => ({ l: c.lemma, ll: c.lemma ? c.lemmaLabel : undefined, fo: c.form || undefined, f: c.f })) : [];
+    if (cs.length) p.set("c", JSON.stringify(cs));
+    history.replaceState(null, "", "#" + p.toString());
+  }
+  async function readHash() {
+    const p = new URLSearchParams(location.hash.slice(1));
+    if (!p.has("ed")) return false;
+    edSel.value = p.get("ed")!;
+    q.value = p.get("q") ?? "";
+    acc.checked = p.get("acc") !== "0";
+    ww.checked = p.get("ww") !== "0";
+    csBox.checked = p.get("cs") === "1";
+    modeSel.value = p.get("m") ?? "all";
+    try {
+      const cs = JSON.parse(p.get("c") ?? "[]");
+      conds = cs.length ? cs.map((c: any) => ({ lemma: c.l, lemmaLabel: c.ll ?? c.l, form: c.fo, f: c.f ?? {} })) : [{ f: {} }];
+    } catch { conds = [{ f: {} }]; }
+    syncMode();
+    fillScope(isMulti(edSel.value) ? null : await load(edSel.value).catch(() => null), edSel.value);
+    scopeSel.value = p.get("in") ?? "";
+    return true;
+  }
+
+  // ---------------------------------------------------------------- eventi
+  edSel.addEventListener("change", async () => { conds = [{ f: {} }]; syncMode(); fillScope(null, edSel.value); if (!isMulti(edSel.value)) fillScope(await load(edSel.value).catch(() => null), edSel.value); });
+  $("sform").addEventListener("submit", (ev) => { ev.preventDefault(); run(); });
+  $("addc").addEventListener("click", () => { conds.push({ f: {} }); renderConds(); });
+  $("reset").addEventListener("click", () => { q.value = ""; conds = [{ f: {} }]; scopeSel.value = ""; renderConds(); results.replaceChildren(); summary.hidden = true; more.hidden = true; status.textContent = ""; history.replaceState(null, "", location.pathname); });
+  more.addEventListener("click", renderMore);
+  $("share").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("share").textContent = T.copied; setTimeout(() => ($("share").textContent = T.copyLink), 1500); } catch { prompt(T.copyLink, location.href); }
+  });
+  $("csv").addEventListener("click", () => {
+    const cell = (s: string) => `"${s.replace(/"/g, '""')}"`;
+    const lines = [[T.csvRef, T.csvBook, T.csvChapter, T.csvVerse, T.csvText, T.csvEdition].map(cell).join(",")];
+    for (const h of lastHits) {
+      const data = h.d, e = C.eds[data.ed];
+      const r = refOf(h), b = C.books[data.books[h.row[0]]];
+      const text = data.ed === "wlc" ? (h.row[4] as string[]).map((w, k, ws) => (k && !ws[k - 1].endsWith("־") ? " " : "") + w).join("") : h.row[4];
+      lines.push([r.label, b.name, String(h.row[1]), String(h.row[3]), text, e.sigla].map(cell).join(","));
+    }
+    const blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${T.csvName}-${edSel.value === "*" ? "tutte" : edSel.value.replace("@", "tutte-")}.csv`;
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+
+  // link condivisi aperti mentre la pagina è già aperta (cambia solo il frammento #)
+  let ownHash = "";
+  const origReplace = history.replaceState.bind(history);
+  history.replaceState = (d: any, u: string, url?: string | URL | null) => { ownHash = url ? new URL(String(url), location.href).hash : ""; origReplace(d, u, url); };
+  window.addEventListener("hashchange", async () => { if (location.hash !== ownHash && (await readHash())) run(false); });
+
+  (async () => {
+    fillScope(null, edSel.value);
+    if (await readHash()) run(false);
+    else { syncMode(); if (!isMulti(edSel.value)) fillScope(await load(edSel.value).catch(() => null), edSel.value); }
+  })();
+</script>
+
+<style>
+  .sform { display: grid; gap: 12px; max-width: 860px; margin-top: 18px; font-family: var(--f-ui); }
+  .row2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .fld { display: grid; gap: 4px; font-size: .85rem; }
+  .fld > span { font-weight: 600; color: var(--muted); }
+  .sform :global(input[type="search"]), .sform :global(select) {
+    font: inherit; font-size: 1rem; min-height: 44px; padding: 8px 12px; border-radius: 10px;
+    border: 1px solid var(--rule); background: var(--surface); color: var(--ink); width: 100%;
+  }
+  .sform :global(input:focus-visible), .sform :global(select:focus-visible), .sform :global(button:focus-visible) { outline: 2px solid var(--lapis); outline-offset: 1px; }
+  .help { margin: -4px 0 0; font-size: .8rem; color: var(--muted); max-width: 80ch; }
+  .opts { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: .9rem; }
+  .opts label { display: flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; }
+  .opts input { width: 18px; height: 18px; accent-color: var(--lapis); }
+  .opts .modesel select { width: auto !important; min-height: 36px !important; font-size: .9rem !important; padding: 4px 8px !important; }
+  .orig { border: 1px solid var(--rule); border-radius: 12px; padding: 10px 14px 14px; background: var(--surface); display: grid; gap: 10px; }
+  .orig legend { font-weight: 600; padding: 0 6px; color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; }
+  :global(.cond) { border-top: 1px solid var(--rule); padding-top: 10px; display: grid; gap: 10px; }
+  :global(.cond:first-child) { border-top: 0; padding-top: 0; }
+  :global(.chead) { display: flex; justify-content: space-between; align-items: center; }
+  :global(.ggrid) { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 10px; }
+  :global(.ggrid select) { font-size: .9rem !important; min-height: 40px !important; padding: 6px 8px !important; }
+  :global(.lemmafld) { position: relative; }
+  :global(.sugg) { position: absolute; z-index: 5; left: 0; right: 0; top: 100%; margin: 4px 0 0; padding: 4px; list-style: none; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; box-shadow: 0 8px 24px rgb(0 0 0 / .14); }
+  :global(.sugg button) { all: unset; display: block; width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+  :global(.sugg button:hover), :global(.sugg button:focus-visible) { background: var(--tint); }
+  :global(.sugg .grc) { font-family: var(--f-grc); font-size: 1.1rem; }
+  :global(.sugg .he) { font-family: var(--f-he); font-size: 1.25rem; }
+  :global(.sugg .meta) { color: var(--muted); font-size: .82rem; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .primary { font: inherit; font-weight: 600; background: var(--lapis); color: var(--surface); border: 0; border-radius: 10px; padding: 10px 22px; min-height: 44px; cursor: pointer; }
+  :global(.ghost) { font: inherit; background: none; color: var(--lapis); border: 1px solid var(--rule); border-radius: 10px; padding: 8px 14px; min-height: 40px; cursor: pointer; }
+  :global(.ghost:hover) { border-color: var(--lapis); }
+  :global(.ghost.small) { font-size: .82rem; min-height: 34px; padding: 4px 10px; }
+  #out { margin-top: 24px; }
+  .status { font-family: var(--f-ui); color: var(--muted); }
+  .sumrow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; font-family: var(--f-ui); }
+  .count { font-weight: 600; margin: 0; }
+  .tools { display: flex; gap: 8px; }
+  .distwrap { margin: 10px 0 6px; font-family: var(--f-ui); font-size: .85rem; }
+  .distwrap summary { cursor: pointer; color: var(--muted); min-height: 32px; display: flex; align-items: center; }
+  .dist { list-style: none; padding: 0; margin: 6px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 18px; }
+  :global(.search-page .chip) { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 8.5rem 1fr 2.8rem; gap: 8px; align-items: center; padding: 3px 4px; border-radius: 6px; cursor: pointer; }
+  :global(.search-page .chip:hover), :global(.search-page .chip:focus-visible) { background: var(--tint); }
+  :global(.search-page .chip .bar) { height: 7px; border-radius: 4px; background: linear-gradient(to right, var(--lapis) var(--w), var(--tint) var(--w)); }
+  :global(.search-page .chip .n) { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .results { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 2px; max-width: 980px; }
+  .results :global(li) { display: grid; grid-template-columns: 9.5rem 1fr; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--rule); }
+  .results :global(.refbox) { display: flex; flex-direction: column; gap: 2px; }
+  .results :global(.edtag) { font-family: var(--f-ui); font-size: .7rem; font-weight: 600; color: var(--rubric); }
+  .results :global(.ref) { font-family: var(--f-ui); font-size: .85rem; font-weight: 600; text-decoration: none; padding-top: .2em; }
+  .results :global(.vt[lang="grc"]) { font-family: var(--f-grc); }
+  .results :global(.vt[lang="he"]) { font-family: var(--f-he); font-size: 1.2rem; line-height: 1.9; }
+  .results :global(mark) { background: color-mix(in srgb, var(--lapis) 24%, transparent); color: inherit; border-radius: 3px; padding: 0 2px; }
+  .results :global(.vt span[title]), .results :global(mark[title]) { cursor: help; }
+  @media (max-width: 620px) {
+    .results :global(li) { grid-template-columns: 1fr; gap: 2px; }
+    :global(.search-page .chip) { grid-template-columns: 7rem 1fr 2.5rem; }
+  }
+</style>

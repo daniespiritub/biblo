@@ -1,0 +1,143 @@
+---
+// Canoni di Eusebio: le dieci tavole complete, con lettura in parallelo di ogni riga.
+import { books, bookSlug, editions, sourceById, type Lang } from "../lib/data";
+import { url } from "../lib/i18n";
+import { eusebio, ET, ROMAN, GOS, secRange, type Sec } from "../lib/eusebio";
+
+const { lang } = Astro.props as { lang: Lang };
+const T = ET[lang];
+const E = eusebio();
+const B = Object.fromEntries(books().map((b) => [b.osis, b]));
+const src = sourceById("eusebio");
+const cell = (osis: string, n: number | null) => {
+  if (n == null) return null;
+  const s: Sec | undefined = E.sezioni[osis]?.[String(n)];
+  return s ? { n, s, href: `${url.chapter(lang, bookSlug(B[osis]), s.da[0])}#v${s.da[1]}` } : { n, s: undefined, href: "" };
+};
+const eds = editions().filter((e) => e.testamento.includes("NT")).map((e) => [e.id, e.sigla]);
+const defEd = lang === "it" ? "diodati" : "rv1909";
+---
+<div class="wrap harmony">
+  <h1>{T.title}</h1>
+  <p class="lede">{T.lede}</p>
+  <p class="small">{T.note} <span class="tag">{src.stato_licenza === "fonte_secondaria" ? (lang === "it" ? "Fonte secondaria" : "Fuente secundaria") : ""}</span></p>
+  <label class="edsel">{T.textFrom} <select id="hed">{eds.map(([id, sig]) => <option value={id} selected={id === defEd}>{sig}</option>)}</select></label>
+
+  <nav class="toc" aria-label={T.title}>
+    {ROMAN.slice(1).map((r) => <a href={`#canone-${r}`}>{r}</a>)}
+  </nav>
+
+  {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => {
+    const t = E.tavole[String(i)];
+    const r = ROMAN[i];
+    return (
+      <section class="canon" id={`canone-${r}`}>
+        <h2>{T.canon(r)} <span class="muted">· {T.canons[r]} · {T.rows(t.righe!.length)}</span></h2>
+        <div class="scroll">
+          <table class="ctable">
+            <thead><tr>{t.vangeli.map((g) => <th>{B[g].nome[lang]}</th>)}<th class="act"></th></tr></thead>
+            <tbody>
+              {t.righe!.map((row, ri) => (
+                <tr id={`c${r}-${ri + 1}`} data-row={JSON.stringify(t.vangeli.map((g, k) => { const c = cell(g, row[k]); return c?.s ? [g, c.s.da[0], c.s.da[1], c.s.a[0], c.s.a[1]] : null; }))}>
+                  {t.vangeli.map((g, k) => {
+                    const c = cell(g, row[k]);
+                    return <td>{c ? (c.s ? <a href={c.href}><span class="sn">§{c.n}</span> {secRange(c.s)}</a> : <span class="sn">§{c.n}</span>) : "—"}</td>;
+                  })}
+                  <td class="act"><button type="button" class="par">{T.readParallel}</button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    );
+  })}
+
+  <section class="canon" id="canone-X">
+    <h2>{T.canon("X")} <span class="muted">· {T.canons.X}</span></h2>
+    {GOS.map((g) => {
+      const list = E.tavole["10"].propri?.[g] ?? [];
+      return (
+        <details class="own">
+          <summary>{B[g].nome[lang]} · {T.rows(list.length)}</summary>
+          <p class="ownlist">
+            {list.map((n, k) => { const c = cell(g, n); return <>{k > 0 && " · "}{c?.s ? <a href={c.href}><span class="sn">§{n}</span> {secRange(c.s)}</a> : `§${n}`}</>; })}
+          </p>
+        </details>
+      );
+    })}
+  </section>
+  <script type="application/json" id="hcfg" set:html={JSON.stringify({ names: Object.fromEntries(GOS.map((g) => [g, B[g].nome[lang]])), hide: T.hide, open: T.readParallel, loading: T.loading }).replace(/</g, "\\u003c")} />
+</div>
+
+<script>
+  import { rangeText } from "../scripts/ptext";
+  const C = JSON.parse(document.getElementById("hcfg")!.textContent!);
+  const sel = document.getElementById("hed") as HTMLSelectElement;
+  try { const v = localStorage.getItem("xrpreview"); if (v && [...sel.options].some((o) => o.value === v)) sel.value = v; } catch {}
+  async function fill(tr: HTMLTableRowElement, box: HTMLElement) {
+    const cells: ([string, number, number, number, number] | null)[] = JSON.parse(tr.dataset.row!);
+    box.replaceChildren();
+    const grid = document.createElement("div"); grid.className = "pgrid"; grid.style.setProperty("--n", String(cells.filter(Boolean).length));
+    for (const c of cells) {
+      if (!c) continue;
+      const col = document.createElement("div"); col.className = "pcol";
+      const h = document.createElement("h3"); h.textContent = `${C.names[c[0]]} ${c[1]},${c[2]}${c[3] !== c[1] ? `–${c[3]},${c[4]}` : c[4] !== c[2] ? `–${c[4]}` : ""}`;
+      const p = document.createElement("p"); p.textContent = C.loading;
+      if (sel.value === "sblgnt") p.lang = "grc";
+      col.append(h, p); grid.append(col);
+      rangeText(sel.value, c[0], c[1], c[2], c[3], c[4]).then((vs) => {
+        p.replaceChildren(...vs.flatMap((v) => { const n = document.createElement("sup"); n.textContent = v.n + " "; return [n, document.createTextNode(v.t + " ")]; }));
+      });
+    }
+    box.append(grid);
+  }
+  document.addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>(".par");
+    if (!b) return;
+    const tr = b.closest("tr") as HTMLTableRowElement;
+    const next = tr.nextElementSibling as HTMLTableRowElement | null;
+    if (next?.classList.contains("prow")) { next.remove(); b.textContent = C.open; return; }
+    const row = document.createElement("tr"); row.className = "prow";
+    const td = document.createElement("td"); td.colSpan = tr.children.length;
+    row.append(td); tr.after(row); b.textContent = C.hide;
+    fill(tr, td);
+  });
+  sel.addEventListener("change", () => {
+    try { localStorage.setItem("xrpreview", sel.value); } catch {}
+    document.querySelectorAll<HTMLTableRowElement>("tr.prow").forEach((r) => fill(r.previousElementSibling as HTMLTableRowElement, r.firstElementChild as HTMLElement));
+  });
+  // apertura diretta di una riga (#cI-12)
+  if (location.hash.startsWith("#c")) {
+    const tr = document.querySelector<HTMLTableRowElement>(location.hash);
+    tr?.querySelector<HTMLButtonElement>(".par")?.click();
+    tr?.classList.add("target");
+  }
+</script>
+
+<style>
+  .small { font-family: var(--f-ui); font-size: .82rem; color: var(--muted); max-width: 80ch; }
+  .edsel { font-family: var(--f-ui); font-size: .88rem; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; margin: 8px 0; }
+  .edsel select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 4px 8px; min-height: 36px; }
+  .toc { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 6px; font-family: var(--f-ui); }
+  .toc a { text-decoration: none; border: 1px solid var(--rule); border-radius: 8px; padding: 4px 10px; min-width: 40px; text-align: center; }
+  .canon h2 { scroll-margin-top: 16px; }
+  .muted { color: var(--muted); font-weight: 400; font-size: .8em; }
+  .ctable { font-family: var(--f-ui); font-size: .86rem; }
+  .ctable a { text-decoration: none; white-space: nowrap; }
+  .sn { color: var(--rubric); font-weight: 600; }
+  .ctable .act { width: 1%; white-space: nowrap; }
+  .par { font: inherit; font-size: .8rem; color: var(--lapis); background: none; border: 1px solid var(--rule); border-radius: 8px; padding: 4px 8px; min-height: 32px; cursor: pointer; }
+  :global(tr.target) td { background: var(--tint); }
+  :global(.prow td) { background: var(--surface); }
+  :global(.pgrid) { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 16px; }
+  :global(.pcol h3) { font-family: var(--f-ui); font-size: .85rem; margin: 0 0 4px; }
+  :global(.pcol p) { font-family: var(--f-text); font-size: .95rem; line-height: 1.6; margin: 0; white-space: normal; }
+  :global(.pcol p[lang="grc"]) { font-family: var(--f-grc); }
+  :global(.pcol sup) { color: var(--rubric); font-family: var(--f-ui); font-size: .65em; }
+  .own { font-family: var(--f-ui); margin: 6px 0; }
+  .own summary { cursor: pointer; min-height: 36px; display: flex; align-items: center; }
+  .ownlist { font-size: .86rem; line-height: 1.9; max-width: 100ch; }
+  .ownlist a { text-decoration: none; }
+  @media (max-width: 760px) { :global(.pgrid) { grid-template-columns: 1fr; } }
+</style>
