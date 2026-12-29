@@ -232,8 +232,8 @@ const c = {
           <tr>
             <td>{sourceById(id).sigla}</td>
             <td>{x.versetti_ricollocati}</td>
-            <td>{Object.entries(x.tradizioni).map(([k, n]) => `${k} (${n})`).join(", ")}</td>
-            <td>{x.non_risolte.length ? x.non_risolte.map(short).join("; ") : R.none}</td>
+            <td translate="no">{Object.entries(x.tradizioni).map(([k, n]) => `${k} (${n})`).join(", ")}</td>
+            <td translate={x.non_risolte.length ? "no" : undefined}>{x.non_risolte.length ? x.non_risolte.map(short).join("; ") : R.none}</td>
           </tr>
         ))}
       </tbody>
@@ -262,7 +262,7 @@ const c = {
     <table>
       <tbody>
         <tr><td>{G.linked}</td><td>{m.versetti_collegati}</td></tr>
-        <tr><td>{G.diff}</td><td>{m.versetti_diversi.length} ({m.versetti_diversi.join("; ")})</td></tr>
+        <tr><td>{G.diff}</td><td translate="no">{m.versetti_diversi.length} ({m.versetti_diversi.join("; ")})</td></tr>
         <tr><td>{G.nodata}</td><td>{m.versetti_senza_dati.length} ({m.versetti_senza_dati.length ? `${m.versetti_senza_dati[0]} – ${m.versetti_senza_dati.at(-1)}` : ""})</td></tr>
         <tr><td>{G.lemmas}</td><td><a href={url.lexicon(lang)}>{lx.lemmi}</a></td></tr>
         <tr><td>{G.en}</td><td>{lx.con_glossa_en} ({G.spelled}: {lx.con_grafia_diversa})</td></tr>

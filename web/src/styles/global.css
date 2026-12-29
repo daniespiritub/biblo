@@ -383,3 +383,10 @@ html.desk .reader.withxr .rowtools { position: static; padding-top: 2px; align-i
 .langsel li a, .langsel li span { display: block; padding: 6px 10px; border-radius: 6px; font-size: .86rem; text-decoration: none; color: var(--ink); }
 .langsel li a:hover { background: var(--surface); }
 .langsel li span { color: var(--muted); }
+
+/* interfaccia tradotta sul dispositivo (scripts/xlang.ts): niente lampo di testo inglese mentre si traduce */
+html.xl-wait body { visibility: hidden; }
+.langsel ul { max-height: min(70vh, 460px); overflow-y: auto; }
+.langsel li a[aria-current] { color: var(--muted); }
+.xl-note { max-width: var(--wrap, 72rem); margin: 10px auto 0; padding: 8px 14px; font-family: var(--f-ui); font-size: .84rem; color: var(--muted); border: 1px dashed var(--rule); border-radius: 8px; }
+.xl-note a { margin-left: .2em; }

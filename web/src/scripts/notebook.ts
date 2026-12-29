@@ -113,7 +113,9 @@ export function initNotebook(box: HTMLElement, C: NbCfg, getEd: () => string) {
     const navBtn = (which: Sec, label: string, n: number) => {
       const b = btn("nb-navbtn" + (sec === which ? " on" : ""), "", () => go(which));
       if (sec === which) b.setAttribute("aria-current", "true");
-      b.append(el("span", "nb-navlab", label), el("span", "nb-n", String(n)));
+      const lab = el("span", "nb-navlab", label);
+      if (which.startsWith("nb:")) lab.setAttribute("translate", "no");   // nome scelto dall'utente
+      b.append(lab, el("span", "nb-n", String(n)));
       const li = el("li"); li.append(b); return li;
     };
     const ul = el("ul");

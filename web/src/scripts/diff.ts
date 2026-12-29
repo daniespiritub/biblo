@@ -2,7 +2,7 @@
 // e nelle altre si evidenziano le parole diverse (aggiunte o cambiate) e, con «‸», le parole della base che mancano.
 // Confronto parola per parola (sottosequenza comune più lunga), calcolato nel browser; nessun dato aggiunto.
 
-const UI = (["es", "en"] as const).find((l) => l === (document.documentElement.lang || "").slice(0, 2)) ?? "it";
+const UI = (["es", "en"] as const).find((l) => l === (document.documentElement.dataset.ui || "")) ?? "it";
 const TX = {
   it: {
     toggle: "Evidenzia le differenze", strict: "Conta anche accenti, maiuscole e grafia antica",

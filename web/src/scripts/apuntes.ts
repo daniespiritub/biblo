@@ -6,7 +6,7 @@ import { translateBox, needsHelp } from "./translate";
 import { update as updateStudy, newId } from "./store";
 
 type UI = "it" | "es" | "en";
-const ui: UI = (["es", "en"] as const).find((l) => l === document.documentElement.lang) ?? "it";
+const ui: UI = (["es", "en"] as const).find((l) => l === document.documentElement.dataset.ui) ?? "it";
 const T = {
   it: { open: "Apunti", title: "Apunti", hint: "Seleziona un testo in qualsiasi pagina e premi «Salva la selezione», oppure usa «Aggiungi agli apunti» dal menu del versetto. Restano qui anche se cambi pagina o scheda.",
         memo: "Nota rapida (schema, idee per la predicazione…)", save: "＋ Salva la selezione", noSel: "Seleziona prima un testo nella pagina.", addNote: "＋ Nota",
@@ -61,7 +61,8 @@ body.append(hint, memo, acts, msg, list);
 panel.append(head, body, foot);
 document.body.append(fab, panel);
 
-const flash = (m: string) => { msg.textContent = m; setTimeout(() => { if (msg.textContent === m) msg.textContent = ""; }, 2200); };
+let flashN = 0;
+const flash = (m: string) => { const n = ++flashN; msg.textContent = m; setTimeout(() => { if (n === flashN) msg.textContent = ""; }, 2200); };
 
 // ---------------------------------------------------------------- posizione e apertura
 function place() {

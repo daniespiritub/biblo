@@ -7,7 +7,7 @@ import { findRefs } from "../lib/refs";
 import { dictKey } from "../lib/dict";
 import { SLUG } from "../lib/i18n";
 
-const UI = (["es", "en"] as const).find((l) => l === (document.documentElement.lang || "").slice(0, 2)) ?? "it";
+const UI = (["es", "en"] as const).find((l) => l === (document.documentElement.dataset.ui || "")) ?? "it";
 const TX = {
   it: {
     editions: "Edizioni", view: "Vista", audio: "Ascolta", layout: "Disposizione", notices: "Avvisi", search: "Cerca o vai a…",
@@ -262,7 +262,7 @@ function init(C: SCfg, reader: HTMLElement) {
   palBox.append(palInp, palList); pal.append(palBox);
   pal.addEventListener("click", (e) => { if (e.target === pal) closePalette(); });
   document.body.append(pal);
-  type Cmd = { kind: string; label: string; run: () => void; hint?: string };
+  type Cmd = { kind: string; label: string; run: () => void; hint?: string; raw?: boolean };
   let cmds: Cmd[] = [], sel = 0, dictIdx: [string, string, string][] | null = null, dictP: Promise<void> | null = null;
   const loadDict = () => (dictP ??= fetch("/dizionario-indice.json").then((r) => r.json()).then((d) => { dictIdx = d; }).catch(() => { dictIdx = []; }));
   const click = (sel: string) => () => document.querySelector<HTMLElement>(sel)?.click();
@@ -271,7 +271,7 @@ function init(C: SCfg, reader: HTMLElement) {
     const S = (window as any).__studio;
     const out: Cmd[] = [];
     for (const [k, lab, open] of S?.slots?.() ?? []) if (!open) out.push({ kind: TX.panel, label: lab, run: () => S.add(k) });
-    for (const [k, lab, mine] of S?.presets?.() ?? []) out.push({ kind: TX.layoutCmd, label: lab, run: () => S.preset(k, mine) });
+    for (const [k, lab, mine] of S?.presets?.() ?? []) out.push({ kind: TX.layoutCmd, label: lab, raw: !!mine, run: () => S.preset(k, mine) });
     out.push(
       { kind: TX.toggle, label: TX.cmd.diff, run: check(".dftoggle input") },
       { kind: TX.toggle, label: TX.cmd.titles, run: check("#showtit") },
@@ -303,11 +303,13 @@ function init(C: SCfg, reader: HTMLElement) {
         if (!r || r.osis !== b[0]) out.push({ kind: TX.openBook, label: `${b[1]}${m ? " " + c : ""}`, run: () => go(b[0], c, m?.[2] ? Number(m[2]) : undefined) });
       }
     }
-    for (const c of staticCmds()) if (!q || norm(c.label).includes(nq) || norm(c.kind).includes(nq)) out.push(c);
+    // interfaccia tradotta sul dispositivo (xlang.ts): si confronta anche con l'etichetta tradotta
+    const xl: (x: string) => string = (window as any).__xlLook ?? ((x: string) => x);
+    for (const c of staticCmds()) if (!q || norm(c.label).includes(nq) || norm(c.kind).includes(nq) || norm(xl(c.label)).includes(nq)) out.push(c);
     if (q.length >= 3) {
       if (!dictIdx) { loadDict().then(() => { if (!pal.hidden) refresh(); }); }
       else for (const [k, t] of dictIdx.filter((x) => x[0].startsWith(nq)).sort((a, z) => a[0].length - z[0].length).slice(0, 5))
-        out.push({ kind: TX.dict, label: t, run: () => { window.open(`/${C.lang}/${SLUG[C.lang].dictionary}/#${encodeURIComponent(k)}`, "_blank", "noopener"); } });
+        out.push({ kind: TX.dict, label: t, raw: true, run: () => { window.open(`/${C.lang}/${SLUG[C.lang].dictionary}/#${encodeURIComponent(k)}`, "_blank", "noopener"); } });
       out.push({ kind: TX.page, label: TX.searchBible(q), run: () => { location.href = `/${C.lang}/${SLUG[C.lang].search}/#q=${encodeURIComponent(q)}`; } });
     }
     cmds = out; sel = 0; draw();
@@ -317,7 +319,9 @@ function init(C: SCfg, reader: HTMLElement) {
     if (!cmds.length) { palList.append(el("li", "dk-palnone", TX.none)); return; }
     cmds.slice(0, 40).forEach((c, i) => {
       const li = el("li", "dk-palitem" + (i === sel ? " on" : "")); li.setAttribute("role", "option"); li.setAttribute("aria-selected", String(i === sel)); li.id = `dk-opt-${i}`;
-      li.append(el("span", "dk-palkind", c.kind), el("span", "dk-pallab", c.label));
+      const lab = el("span", "dk-pallab", c.label);
+      if (c.raw) lab.setAttribute("translate", "no");   // voce del dizionario o disposizione dell'utente
+      li.append(el("span", "dk-palkind", c.kind), lab);
       li.onmousemove = () => { if (sel !== i) { sel = i; draw(); } };
       li.onclick = () => runSel(i);
       palList.append(li);

@@ -110,7 +110,26 @@ export const refKey = (r: Pick<Ref, "osis" | "c" | "v" | "v2">) => `${r.osis}.${
 // i numeri romani vogliono uno spazio ("I Re 19", "II Cor 5"): "Is 43,10" è Isaia, non "I s"
 const RE = /(?<![\p{L}\p{N}])(?:([123])\s?(?:[°ºª]\s?)?|(I{1,3})(?:\s|[°ºª]\s?))?(\p{L}[\p{L}]{0,15})\.?\s?(\d{1,3})(?:\s?[,:]\s?(\d{1,3})(?:\s?[-–]\s?(\d{1,3}))?)?(?![\p{L}\d])/gu;
 
+// nomi dei libri nella lingua dell'interfaccia tradotta sul dispositivo (scripts/xlang.ts): "Jean 3:16", "João 3,16".
+// Valgono solo con la maiuscola iniziale, come i nomi inglesi che sono anche parole comuni.
+const XLCAP = new Set<string>();
+let xlDone = false;
+function xlAliases() {
+  const T = (globalThis as any).__xlT as Record<string, string> | undefined;
+  if (xlDone || !T) return;
+  xlDone = true;
+  for (const [en, tr] of Object.entries(T)) {
+    if (!tr || en.length > 24 || !/^(?:[123] )?\p{Lu}[\p{L} ]+$/u.test(en)) continue;
+    const osis = ALIAS.get(norm(en.replace(/\s+/g, "")));
+    const k = norm(tr.replace(/\s+/g, ""));
+    if (!osis || !k || ALIAS.has(k)) continue;
+    ALIAS.set(k, osis);
+    XLCAP.add(k);
+  }
+}
+
 export function findRefs(text: string): Ref[] {
+  xlAliases();
   const out: Ref[] = [];
   RE.lastIndex = 0;
   let m: RegExpExecArray | null;
@@ -128,6 +147,7 @@ export function findRefs(text: string): Ref[] {
     if (short && name[0] !== name[0].toUpperCase()) continue;
     if (!vs && AMBIG.has(key)) continue;
     if (CAP.has(key) && name[0] !== name[0].toUpperCase()) continue;
+    if (XLCAP.has(key) && name[0] !== name[0].toUpperCase()) continue;
     const c = +cs;
     // un libro di un solo capitolo citato come "Giuda 5" indica il versetto
     const single = CHAPTERS[osis] === 1 && !vs;

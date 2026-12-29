@@ -60,7 +60,9 @@ data/
   versification_overrides.json  eccezioni ai test TVTMS, ognuna con motivazione
   glosse/             glosse IT/ES scritte dai revisori (greco/, ebraico/) e revisori.json
 docs/REVISIONE_GLOSSE.md  regole e flusso di revisione delle glosse
-web/                  sito statico Astro (it/es), legge data/build/ in fase di build
+web/                  sito statico Astro (pagine it/es/en), legge data/build/ in fase di build
+  public/i18n/        altre lingue dell'interfaccia: le pagine inglesi si traducono sul dispositivo
+  i18n/               catalogo delle frasi da tradurre (catalog.py) e guida per chi traduce (README.md, in inglese)
 ```
 
 ## Comandi
@@ -79,6 +81,7 @@ cd web && npm run build               # sito statico in web/dist
 - Ciò che la fonte marca (parole aggiunte, ketiv/qere, segni dell'apparato) resta visibile.
 - Testi e dati con `stato_licenza: da_verificare` non vanno pubblicati in produzione (oggi: metadati del catalogo INTF).
 - Font self-hosted con licenza OFL; nessuna risorsa da terze parti caricata automaticamente, nessun tracciamento. I servizi esterni (Google Translate per l'aiuto di traduzione, Wikimedia Commons per le immagini) si usano solo quando l'utente lo chiede, con avviso.
+- Le lingue dell'interfaccia oltre a it/es/en traducono solo l'interfaccia (menù, pulsanti, spiegazioni): testi biblici, testi delle fonti, attribuzioni e contenuti dell'utente non si toccano (`web/src/lib/xlang-skip.json`, `translate="no"`). Una traduzione resta segnata come provvisoria finché un madrelingua non l'ha rivista.
 - La traduzione automatica è solo un aiuto di lettura, dichiarato come tale: mai per i testi con licenza «senza modifiche», mai salvata né pubblicata come testo biblico.
 
 ## Licenze

@@ -1,0 +1,10 @@
+{
+ "about": "Frasi composte dagli script che il catalogo non trova da solo (segnaposto {0}, {1}…; {n} = numero).",
+ "strings": [
+  "{0} map",
+  "«{0}». Text as published by {1} ({2}). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+  "{n} occurrences in the SBLGNT",
+  ". License:",
+  "Machine translation (aid)"
+ ]
+}

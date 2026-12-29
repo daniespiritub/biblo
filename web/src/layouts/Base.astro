@@ -10,6 +10,7 @@ import "@fontsource/gentium-book-plus/400.css";
 import "../styles/global.css";
 import type { Lang } from "../lib/data";
 import { T, url, LANGS, LANG_NAMES, altPath } from "../lib/i18n";
+import { extraLangs } from "../lib/xlangs";
 
 interface Props {
   lang: Lang;
@@ -21,6 +22,9 @@ interface Props {
 }
 const { lang, title, description, section } = Astro.props;
 const t = T[lang];
+// altre lingue: si usano le pagine inglesi, tradotte sul dispositivo (scripts/xlang.ts)
+const XL = extraLangs();
+const enPath = altPath(Astro.url.pathname, "en");
 const others = LANGS.filter((l) => l !== lang).map((l) => ({ l, href: altPath(Astro.url.pathname, l) }));
 const FOOT = {
   it: { note: "Ogni testo riporta fonte e licenza; nulla è generato automaticamente.", code: "Codice del sito: ", lic: "; i testi hanno ciascuno la licenza della propria fonte.", src: "Codice sorgente" },
@@ -29,7 +33,7 @@ const FOOT = {
 }[lang];
 ---
 <!doctype html>
-<html lang={lang}>
+<html lang={lang} data-ui={lang}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -50,6 +54,26 @@ const FOOT = {
       if (fs) document.documentElement.style.setProperty("--scale", fs);
     } catch {}
   </script>
+  {lang === "en" && XL.length > 0 && <script is:inline define:vars={{ XL: XL.map((x) => x.code) }}>
+    // lingua dell'interfaccia diversa da it/es/en: scelta salvata, altrimenti la lingua del browser
+    try {
+      const root = document.documentElement;
+      let l = null;
+      try { l = localStorage.getItem("lang"); } catch {}
+      if (!l) for (const x of navigator.languages || [navigator.language || ""]) {
+        const b = (x || "").toLowerCase();
+        if (["it", "es", "en"].includes(b.slice(0, 2))) break;
+        const m = XL.find((c) => b === c.toLowerCase() || b.startsWith(c.toLowerCase() + "-"));
+        if (m) { l = m; break; }
+      }
+      if (l && XL.includes(l)) {
+        root.dataset.xl = l;
+        root.classList.add("xl-wait");
+        window.__xl = fetch("/i18n/" + l + ".json").then((r) => { if (!r.ok) throw new Error(); return r.json(); });
+        setTimeout(() => root.classList.remove("xl-wait"), 3000);
+      }
+    } catch {}
+  </script>}
 </head>
 <body>
   <a class="skip" href="#main">{t.skip}</a>
@@ -78,7 +102,8 @@ const FOOT = {
         <details class="langsel">
           <summary aria-label={t.otherLang}>{lang.toUpperCase()}</summary>
           <ul>
-            {LANGS.map((l) => <li>{l === lang ? <span aria-current="true">{LANG_NAMES[l]}</span> : <a href={others.find((o) => o.l === l)!.href} hreflang={l} lang={l} data-setlang={l}>{LANG_NAMES[l]}</a>}</li>)}
+            {LANGS.map((l) => <li>{l === lang && lang !== "en" ? <span aria-current="true">{LANG_NAMES[l]}</span> : <a href={l === lang ? Astro.url.pathname : others.find((o) => o.l === l)!.href} hreflang={l} lang={l} data-setlang={l} aria-current={l === lang ? "true" : undefined}>{LANG_NAMES[l]}</a>}</li>)}
+            {XL.map((x) => <li><a href={enPath} lang={x.code} data-setlang={x.code} translate="no">{x.name}</a></li>)}
           </ul>
         </details>
       </div>
@@ -119,7 +144,7 @@ const FOOT = {
       );
       // su computer «Biblia» e «Apri la Bibbia» portano direttamente all'escritorio, all'ultimo capitolo letto
       if (matchMedia("(min-width: 1000px)").matches) {
-        const lang = root.lang.slice(0, 2), bible = ({ it: "/it/bibbia/", es: "/es/biblia/", en: "/en/bible/" })[lang] || "/it/bibbia/";
+        const lang = root.dataset.ui, bible = ({ it: "/it/bibbia/", es: "/es/biblia/", en: "/en/bible/" })[lang] || "/it/bibbia/";
         let on = true, last = null;
         try { const st = JSON.parse(localStorage.getItem("studio2") || "null"); if (st && st.on === false) on = false; last = localStorage.getItem("desk:last"); } catch {}
         if (on) {
@@ -132,6 +157,6 @@ const FOOT = {
       }
     })();
   </script>
-  <script>import "../scripts/apuntes";</script>
+  <script>import "../scripts/xlang"; import "../scripts/apuntes";</script>
 </body>
 </html>

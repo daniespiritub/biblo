@@ -29,14 +29,16 @@ const googleCode = (l: string) => ({ he: "iw", hbo: "iw", grc: "el", syr: "auto"
 const deviceCode = (l: string) => ({ hbo: "he", grc: "", la: "", syr: "", cop: "", got: "", cu: "", gez: "", lzh: "zh" } as Record<string, string>)[l] ?? l;
 
 /** true se il testo è in una lingua diversa da quella dell'interfaccia */
-export const needsHelp = (lang: string, ui: UI) => { const b = baseLang(lang); return !!b && b !== ui; };
+// lingua in cui l'utente legge l'interfaccia (anche una lingua tradotta sul dispositivo, scripts/xlang.ts)
+const shown = (ui: UI) => document.documentElement.dataset.xl || ui;
+export const needsHelp = (lang: string, ui: UI) => { const b = baseLang(lang); return !!b && b !== baseLang(shown(ui)); };
 
 /** Blocco con i comandi di traduzione per un testo */
 export function translateBox(text: string, lang: string, ui: UI, nd = false): HTMLElement {
-  const t = T[ui], src = baseLang(lang);
+  const t = T[ui], src = baseLang(lang), to = shown(ui);
   const box = document.createElement("div"); box.className = "tr-box";
   const row = document.createElement("div"); row.className = "tr-row";
-  const out = document.createElement("p"); out.className = "tr-out"; out.hidden = true; out.lang = ui;
+  const out = document.createElement("p"); out.className = "tr-out"; out.hidden = true; out.lang = to;
   const note = (msg: string) => { const p = document.createElement("p"); p.className = "tr-note"; p.textContent = msg; box.append(p); };
 
   const dev = deviceCode(src);
@@ -48,18 +50,19 @@ export function translateBox(text: string, lang: string, ui: UI, nd = false): HT
       // il traduttore del browser può non rispondere (modello assente): dopo un tempo massimo si rinuncia
       const limit = <X>(p: Promise<X>, ms: number) => Promise.race([p, new Promise<never>((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
       try {
-        const opts = { sourceLanguage: dev, targetLanguage: ui };
+        const opts = { sourceLanguage: dev, targetLanguage: to };
         const av = await limit(api.availability(opts), 8000);
         if (av === "unavailable") throw new Error("na");
         if (av !== "available") out.textContent = t.download;
         const tr: any = await limit(api.create(opts), av === "available" ? 15000 : 120000);
-        out.textContent = await limit(tr.translate(text), 20000);
-      } catch { out.textContent = t.fail; b.remove(); }
+        const res = await limit(tr.translate(text), 20000);
+        out.setAttribute("translate", "no"); out.textContent = res;   // risultato: non si ritraduce
+      } catch { out.removeAttribute("translate"); out.textContent = t.fail; b.remove(); }
     };
     row.append(b);
   }
   const a = document.createElement("a"); a.className = "ext"; a.target = "_blank"; a.rel = "noopener noreferrer";
-  a.href = `https://translate.google.com/?sl=${googleCode(src)}&tl=${ui}&op=translate&text=${encodeURIComponent(text.slice(0, 4500))}`;
+  a.href = `https://translate.google.com/?sl=${googleCode(src)}&tl=${to}&op=translate&text=${encodeURIComponent(text.slice(0, 4500))}`;
   a.textContent = t.ext; a.title = t.extNote;
   row.append(a);
   box.append(row, out);

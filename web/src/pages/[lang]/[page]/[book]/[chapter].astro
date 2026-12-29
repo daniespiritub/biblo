@@ -556,28 +556,28 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
       <ul class="srcs">
         {eds.map((e) => (
           <li data-ed-credit={e.id}>
-            <strong>{e.sigla}</strong> — {srcText(e.attribuzione, lang)}. {t.license}: <a href={e.licenza_url}>{srcText(e.licenza, lang)}</a>
+            <strong>{e.sigla}</strong> — <span class="attr">{srcText(e.attribuzione, lang)}</span>. {t.license}: <a href={e.licenza_url}>{srcText(e.licenza, lang)}</a>
             {e.rischio && <span class="tag warn">{e.rischio[lang]}</span>}
           </li>
         ))}
         {Object.keys(WIT).length > 0 && (intfMetaOk() ? ["cntr", "ntvmr"] : ["cntr"]).map(sourceById).map((e) => (
-          <li><strong>{e.sigla}</strong> — {srcText(e.attribuzione, lang)}. {t.license}: <a href={e.licenza_url}>{srcText(e.licenza, lang)}</a>
+          <li><strong>{e.sigla}</strong> — <span class="attr">{srcText(e.attribuzione, lang)}</span>. {t.license}: <a href={e.licenza_url}>{srcText(e.licenza, lang)}</a>
             {e.stato_licenza === "da_verificare" && <span class="tag warn">{t.licenseState.da_verificare}</span>}</li>
         ))}
         {AU && (() => { const e = sourceById("librivox"); return (
-          <li><strong>{e.sigla}</strong> — {srcText(e.attribuzione, lang)}. {t.license}: <a href={e.licenza_url}>{srcText(e.licenza, lang)}</a></li>
+          <li><strong>{e.sigla}</strong> — <span class="attr">{srcText(e.attribuzione, lang)}</span>. {t.license}: <a href={e.licenza_url}>{srcText(e.licenza, lang)}</a></li>
         ); })()}
         {Object.keys(TIT).length > 0 && lang === "es" && (() => { const e = sourceById("pdt"); return (
-          <li><strong>{e.sigla}</strong> — {srcText(e.attribuzione, lang)}. {t.license}: <a href={e.licenza_url}>{srcText(e.licenza, lang)}</a></li>
+          <li><strong>{e.sigla}</strong> — <span class="attr">{srcText(e.attribuzione, lang)}</span>. {t.license}: <a href={e.licenza_url}>{srcText(e.licenza, lang)}</a></li>
         ); })()}
         {Object.keys(TSKD).length > 0 && (() => { const e = sourceById("tsk"); return (
-          <li><strong>{e.sigla}</strong> — {srcText(e.attribuzione, lang)}. {t.license}: <a href={e.licenza_url}>{srcText(e.licenza, lang)}</a></li>
+          <li><strong>{e.sigla}</strong> — <span class="attr">{srcText(e.attribuzione, lang)}</span>. {t.license}: <a href={e.licenza_url}>{srcText(e.licenza, lang)}</a></li>
         ); })()}
         {Object.keys(XR).length > 0 && (() => { const e = sourceById("openbible"); return (
-          <li><strong>{e.sigla}</strong> — {srcText(e.attribuzione, lang)}. {t.license}: <a href={e.licenza_url}>{srcText(e.licenza, lang)}</a></li>
+          <li><strong>{e.sigla}</strong> — <span class="attr">{srcText(e.attribuzione, lang)}</span>. {t.license}: <a href={e.licenza_url}>{srcText(e.licenza, lang)}</a></li>
         ); })()}
         {lemIdx.size > 0 && ["morphgnt", "tbesg"].map(sourceById).map((e) => (
-          <li><strong>{e.sigla}</strong> — {srcText(e.attribuzione, lang)}. {t.license}: <a href={e.licenza_url}>{srcText(e.licenza, lang)}</a></li>
+          <li><strong>{e.sigla}</strong> — <span class="attr">{srcText(e.attribuzione, lang)}</span>. {t.license}: <a href={e.licenza_url}>{srcText(e.licenza, lang)}</a></li>
         ))}
       </ul>
     </section>
@@ -600,7 +600,7 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
   (() => {
     const reader = document.querySelector(".reader");
     if (!reader) return;
-    const KEY = "editions:" + document.documentElement.lang;
+    const KEY = "editions:" + document.documentElement.dataset.ui;
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch {}
     const boxes = [...document.querySelectorAll("[data-toggle]")];
@@ -726,7 +726,7 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
       const lex = lemKey ? await loadLex() : null;
       const r = lex?.get(lemKey);
       // glossa rivista: solo it ed es (in inglese resta la glossa di riferimento)
-      const g = r ? ({ it: r[6], es: r[7] })[document.documentElement.lang] || "" : "";
+      const g = r ? ({ it: r[6], es: r[7] })[document.documentElement.dataset.ui] || "" : "";
       // stessa voce anche nelle parole della SBLGNT di questo capitolo
       const li = D.l.findIndex((x) => !x[8] && x[0] === lemKey);
       const same = lemKey ? [...document.querySelectorAll('.lw[data-lw^="' + CSS.escape(lemKey) + '|"]'), ...(li >= 0 ? document.querySelectorAll('.gw[data-w^="' + li + '."]') : [])] : [w];

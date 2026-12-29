@@ -1,6 +1,8 @@
 ---
 // Pagina radice: sceglie la lingua dell'interfaccia (scelta salvata, poi lingue del browser), senza cookie.
-// Lingue non disponibili: inglese.
+// Lingue non disponibili: inglese. Le altre lingue tradotte (public/i18n) usano le pagine inglesi.
+import { extraLangs } from "../lib/xlangs";
+const XL = extraLangs().map((x) => x.code);
 ---
 <!doctype html>
 <html lang="en">
@@ -13,14 +15,17 @@
   <link rel="alternate" hreflang="en" href="/en/" />
   <link rel="alternate" hreflang="x-default" href="/en/" />
   <noscript><meta http-equiv="refresh" content="0; url=/en/" /></noscript>
-  <script is:inline>
-    (() => {
-      const have = ["it", "es", "en"];
-      let pick = null;
-      try { const s = localStorage.getItem("lang"); if (have.includes(s)) pick = s; } catch {}
-      if (!pick) for (const l of navigator.languages || [navigator.language || ""]) { const b = (l || "").toLowerCase().slice(0, 2); if (have.includes(b)) { pick = b; break; } }
-      location.replace("/" + (pick || "en") + "/");
-    })();
+  <script is:inline define:vars={{ XL }}>
+    const have = ["it", "es", "en"];
+    let pick = null;
+    try { const s = localStorage.getItem("lang"); if (have.includes(s) || XL.includes(s)) pick = s; } catch {}
+    if (!pick) for (const l of navigator.languages || [navigator.language || ""]) {
+      const x = (l || "").toLowerCase(), b = x.slice(0, 2);
+      if (have.includes(b)) { pick = b; break; }
+      const m = XL.find((c) => x === c.toLowerCase() || x.startsWith(c.toLowerCase() + "-"));
+      if (m) { pick = m; break; }
+    }
+    location.replace("/" + (have.includes(pick) ? pick : "en") + "/");
   </script>
 </head>
 <body>

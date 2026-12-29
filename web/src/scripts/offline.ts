@@ -41,7 +41,7 @@ if (root && cfgEl && "caches" in window) {
   /** edizioni della biblioteca attivate nel lettore (stessa chiave del lettore), solo quelle che si possono salvare */
   function activeLib(): string[] {
     try {
-      const saved = JSON.parse(localStorage.getItem("editions:" + document.documentElement.lang) || "[]");
+      const saved = JSON.parse(localStorage.getItem("editions:" + document.documentElement.dataset.ui) || "[]");
       return Array.isArray(saved) ? saved.filter((id: string) => C.eds.includes(id)) : [];
     } catch { return []; }
   }

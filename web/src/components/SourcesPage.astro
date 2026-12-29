@@ -41,7 +41,7 @@ const pins = (id: string) =>
           <dt>{L.lic}</dt><dd><a href={s.licenza_url}>{srcText(s.licenza, lang)}</a></dd>
           {s.rischio && (<><dt>{L.state}</dt><dd class="risk">{s.rischio[lang]}</dd></>)}
           {s.licenza_nota && (<><dt>{L.state}</dt><dd>{s.licenza_nota[lang]}</dd></>)}
-          <dt>{L.attr}</dt><dd>{srcText(s.attribuzione, lang)}</dd>
+          <dt>{L.attr}</dt><dd class="attr">{srcText(s.attribuzione, lang)}</dd>
           <dt>{L.pin}</dt><dd class="mono">{pins(s.id).map((p) => <span>{p}</span>)}</dd>
           <dt>{L.home}</dt><dd><a href={s.home}>{s.home}</a></dd>
         </dl>

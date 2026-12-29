@@ -29,9 +29,9 @@ const caps = Array.from({ length: b.capitoli }, (_, i) => i + 1);
   <div class="wrap">
     <p class="eyebrow"><a href={url.bible(lang)}>{t.nav.bible}</a> · {t.testament[b.testamento]}</p>
     <h1>{b.nome[lang]}</h1>
-    <p class="lede">{b.edizioni.map((e) => sourceById(e).titolo[lang]).join(" · ")}</p>
+    <p class="lede" translate="no">{b.edizioni.map((e) => sourceById(e).titolo[lang]).join(" · ")}</p>
     {(b.biblioteca ?? []).length > 0 && (
-      <p class="libline">{({ it: "Nella biblioteca", es: "En la biblioteca", en: "In the library" })[lang]}: {(b.biblioteca ?? []).map((e) => sourceById(e).sigla).join(", ")}</p>
+      <p class="libline">{({ it: "Nella biblioteca", es: "En la biblioteca", en: "In the library" })[lang]}: <span translate="no">{(b.biblioteca ?? []).map((e) => sourceById(e).sigla).join(", ")}</span></p>
     )}
     <ol class="caps" aria-label={t.chapters}>
       {caps.map((c) => {

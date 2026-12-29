@@ -31,7 +31,7 @@ async function search(q: string, lang: UI, offset: number): Promise<{ items: Img
   const p: Record<string, string> = {
     action: "query", format: "json", origin: "*", generator: "search", gsrsearch: `${q} filetype:bitmap`, gsrnamespace: "6", gsrlimit: "24",
     gsroffset: String(offset), prop: "imageinfo", iiprop: "url|extmetadata|size", iiurlwidth: "320",
-    iiextmetadatafilter: "LicenseShortName|LicenseUrl|Artist|ImageDescription|ObjectName", iiextmetadatalanguage: lang, uselang: lang,
+    iiextmetadatafilter: "LicenseShortName|LicenseUrl|Artist|ImageDescription|ObjectName", iiextmetadatalanguage: document.documentElement.dataset.xl || lang, uselang: document.documentElement.dataset.xl || lang,
   };
   for (const [k, v] of Object.entries(p)) u.searchParams.set(k, v);
   const r = await fetch(u.toString(), { referrerPolicy: "no-referrer", headers: { "Api-User-Agent": "Biblo/1.0 (https://biblo.pages.dev)" } });

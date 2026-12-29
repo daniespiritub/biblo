@@ -131,6 +131,7 @@ const cfg = {
         const bar = el("div", "tagbar"); bar.append(el("span", "lab", T.filterTag));
         for (const t of ["", ...tags]) {
           const b = el("button", "chip" + (t === tagFilter ? " on" : ""), t || T.allTags); b.type = "button";
+          if (t) b.setAttribute("translate", "no");   // etichetta dell'utente
           b.onclick = () => { tagFilter = t; render(); };
           bar.append(b);
         }
