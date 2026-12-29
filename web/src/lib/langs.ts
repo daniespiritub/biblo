@@ -1,20 +1,20 @@
-// Nomi delle lingue delle edizioni, in italiano o spagnolo. Le lingue antiche hanno un nome fisso
+// Nomi delle lingue delle edizioni, nella lingua dell'interfaccia (italiano, spagnolo o inglese). Le lingue antiche hanno un nome fisso
 // (Intl non le conosce tutte o le chiama in modo poco chiaro); per le altre si usa Intl.DisplayNames.
 import type { Lang } from "./data";
 
-const FIXED: Record<string, [string, string]> = {
-  he: ["Ebraico", "Hebreo"], hbo: ["Ebraico", "Hebreo"], grc: ["Greco", "Griego"], la: ["Latino", "Latín"],
-  cop: ["Copto", "Copto"], syr: ["Siriaco", "Siríaco"], got: ["Gotico", "Gótico"], cu: ["Slavo ecclesiastico", "Eslavo eclesiástico"],
-  gez: ["Ge'ez (etiopico antico)", "Ge'ez (etíope antiguo)"], lzh: ["Cinese classico (wenli)", "Chino clásico (wenli)"],
-  el: ["Greco moderno", "Griego moderno"], luo: ["Luo", "Luo"], nag: ["Nagamese", "Nagamés"], ceb: ["Cebuano", "Cebuano"],
+const FIXED: Record<string, [string, string, string]> = {
+  he: ["Ebraico", "Hebreo", "Hebrew"], hbo: ["Ebraico", "Hebreo", "Hebrew"], grc: ["Greco", "Griego", "Greek"], la: ["Latino", "Latín", "Latin"],
+  cop: ["Copto", "Copto", "Coptic"], syr: ["Siriaco", "Siríaco", "Syriac"], got: ["Gotico", "Gótico", "Gothic"], cu: ["Slavo ecclesiastico", "Eslavo eclesiástico", "Church Slavonic"],
+  gez: ["Ge'ez (etiopico antico)", "Ge'ez (etíope antiguo)", "Ge'ez (Classical Ethiopic)"], lzh: ["Cinese classico (wenli)", "Chino clásico (wenli)", "Classical Chinese (Wenli)"],
+  el: ["Greco moderno", "Griego moderno", "Modern Greek"], luo: ["Luo", "Luo", "Luo"], nag: ["Nagamese", "Nagamés", "Nagamese"], ceb: ["Cebuano", "Cebuano", "Cebuano"],
 };
 // ordine: lingue originali e versioni antiche, poi italiano e spagnolo, poi le altre in ordine alfabetico
-export const PRIORITY = ["he", "grc", "la", "syr", "cop", "got", "cu", "gez", "lzh", "it", "es"];
+export const PRIORITY = ["he", "grc", "la", "syr", "cop", "got", "cu", "gez", "lzh", "it", "es", "en"];
 const cache = new Map<string, Intl.DisplayNames>();
 
 export function langName(code: string, lang: Lang): string {
   const f = FIXED[code];
-  if (f) return f[lang === "it" ? 0 : 1];
+  if (f) return f[lang === "it" ? 0 : lang === "es" ? 1 : 2];
   try {
     let dn = cache.get(lang);
     if (!dn) { dn = new Intl.DisplayNames([lang], { type: "language" }); cache.set(lang, dn); }

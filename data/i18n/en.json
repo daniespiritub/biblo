@@ -1,0 +1,935 @@
+{
+  "books": {
+    "Gen": "Genesis",
+    "Exod": "Exodus",
+    "Lev": "Leviticus",
+    "Num": "Numbers",
+    "Deut": "Deuteronomy",
+    "Josh": "Joshua",
+    "Judg": "Judges",
+    "Ruth": "Ruth",
+    "1Sam": "1 Samuel",
+    "2Sam": "2 Samuel",
+    "1Kgs": "1 Kings",
+    "2Kgs": "2 Kings",
+    "1Chr": "1 Chronicles",
+    "2Chr": "2 Chronicles",
+    "Ezra": "Ezra",
+    "Neh": "Nehemiah",
+    "Esth": "Esther",
+    "Job": "Job",
+    "Ps": "Psalms",
+    "Prov": "Proverbs",
+    "Eccl": "Ecclesiastes (Qoheleth)",
+    "Song": "Song of Songs",
+    "Isa": "Isaiah",
+    "Jer": "Jeremiah",
+    "Lam": "Lamentations",
+    "Ezek": "Ezekiel",
+    "Dan": "Daniel",
+    "Hos": "Hosea",
+    "Joel": "Joel",
+    "Amos": "Amos",
+    "Obad": "Obadiah",
+    "Jonah": "Jonah",
+    "Mic": "Micah",
+    "Nah": "Nahum",
+    "Hab": "Habakkuk",
+    "Zeph": "Zephaniah",
+    "Hag": "Haggai",
+    "Zech": "Zechariah",
+    "Mal": "Malachi",
+    "Tob": "Tobit",
+    "Jdt": "Judith",
+    "Wis": "Wisdom",
+    "Sir": "Sirach (Ecclesiasticus)",
+    "Bar": "Baruch",
+    "1Macc": "1 Maccabees",
+    "2Macc": "2 Maccabees",
+    "1Esd": "1 Esdras (Greek; 3 Esdras in the Vulgate)",
+    "2Esd": "2 Esdras (4 Esdras in the Vulgate)",
+    "3Macc": "3 Maccabees",
+    "4Macc": "4 Maccabees",
+    "PrMan": "Prayer of Manasseh",
+    "EsthGr": "Esther (Greek, with the additions)",
+    "DanGr": "Daniel (Greek, with the additions)",
+    "Matt": "Matthew",
+    "Mark": "Mark",
+    "Luke": "Luke",
+    "John": "John",
+    "Acts": "Acts of the Apostles",
+    "Rom": "Romans",
+    "1Cor": "1 Corinthians",
+    "2Cor": "2 Corinthians",
+    "Gal": "Galatians",
+    "Eph": "Ephesians",
+    "Phil": "Philippians",
+    "Col": "Colossians",
+    "1Thess": "1 Thessalonians",
+    "2Thess": "2 Thessalonians",
+    "1Tim": "1 Timothy",
+    "2Tim": "2 Timothy",
+    "Titus": "Titus",
+    "Phlm": "Philemon",
+    "Heb": "Hebrews",
+    "Jas": "James",
+    "1Pet": "1 Peter",
+    "2Pet": "2 Peter",
+    "1John": "1 John",
+    "2John": "2 John",
+    "3John": "3 John",
+    "Jude": "Jude",
+    "Rev": "Revelation"
+  },
+  "sources": {
+    "wlc": {
+      "titolo": "Leningrad Codex — Westminster Leningrad Codex 4.20",
+      "descrizione": "Digital transcription of the Leningrad Codex (National Library of Russia, shelfmark Evr. I B 19 A), with morphology from the Open Scriptures Hebrew Bible. It is the reading of a single medieval manuscript, not a critical text and not the original.",
+      "data_testo": "manuscript dated 1008/1009 AD (colophon); WLC 4.20 transcription (2016)"
+    },
+    "sblgnt": {
+      "titolo": "SBL Greek New Testament (v1.2)",
+      "descrizione": "Modern critical edition edited by Michael W. Holmes (2010). It is a scholarly reconstruction of the Greek text based on the comparison of editions and manuscripts: it does not match any single manuscript. v1.2 (2023) includes John 7:53–8:11.",
+      "data_testo": "2010; v1.2 of 10/07/2023"
+    },
+    "diodati": {
+      "titolo": "Diodati (1641), 19th-century revision",
+      "descrizione": "Protestant translation by Giovanni Diodati (1607, second edition 1641) from the Hebrew and Greek texts then available (for the NT, the Textus Receptus). The digital text freely available is NOT the 1641 edition: eBible describes it as the 1821 revision and titles it 'Diodati Bibbia 1885'. Which printed edition it reproduces exactly remains to be verified.",
+      "data_testo": "translation 1607/1641; revision 1821 (according to eBible)"
+    },
+    "riveduta": {
+      "titolo": "Riveduta (Luzzi, 1924/1927)",
+      "descrizione": "Protestant revision of the Diodati promoted by the British and Foreign Bible Society (from 1906) and directed by the Waldensian pastor Giovanni Luzzi (1856–1948): New Testament 1924, complete Bible 1925/1927. It is not a new translation but a revision of the Diodati against the Hebrew and Greek texts. The other members of the committee are not named in the sources consulted; the it.wikisource note that suspended its upload «per dubbi sul copyright» (“due to copyright doubts”) dates from 2011 or earlier, when Luzzi's rights were still in force.",
+      "data_testo": "NT 1924; Bible 1925/1927"
+    },
+    "rv1909": {
+      "titolo": "Reina-Valera 1909",
+      "descrizione": "The 1909 revision of the translation by Casiodoro de Reina (Biblia del Oso, 1569) as revised by Cipriano de Valera (1602). For the NT it follows the Textus Receptus tradition.",
+      "data_testo": "1909"
+    },
+    "tvtms": {
+      "titolo": "TVTMS — tables of the versification traditions (STEPBible)",
+      "descrizione": "Tables describing how the Hebrew, English, Latin and Greek traditions number the verses, with tests to recognise which tradition a Bible follows. We use them to align the rows of the comparison; each edition keeps showing its own numbering. The file is not redistributed: we download it from the source, as STEPBible requests.",
+      "data_testo": "version of 2 November 2026 (pinned commit)"
+    },
+    "morphgnt": {
+      "titolo": "MorphGNT: SBLGNT Edition — lemmas and grammatical analysis",
+      "descrizione": "For each word of the SBLGNT: dictionary form (lemma) and grammatical analysis. It is based on the 2010 SBLGNT: verses in which the text differs from the v1.2 we show are left without analysis, instead of being linked approximately.",
+      "data_testo": "version 6.12 (pinned commit of 21/01/2024)",
+      "rischio": "Share-alike licence: the derived data (lemmas and analyses in the site's files) must be redistributed under the same licence."
+    },
+    "tbesg": {
+      "titolo": "TBESG — essential Greek lexicon (STEPBible)",
+      "descrizione": "Greek lexicon from Tyndale House. We use its short English gloss (only as a reference, never as an Italian translation) and its definition: for almost all lemmas it is Abbott-Smith (1922, public domain) revised by Tyndale House; 74 entries come from the Middle Liddell of the Perseus Digital Library (CC BY-SA 4.0) and are marked as such. The file is not redistributed: we download it from the source, as STEPBible requests.",
+      "data_testo": "version of 2 November 2026 (pinned commit)"
+    },
+    "tbesh": {
+      "titolo": "TBESH — essential Hebrew lexicon (STEPBible)",
+      "descrizione": "Hebrew and Aramaic lexicon from Tyndale House, linked to the extended Strong numbers used by the OSHB morphology. We use only its form, transliteration and short English gloss (as a reference). The definitions are not used: the file warns that they derive from Online Bible's Abridged BDB and require separate permission. The file is not redistributed: we download it from the source, as STEPBible requests.",
+      "data_testo": "version of 2 November 2026 (pinned commit)"
+    },
+    "openbible": {
+      "titolo": "Cross-references (OpenBible.info)",
+      "descrizione": "344,799 links between verses, drawn largely from the Treasury of Scripture Knowledge (19th century, public domain), with the votes of OpenBible.info users indicating their perceived usefulness. They are thematic references proposed by the compilers, not evidence of dependence between texts; the votes are not a scholarly judgement. We exclude the 1,166 references with a negative vote.",
+      "data_testo": "version of 21/12/2026 (SHA-256 recorded)"
+    },
+    "cntr": {
+      "titolo": "Transcriptions of the ancient Greek manuscripts (CNTR)",
+      "descrizione": "Electronic transcriptions of 130 Greek witnesses of the New Testament dated up to about the 4th century (papyri, majuscule codices, ostraca), edited by Alan Bunning (Center for New Testament Restoration). They record visible, damaged and missing letters, words supplied by the transcriber, scribal corrections and nomina sacra. The supplied parts are reconstructions, not text legible on the manuscript.",
+      "data_testo": "export of 01/10/2026 (pinned commit)",
+      "rischio": "Share-alike licence: data derived from the transcriptions must be redistributed under the same licence and with attribution to Alan Bunning and the CNTR."
+    },
+    "ntvmr": {
+      "titolo": "INTF manuscript catalogue (New Testament Virtual Manuscript Room)",
+      "descrizione": "For each manuscript transcribed by the CNTR we read from the catalogue of the Institut für Neutestamentliche Textforschung (Münster) the dating (century and range of years), the institution that holds it with its shelfmark, and the identifier for linking to the images in their viewer. The images are not copied.",
+      "data_testo": "consulted on 28/12/2026 through the public API",
+      "rischio": "The NTVMR terms page covers user contributions (CC BY) and the images (rights of the institutions), not the catalogue metadata. Confirmation must be requested from the INTF before publication."
+    },
+    "tsk": {
+      "titolo": "Treasury of Scripture Knowledge (c. 1880)",
+      "descrizione": "A repertory of cross-references compiled in the 19th century (Canne, Browne, Blayney, Scott and others). For each verse of the King James it lists the keywords and, for each of them, the related passages; it adds marginal notes (literal readings from the Hebrew or Greek) and a summary of each chapter. The keywords are in English because they refer to the King James text. It is a work of its time: the links are thematic, not evidence of dependence between texts.",
+      "data_testo": "SWORD module 1.4 (2001), text c. 1880"
+    },
+    "bdb": {
+      "titolo": "Brown–Driver–Briggs, Hebrew and Aramaic lexicon (1906)",
+      "descrizione": "The lexicon of Brown, Driver and Briggs (1906), in the public domain, in the digital transcription of the Open Scriptures Hebrew Bible, with the index that links it to the extended Strong numbers of the OSHB morphology. The transcription is in progress: each entry shows the status declared by the project, and incomplete entries are flagged as such.",
+      "data_testo": "commit of 02/09/2019 (pinned)"
+    },
+    "eusebio": {
+      "titolo": "Ammonian sections and Eusebian canons (4th century)",
+      "descrizione": "The system by which Eusebius of Caesarea (4th century) divided the four Gospels into numbered sections and gathered them into ten tables (canons) of parallel passages: canon I = passages found in all four, canons II–IX = combinations of three or two Gospels, canon X = passages peculiar to one only. It is found in the margins of many manuscripts, including Codex Sinaiticus. The digital table comes from the hypomnema project (MIT licence), which does not state the edition from which the sections are taken: we have spot-checked it (number of sections 355/241/342/232; feeding of the multitude Mt 147, Mk 64, Lk 93, Jn 49 in canon I). The counts of some tables differ slightly from the most frequently cited ones, as also happens among the manuscripts.",
+      "data_testo": "4th-century system; digital table, commit of 27/10/2026"
+    },
+    "pdt": {
+      "titolo": "Section titles in Spanish — Palabra de Dios para ti (2020)",
+      "descrizione": "We use only the section titles of this Spanish translation, for the Spanish interface: not the biblical text. The titles are editorial choices of the translation and are not part of the ancient text.",
+      "data_testo": "2020; eBible file (SHA-256 recorded)"
+    },
+    "librivox": {
+      "titolo": "Reina-Valera audio (LibriVox)",
+      "descrizione": "Readings of the Reina-Valera recorded by LibriVox volunteers and preserved on Internet Archive. LibriVox recordings are dedicated to the public domain (in the United States; elsewhere LibriVox advises checking). The text read is declared as the Reina-Valera «Antigua» (BibleGateway RVA) or 1909: spot-checked against our RV1909, it matches except for capitalisation. Some recordings cover several chapters or a whole book in a single file.",
+      "data_testo": "catalogue consulted on 28/12/2026 (SHA-256 recorded)"
+    },
+    "lxxbrenton": {
+      "titolo": "Septuagint, Greek text of the Brenton edition",
+      "descrizione": "Ancient Greek translation of the Hebrew Bible (3rd–1st century BC), in the Greek text published by L. C. L. Brenton (1844–1851), based mainly on Codex Vaticanus. It is not Rahlfs' critical edition, which is under copyright. The deuterocanonical books present in the source are not yet shown.",
+      "data_testo": "translation 3rd–1st century BC; edition 1844–1851"
+    },
+    "rp2018": {
+      "titolo": "Greek New Testament, Byzantine text (Robinson-Pierpont 2018)",
+      "descrizione": "Reconstruction of the Byzantine text (the majority form in medieval manuscripts) edited by Maurice A. Robinson and William G. Pierpont, 2018 edition. The editors freely permit its copying and distribution. In the digital source the text has no accents or breathings and uses σ even at the end of words: we show it that way, without retouching.",
+      "data_testo": "2018 edition"
+    },
+    "patr1904": {
+      "titolo": "Greek New Testament, Patriarchal edition (1904)",
+      "descrizione": "Official text of the Greek Orthodox Church published by the Patriarchate of Constantinople in 1904 (ed. B. Antoniades), with 20 corrections from later editions according to eBible.",
+      "data_testo": "1904"
+    },
+    "tr": {
+      "titolo": "Greek New Testament, Textus Receptus",
+      "descrizione": "The printed Greek text of the tradition of Erasmus (1516), Stephanus and Beza, the basis of the Protestant translations of the 16th–17th centuries (including Reina-Valera, Diodati and King James). The digital edition does not state which exact printing it reproduces; Adam Boyd's notes comparing it with the manuscripts are not yet shown.",
+      "data_testo": "16th–17th century"
+    },
+    "tisch": {
+      "titolo": "Tischendorf's Greek New Testament (8th edition)",
+      "descrizione": "Critical edition by Constantin von Tischendorf (1869–1872), the discoverer of Codex Sinaiticus, which he gives great weight. Digital text by G. Clint Yale with additions from M. A. Robinson's Westcott-Hort.",
+      "data_testo": "1869–1872"
+    },
+    "vulgclem": {
+      "titolo": "Clementine Vulgate (1592/1598)",
+      "descrizione": "Jerome's Latin translation (late 4th – early 5th century) in the official edition promulgated by Clement VIII (1592; this transcription gives 1598). The notes of the Glossa ordinaria present in the source are not shown; the deuterocanonical books are not yet shown.",
+      "data_testo": "4th–5th century; edition 1592/1598"
+    },
+    "salkinson": {
+      "titolo": "New Testament in Hebrew (Salkinson-Ginsburg, 1886)",
+      "descrizione": "Translation of the New Testament into Biblical Hebrew by Isaac Salkinson, completed by Christian David Ginsburg (1886). It is a modern translation, not an ancient text.",
+      "data_testo": "1886"
+    },
+    "bohairic": {
+      "titolo": "Bohairic Coptic New Testament",
+      "descrizione": "Ancient Coptic translation (Bohairic dialect, Lower Egypt) based on the edition by G. W. Horner (1898–1905), in a «standardised» form by J. Warren Wells: punctuation and divisions aligned with modern Greek editions, nomina sacra expanded. It is therefore not a diplomatic transcription.",
+      "data_testo": "translation c. 3rd–4th century (date debated); edition 1898–1905"
+    },
+    "mapm": {
+      "titolo": "Miqra al pi ha-Masorah (Masoretic text)",
+      "descrizione": "Edition of the Masoretic text based on the Aleppo Codex (10th century) and related manuscripts, taking the Masoretic tradition into account. OSIS version by Ben Denckla; the source's notes are not yet shown. Useful alongside the Leningrad Codex (WLC) to see where the two traditions differ.",
+      "data_testo": "base manuscript 10th century; modern digital edition"
+    },
+    "nestle1904": {
+      "titolo": "Eberhard Nestle's Greek New Testament (1904)",
+      "descrizione": "Edition by Eberhard Nestle published in 1904 by the British and Foreign Bible Society, ancestor of the Nestle-Aland editions. Transcription from the 1904 and 1913 editions.",
+      "data_testo": "1904"
+    },
+    "srgnt": {
+      "titolo": "Statistical Restoration Greek New Testament (2022)",
+      "descrizione": "Greek text reconstructed by Alan Bunning (Center for New Testament Restoration) with a statistical method applied to the transcriptions of the oldest manuscripts; the same transcriptions we show in the manuscripts panel.",
+      "data_testo": "2022"
+    },
+    "peshitta": {
+      "titolo": "Syriac Peshitta (New Testament)",
+      "descrizione": "Standard Syriac version of the Churches of the Syriac tradition, in the text published by the British and Foreign Bible Society in 1905. Syriac is an Aramaic dialect. The module contains only the New Testament.",
+      "data_testo": "translation c. 2nd–5th century; edition 1905"
+    },
+    "wulfila": {
+      "titolo": "Wulfila's Gothic Bible",
+      "descrizione": "Translation into Gothic attributed to Bishop Wulfila (4th century), preserved only in part (mainly Gospels and letters of Paul; little of the Old Testament). Text of the edition by Wilhelm Streitberg (1919), from the Project Wulfila of the University of Antwerp.",
+      "data_testo": "4th century; edition 1919"
+    },
+    "vulgsist": {
+      "titolo": "Sixtine Vulgate (1590)",
+      "descrizione": "Edition of the Vulgate commissioned by Sixtus V (1590), withdrawn shortly after his death and replaced by the Clementine (1592): comparing them shows the corrections made. The deuterocanonical books are not yet shown.",
+      "data_testo": "1590"
+    },
+    "sahidic": {
+      "titolo": "Sahidic Coptic New Testament (ed. Horner)",
+      "descrizione": "Ancient Coptic translation in the Sahidic dialect (Upper Egypt), one of the oldest versions of the New Testament, in the edition by George William Horner (1911–1924).",
+      "data_testo": "translation c. 3rd century; edition 1911–1924"
+    },
+    "cslav": {
+      "titolo": "Elizabethan Church Slavonic Bible (1757)",
+      "descrizione": "Bible in Church Slavonic in the authorised edition of 1751/1757 (known as the Elizabethan Bible), still in use in the Russian Orthodox Church. This transcription (rusbible.ru) uses a modernised spelling. The deuterocanonical books are not yet shown.",
+      "data_testo": "1751/1757"
+    },
+    "itafb": {
+      "titolo": "Italian Free Bible (draft)",
+      "descrizione": "Modern Italian translation by eBible.org, dedicated to the public domain (CC0). The source itself describes it as a draft translation under revision.",
+      "data_testo": "21st century (draft)"
+    },
+    "rv1865": {
+      "titolo": "Reina-Valera 1865",
+      "descrizione": "Revision of Cipriano de Valera's Bible (1602) published in 1865. The transcription (2018) updated only the written accents according to current rules, declaring the rest of the text unchanged.",
+      "data_testo": "1865; accent spelling updated in 2018"
+    },
+    "rv1858nt": {
+      "titolo": "Reina-Valera, New Testament 1858",
+      "descrizione": "New Testament of the «Antigua versión de Cipriano de Valera revisada, con arreglo al original griego» (Valera 1858), from a reprint by the British and Foreign Bible Society (Madrid, 1884). New Testament only.",
+      "data_testo": "1858 (reprint 1884)"
+    },
+    "scio": {
+      "titolo": "Felipe Scío, New Testament (1797)",
+      "descrizione": "New Testament of the first authorised complete Catholic Bible in Spanish, translated from the Latin Vulgate by Felipe Scío de San Miguel (second edition, 1797). New Testament only.",
+      "data_testo": "1797"
+    },
+    "torresamat": {
+      "titolo": "Torres Amat (1884)",
+      "descrizione": "Catholic translation from the Vulgate by Félix Torres Amat (1823–1825), in the edition illustrated by Gustave Doré (Barcelona, Montaner y Simón, 1883–1884). Transcription by the Emendatio project, dedicated to the public domain (CC0), from the Internet Archive scans. The deuterocanonical books are not yet shown.",
+      "data_testo": "1823–1825; edition 1883–1884"
+    },
+    "pdtfull": {
+      "titolo": "Palabra de Dios para ti (2020)",
+      "descrizione": "Modern translation by the Asociación Bíblica Latinoamericana, licensed CC BY 4.0. It is the same source as the Spanish section titles.",
+      "data_testo": "2020"
+    },
+    "nbv": {
+      "titolo": "Nueva Biblia Viva (Biblica Open, 2008)",
+      "descrizione": "Modern translation in dynamic language by Biblica, published as «Biblica Open» under the CC BY-SA 4.0 licence.",
+      "data_testo": "2006/2008"
+    },
+    "vbl": {
+      "titolo": "Versión Biblia Libre (2025)",
+      "descrizione": "Modern translation by Jonathan Gallagher and Shelly Barrios de Avila, licensed CC BY-SA 4.0.",
+      "data_testo": "2025"
+    },
+    "bes": {
+      "titolo": "La Biblia en Español Sencillo",
+      "descrizione": "Modern translation into simple Spanish (AudioBiblia.org, edited by Irma Flores), in the public domain according to eBible.",
+      "data_testo": "2026"
+    },
+    "blm": {
+      "titolo": "Santa Biblia libre para el mundo (draft)",
+      "descrizione": "Modern translation by David Williams and Michael Paul Johnson, in the public domain. The source describes it as a draft under revision.",
+      "data_testo": "21st century (draft)"
+    },
+    "bll": {
+      "titolo": "Santa Biblia libre latinoamericana (draft)",
+      "descrizione": "Modern translation into Latin American Spanish, in the public domain. The source describes it as a draft under revision.",
+      "data_testo": "21st century (draft)"
+    },
+    "rvg": {
+      "titolo": "Reina Valera Gómez",
+      "descrizione": "Revision of the Reina-Valera by Humberto Gómez Caballero (2004/2010). CC BY-NC-ND licence: it may be shown free of charge and without changes, as we do; it may not be used for commercial purposes.",
+      "data_testo": "2004/2010"
+    },
+    "twi": {
+      "titolo": "Biblica® Wonhia ɛho kwamma nhoma Akuapem Twi Nkwa Asɛm",
+      "descrizione": "«Biblica® Wonhia ɛho kwamma nhoma Akuapem Twi Nkwa Asɛm». Text as published by eBible.org (Copyright © 1996, 2020 Biblica, Inc.). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "alb": {
+      "titolo": "Albanian Bible",
+      "descrizione": "«Albanian Bible». Text as published by CrossWire. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "arbnav": {
+      "titolo": "Ketab El Hayat Majani/كتاب الحياة مجانى",
+      "descrizione": "«Ketab El Hayat Majani/كتاب الحياة مجانى». Text as published by eBible.org (Copyright © 1988, 1997, 2012 Biblica, Inc.® ح‫قوق الطبع). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "arb-vd": {
+      "titolo": "الكتاب المقدس باللغة العربية، فان دايك",
+      "descrizione": "«الكتاب المقدس باللغة العربية، فان دايك». Text as published by eBible.org. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "twiasante": {
+      "titolo": "Biblica® Wɔnhia ɛho kwamma nwoma Asante Twi Nkwa Asɛm",
+      "descrizione": "«Biblica® Wɔnhia ɛho kwamma nwoma Asante Twi Nkwa Asɛm». Text as published by eBible.org (Copyright © 1996, 2020 Biblica, Inc.). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "asmfb": {
+      "titolo": "ইণ্ডিয়ান ৰিভাইচ ভাৰচন (IRV) আচামিচ - 2019",
+      "descrizione": "«ইণ্ডিয়ান ৰিভাইচ ভাৰচন (IRV) আচামিচ - 2019». Text as published by eBible.org (Copyright © 2017, 2018 Bridge Connectivity Solutions). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": "2019"
+    },
+    "benirv": {
+      "titolo": "ইন্ডিয়ান রিভাইজড ভার্সন (IRV) - বেঙ্গলী",
+      "descrizione": "«ইন্ডিয়ান রিভাইজড ভার্সন (IRV) - বেঙ্গলী». Text as published by eBible.org (Copyright © 2018, 2019 Bridge Connectivity Solutions Pvt. Ltd.). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "cebpinadayag": {
+      "titolo": "Cebuano Pinadayag",
+      "descrizione": "«Cebuano Pinadayag». Text as published by CrossWire. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "nya": {
+      "titolo": "Biblica® Tsekulani Mawu a Mulungu mu Chichewa Chalero",
+      "descrizione": "«Biblica® Tsekulani Mawu a Mulungu mu Chichewa Chalero». Text as published by eBible.org (Copyright © 2016, 2002 Biblica, Inc.). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "chiuns": {
+      "titolo": "和合本 (简体字)",
+      "descrizione": "«和合本 (简体字)». Text as published by CrossWire. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "chiun": {
+      "titolo": "和合本 (繁體字)",
+      "descrizione": "«和合本 (繁體字)». Text as published by CrossWire. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "hrvbib": {
+      "titolo": "Biblica® Open Knjiga O Kristu",
+      "descrizione": "«Biblica® Open Knjiga O Kristu». Text as published by eBible.org (Copyright © 1982, 1992, 2000 Biblica, Inc.). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "czebkr": {
+      "titolo": "Czech Bible Kralicka",
+      "descrizione": "«Czech Bible Kralicka». Text as published by CrossWire. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "ceslb": {
+      "titolo": "Biblica® Open Slovo na cestu",
+      "descrizione": "«Biblica® Open Slovo na cestu». Text as published by eBible.org (Copyright © 1988, 2000, 2012 Biblica, Inc.). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "nldov": {
+      "titolo": "OpenVertaling",
+      "descrizione": "«OpenVertaling». Text as published by eBible.org. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "afv2020": {
+      "titolo": "A Faithful Version",
+      "descrizione": "«A Faithful Version». Text as published by CrossWire (Copyrighted; Free non-commercial distribution). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "eng-asv": {
+      "titolo": "American Standard Version (1901)",
+      "descrizione": "«American Standard Version (1901)». Text as published by eBible.org. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": "1901"
+    },
+    "bsb": {
+      "titolo": "Berean Standard Bible",
+      "descrizione": "«Berean Standard Bible». Text as published by CrossWire (Creative Commons: CC0). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "engbbe": {
+      "titolo": "Bible in Basic English",
+      "descrizione": "«Bible in Basic English». Text as published by eBible.org. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "eng-brenton": {
+      "titolo": "Brenton Septuagint Translation",
+      "descrizione": "«Brenton Septuagint Translation». Text as published by eBible.org. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "engdby": {
+      "titolo": "Darby Translation",
+      "descrizione": "«Darby Translation». Text as published by eBible.org. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "drc": {
+      "titolo": "Douay-Rheims Bible, Challoner Revision",
+      "descrizione": "«Douay-Rheims Bible, Challoner Revision». Text as published by CrossWire. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "engemtv": {
+      "titolo": "English Majority Text Version",
+      "descrizione": "«English Majority Text Version». Text as published by eBible.org (Copyright © 2014 Dr. Paul W. Esposito). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "murdock": {
+      "titolo": "James Murdock's Translation of the Syriac Peshitta",
+      "descrizione": "«James Murdock's Translation of the Syriac Peshitta». Text as published by CrossWire. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "jps": {
+      "titolo": "Jewish Publication Society Old Testament",
+      "descrizione": "«Jewish Publication Society Old Testament». Text as published by CrossWire. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "jubilee2000": {
+      "titolo": "English Jubilee 2000 Bible",
+      "descrizione": "«English Jubilee 2000 Bible». Text as published by CrossWire (Copyrighted; Free non-commercial distribution). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": "2000"
+    },
+    "eng-kjv": {
+      "titolo": "King James Version + Apocrypha",
+      "descrizione": "«King James Version + Apocrypha». Text as published by eBible.org. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "leb": {
+      "titolo": "The Lexham English Bible",
+      "descrizione": "«The Lexham English Bible». Text as published by CrossWire (Copyright 2010, 2012 Logos Research Systems, Inc.). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "englsv": {
+      "titolo": "Literal Standard Version",
+      "descrizione": "«Literal Standard Version». Text as published by eBible.org (Copyright © 2020 Covenant Press). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "rnkjv": {
+      "titolo": "Restored Name King James Version",
+      "descrizione": "«Restored Name King James Version». Text as published by CrossWire. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "eng-rv": {
+      "titolo": "Revised Version with Apocrypha (1895)",
+      "descrizione": "«Revised Version with Apocrypha (1895)». Text as published by eBible.org. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": "1895"
+    },
+    "engtcent": {
+      "titolo": "Text-Critical English New Testament",
+      "descrizione": "«Text-Critical English New Testament». Text as published by eBible.org (Copyright © 2022 Robert Adam Boyd). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "webster": {
+      "titolo": "Webster Bible",
+      "descrizione": "«Webster Bible». Text as published by CrossWire. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "weymouth": {
+      "titolo": "Weymouth NT (1912)",
+      "descrizione": "«Weymouth NT (1912)». Text as published by CrossWire. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": "1912"
+    },
+    "eng-web": {
+      "titolo": "World English Bible Classic",
+      "descrizione": "«World English Bible Classic». Text as published by eBible.org. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "ylt": {
+      "titolo": "Young's Literal Translation (1898)",
+      "descrizione": "«Young's Literal Translation (1898)». Text as published by CrossWire. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": "1898"
+    },
+    "ewe": {
+      "titolo": "Biblica® Se aɖeke mebla Biblia zazã o Agbenya La™",
+      "descrizione": "«Biblica® Se aɖeke mebla Biblia zazã o Agbenya La™». Text as published by eBible.org (Copyright © 1988, 2006, 2020 Biblica, Inc.). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "pesopv": {
+      "titolo": "ترجمه قدیم",
+      "descrizione": "«ترجمه قدیم». Text as published by eBible.org. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "fin": {
+      "titolo": "Biblica® Avoin Elävä uutinen: Uusi testamentti vapaasti kerrottuna",
+      "descrizione": "«Biblica® Avoin Elävä uutinen: Uusi testamentti vapaasti kerrottuna». Text as published by eBible.org (Copyright © 1976 Biblica, Inc.). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "finpr": {
+      "titolo": "Finnish Pyhä Raamattu (1933/1938)",
+      "descrizione": "«Finnish Pyhä Raamattu (1933/1938)». Text as published by CrossWire. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": "1933"
+    },
+    "frajnd": {
+      "titolo": "Bible J.N. Darby",
+      "descrizione": "«Bible J.N. Darby». Text as published by eBible.org. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "fralsg": {
+      "titolo": "Louis Segond 1910",
+      "descrizione": "«Louis Segond 1910». Text as published by eBible.org. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": "1910"
+    },
+    "fra_fob": {
+      "titolo": "La Sainte Bible",
+      "descrizione": "«La Sainte Bible». Text as published by eBible.org. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "gerelb1905": {
+      "titolo": "German Darby Unrevidierte Elberfelder (1905)",
+      "descrizione": "«German Darby Unrevidierte Elberfelder (1905)». Text as published by CrossWire. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": "1905"
+    },
+    "deu1912": {
+      "titolo": "Lutherbibel 1912",
+      "descrizione": "«Lutherbibel 1912». Text as published by eBible.org. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": "1912"
+    },
+    "deu1951": {
+      "titolo": "Die Schlachter-Bibel 1951",
+      "descrizione": "«Die Schlachter-Bibel 1951». Text as published by eBible.org (Copyright © 1951 Genfer Bibelgeschellschaft (Geneva Bible Society)). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": "1951"
+    },
+    "grevamvas": {
+      "titolo": "Neophytos Vamvas's translation of the Holy Bible into modern Greek (1850)",
+      "descrizione": "«Neophytos Vamvas's translation of the Holy Bible into modern Greek (1850)». Text as published by CrossWire. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": "1850"
+    },
+    "guj2017": {
+      "titolo": "ઇન્ડિયન રીવાઇઝ્ડ વર્ઝન ગુજરાતી - 2019",
+      "descrizione": "«ઇન્ડિયન રીવાઇઝ્ડ વર્ઝન ગુજરાતી - 2019». Text as published by eBible.org (Copyright © 2019 Bridge Connectivity Solutions). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": "2019"
+    },
+    "hausa": {
+      "titolo": "Biblica® Buɗaɗɗen Littafi Mai Tsarki, Sabon Rai Don Kowa™",
+      "descrizione": "«Biblica® Buɗaɗɗen Littafi Mai Tsarki, Sabon Rai Don Kowa™». Text as published by eBible.org (Copyright © 2009, 2020 Biblica, Inc.). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "heblb": {
+      "titolo": "Biblica®‎ ‫הברית החדשה/הדרך זכויות פתוחות",
+      "descrizione": "«Biblica®‎ ‫הברית החדשה/הדרך זכויות פתוחות». Text as published by eBible.org (Copyright © 2009 Biblica, Inc.). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "hin2017": {
+      "titolo": "इंडियन रिवाइज्ड वर्जन (IRV) हिंदी - 2019",
+      "descrizione": "«इंडियन रिवाइज्ड वर्जन (IRV) हिंदी - 2019». Text as published by eBible.org (Copyright © 2017, 2018, 2019 Bridge Connectivity Solutions). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": "2019"
+    },
+    "hun": {
+      "titolo": "Biblica® Nyitott Újszövetség: élet, igazság és világosság",
+      "descrizione": "«Biblica® Nyitott Újszövetség: élet, igazság és világosság». Text as published by eBible.org (Copyright © 2021 Biblica, Inc.). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "hunkar": {
+      "titolo": "Revideált Károli Biblia 1908",
+      "descrizione": "«Revideált Károli Biblia 1908». Text as published by CrossWire. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": "1908"
+    },
+    "ibo": {
+      "titolo": "Biblica® Baịbụlụ Nsọ nʼIgbo Ndị Ugbu a nke dịrị onye ọbụla ịgụ",
+      "descrizione": "«Biblica® Baịbụlụ Nsọ nʼIgbo Ndị Ugbu a nke dịrị onye ọbụla ịgụ». Text as published by eBible.org (Copyright © 2020 Biblica, Inc.). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "japkougo": {
+      "titolo": "Japanese Kougo-yaku 口語訳「聖書」(1954/1955年版)",
+      "descrizione": "«Japanese Kougo-yaku 口語訳「聖書」(1954/1955年版)». Text as published by CrossWire. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": "1954"
+    },
+    "kanirv": {
+      "titolo": "ಇಂಡಿಯನ್ ರಿವೈಜ್ಡ್ ವರ್ಸನ್ (IRV) - ಕನ್ನಡ - 2019",
+      "descrizione": "«ಇಂಡಿಯನ್ ರಿವೈಜ್ಡ್ ವರ್ಸನ್ (IRV) - ಕನ್ನಡ - 2019». Text as published by eBible.org (Copyright © 2017, 2019 Bridge Connectivity Solutions). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": "2019"
+    },
+    "kik": {
+      "titolo": "Biblica® Kiugo Gĩtheru Kĩa Ngai Kĩhingũre",
+      "descrizione": "«Biblica® Kiugo Gĩtheru Kĩa Ngai Kĩhingũre». Text as published by eBible.org (Copyright © 2013 Biblica, Inc.). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "swhonmm": {
+      "titolo": "Biblica® Toleo Wazi Neno: Maandiko Matakatifu",
+      "descrizione": "«Biblica® Toleo Wazi Neno: Maandiko Matakatifu». Text as published by eBible.org (Copyright © 2018, 2024 Biblica, Inc.). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "swhonen": {
+      "titolo": "Biblica® Toleo Wazi Neno: Bibilia Takatifu™",
+      "descrizione": "«Biblica® Toleo Wazi Neno: Bibilia Takatifu™». Text as published by eBible.org (Copyright © 1984, 1989, 2009, 2015 Biblica, Inc.). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "lvgluck8": {
+      "titolo": "Latvian Glück 8th edition",
+      "descrizione": "«Latvian Glück 8th edition». Text as published by CrossWire. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "luo": {
+      "titolo": "Biblica® Ochiw Thuolo Motingʼo Loko Manyien™",
+      "descrizione": "«Biblica® Ochiw Thuolo Motingʼo Loko Manyien™». Text as published by eBible.org (Copyright © 2020 Biblica, Inc.). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "mal": {
+      "titolo": "ഇന്ത്യൻ റിവൈസ്ഡ് വേർഷൻ (IRV) - മലയാളം",
+      "descrizione": "«ഇന്ത്യൻ റിവൈസ്ഡ് വേർഷൻ (IRV) - മലയാളം». Text as published by eBible.org (Copyright © 2017, 2019 Bridge Communication Systems). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "mal2015": {
+      "titolo": "മലയാളം സത്യവേദപുസ്തകം 1910 - പരിഷ്കരിച്ച പതിപ്പ്, സമകാലിക ലിപിയിൽ",
+      "descrizione": "«മലയാളം സത്യവേദപുസ്തകം 1910 - പരിഷ്കരിച്ച പതിപ്പ്, സമകാലിക ലിപിയിൽ». Text as published by eBible.org (Copyright © 2015 The Free Bible Foundation). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": "1910"
+    },
+    "mar": {
+      "titolo": "इंडियन रीवाइज्ड वर्जन (IRV) - मराठी",
+      "descrizione": "«इंडियन रीवाइज्ड वर्जन (IRV) - मराठी». Text as published by eBible.org (Copyright © 2017, 2019 Bridge Connectivity Solutions). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "nag": {
+      "titolo": "Indian Standard Version (ISV) Nagamese",
+      "descrizione": "«Indian Standard Version (ISV) Nagamese». Text as published by eBible.org (Copyright © 2019 Bridge Connectivity Solutions). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "norsk": {
+      "titolo": "Bibelen på Norsk (1930)",
+      "descrizione": "«Bibelen på Norsk (1930)». Text as published by CrossWire. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": "1930"
+    },
+    "noblb": {
+      "titolo": "Biblica® Open En Levende Bok: Det Nye Testamentet",
+      "descrizione": "«Biblica® Open En Levende Bok: Det Nye Testamentet». Text as published by eBible.org (Copyright © 1978, 1988, 2005 Biblica, Inc.). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "ory": {
+      "titolo": "ଇଣ୍ଡିୟାନ ରିୱାଇସ୍ଡ୍ ୱରସନ୍ ଓଡିଆ",
+      "descrizione": "«ଇଣ୍ଡିୟାନ ରିୱାଇସ୍ଡ୍ ୱରସନ୍ ଓଡିଆ». Text as published by eBible.org (Copyright © 2017, 2019, 2021 Bridge Connectivity Solutions). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "polgdanska": {
+      "titolo": "Polish Biblia Gdanska (1881)",
+      "descrizione": "«Polish Biblia Gdanska (1881)». Text as published by CrossWire. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": "1881"
+    },
+    "polsz": {
+      "titolo": "Biblica® Słowo Życia, otwarty dostęp",
+      "descrizione": "«Biblica® Słowo Życia, otwarty dostęp». Text as published by eBible.org (Copyright © 1991, 2005, 2016 Biblica, Inc.). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "polubg": {
+      "titolo": "Święta Biblia",
+      "descrizione": "«Święta Biblia». Text as published by eBible.org (Copyright © 2018 Fundacja Wrota Nadziei). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "poralmeida1911": {
+      "titolo": "De 1911 Biblia Sagrada Traduzida em Portuguez Por João Ferreeira D'Almeida",
+      "descrizione": "«De 1911 Biblia Sagrada Traduzida em Portuguez Por João Ferreeira D'Almeida». Text as published by CrossWire (GPL). Shown without changes; the numbering is aligned to the site's grid, while keeping its own. Old Testament only: the New Testament index in the CrossWire module is disordered (final verses of Revelation repeated and inverted) and is not used, so as not to show displaced verses.",
+      "data_testo": "1911"
+    },
+    "pan": {
+      "titolo": "ਇੰਡਿਅਨ ਰਿਵਾਇਜ਼ਡ ਵਰਜ਼ਨ (IRV) - ਪੰਜਾਬੀ",
+      "descrizione": "«ਇੰਡਿਅਨ ਰਿਵਾਇਜ਼ਡ ਵਰਜ਼ਨ (IRV) - ਪੰਜਾਬੀ». Text as published by eBible.org (Copyright © 2017, 2019 Bridge Connectivity Solutions). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "russynodal": {
+      "titolo": "Синодального Перевода Библии",
+      "descrizione": "«Синодального Перевода Библии». Text as published by CrossWire. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "srkdijekav": {
+      "titolo": "Serbian Bible Daničić-Karadžić Ijekavski",
+      "descrizione": "«Serbian Bible Daničić-Karadžić Ijekavski». Text as published by CrossWire. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "sna": {
+      "titolo": "Biblica® Bhaibheri Dzvene Rakasununguka MuChiShona Chanhasi 2017",
+      "descrizione": "«Biblica® Bhaibheri Dzvene Rakasununguka MuChiShona Chanhasi 2017». Text as published by eBible.org (Copyright © 2005, 2018 Biblica, Inc.). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": "2017"
+    },
+    "som": {
+      "titolo": "Kitaabka Quduuska Ah",
+      "descrizione": "«Kitaabka Quduuska Ah». Text as published by eBible.org (Copyright © 1979, 2008 Society for International Ministries -- Kenya). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "swe1917": {
+      "titolo": "Swedish Bible (1917)",
+      "descrizione": "«Swedish Bible (1917)». Text as published by CrossWire. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": "1917"
+    },
+    "tagangbiblia": {
+      "titolo": "Philippine Bible Society (1905)",
+      "descrizione": "«Philippine Bible Society (1905)». Text as published by CrossWire. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": "1905"
+    },
+    "tam2017": {
+      "titolo": "இண்டியன் ரிவைஸ்டு வெர்ஸன் (IRV) - தமிழ்",
+      "descrizione": "«இண்டியன் ரிவைஸ்டு வெர்ஸன் (IRV) - தமிழ்». Text as published by eBible.org (Copyright © 2017, 2019 Bridge Connectivity Solutions). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "tel2017": {
+      "titolo": "ఇండియన్ రివైజ్డ్ వెర్షన్ (IRV) - తెలుగు -2019",
+      "descrizione": "«ఇండియన్ రివైజ్డ్ వెర్షన్ (IRV) - తెలుగు -2019». Text as published by eBible.org (Copyright © 2017, 2019 Bridge Connectivity Solutions). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": "2019"
+    },
+    "ton": {
+      "titolo": "KO E TOHI TAPU KĀTOA",
+      "descrizione": "«KO E TOHI TAPU KĀTOA». Text as published by eBible.org. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "ukronpu": {
+      "titolo": "Бібліка ® Відкрита Новий Переклад Українською",
+      "descrizione": "«Бібліка ® Відкрита Новий Переклад Українською». Text as published by eBible.org (Copyright © 2022 Biblica, Inc.). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "urd": {
+      "titolo": "इंडियन रिवाइज्ड वर्जन (IRV) उर्दू - 2019",
+      "descrizione": "«इंडियन रिवाइज्ड वर्जन (IRV) उर्दू - 2019». Text as published by eBible.org (Copyright © 2019 Bridge Connectivity Solutions Pvt. Ltd.). Shown without changes; the numbering is aligned to the site's grid, while keeping its own. The text of this source is written in Devanagari characters, not in the Perso-Arabic alphabet.",
+      "data_testo": "2019"
+    },
+    "viet": {
+      "titolo": "Kinh Thánh Tiếng Việt (1934)",
+      "descrizione": "«Kinh Thánh Tiếng Việt (1934)». Text as published by CrossWire. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": "1934"
+    },
+    "vieovcb": {
+      "titolo": "Biblica® Thiên Ban Kinh Thánh Hiện Đại™",
+      "descrizione": "«Biblica® Thiên Ban Kinh Thánh Hiện Đại™». Text as published by eBible.org (Copyright © 2015 Biblica, Inc.). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "yor": {
+      "titolo": "Biblica® ní oore ọ̀fẹ́ láti lo Bíbélì Mímọ́ ní Èdè Yorùbá Òde-Òní",
+      "descrizione": "«Biblica® ní oore ọ̀fẹ́ láti lo Bíbélì Mímọ́ ní Èdè Yorùbá Òde-Òní». Text as published by eBible.org (Copyright © 2009, 2017 Biblica, Inc.). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "sp": {
+      "titolo": "Samaritan Pentateuch",
+      "descrizione": "The Pentateuch of the Samaritan tradition, transmitted independently of the Masoretic text, in Hebrew square script. Digitised by Aleksandr Sigalov on the basis of the «Vetus Testamentum Hebraicum cum variis lectionibus» (parallel edition of the Samaritan Pentateuch). Only the five books of Moses. Free non-commercial distribution.",
+      "data_testo": "ancient tradition; modern digital edition"
+    },
+    "geez": {
+      "titolo": "Ge'ez Bible (ancient Ethiopic)",
+      "descrizione": "Ancient Ethiopic (Ge'ez) translation of the Old Testament: the Octateuch in the edition by August Dillmann and the Psalter of Hiob Ludolf, digitised by Ran HaCohen. Free distribution for non-commercial uses.",
+      "data_testo": "translation c. 4th–6th century; editions 17th–19th century"
+    },
+    "chiunl": {
+      "titolo": "聖經 (文理和合)",
+      "descrizione": "«聖經 (文理和合)». Text as published by CrossWire. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "tnt": {
+      "titolo": "Tregelles' Greek New Testament",
+      "descrizione": "Critical edition by Samuel Prideaux Tregelles (1857–1879), «edited from ancient authorities», among the first based on the oldest manuscripts instead of the Textus Receptus. CC BY-NC-SA 4.0 licence.",
+      "data_testo": "1857–1879"
+    },
+    "wh1881": {
+      "titolo": "Westcott and Hort's Greek New Testament (1881)",
+      "descrizione": "Critical edition by B. F. Westcott and F. J. A. Hort (1881), for decades the reference for the «Alexandrian» text and the basis of many 20th-century translations. Transcription by Maurice A. Robinson with Strong numbers and grammatical analysis, declared public domain by its author. Without accents or breathings, as in the source. The square brackets are those of the edition (doubtful words); Westcott and Hort's marginal readings are not yet shown.",
+      "data_testo": "1881"
+    },
+    "daot1871nt1907": {
+      "titolo": "Danish Authorised Bible (OT 1871, NT 1907)",
+      "descrizione": "«Danish OT1871 + NT1907 with original orthography». Text as published by CrossWire. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "korrv": {
+      "titolo": "Korean Bible, Revised Version (개역한글판, 1961)",
+      "descrizione": "Korean revision of 1952/1961 (개역한글판). The Korean Bible Society states that the economic rights expired on 31 December 2011; the moral rights remain, and are respected by showing the text without changes. Digital text from Wikisource through the CrossWire module KorRV.",
+      "data_testo": "1952/1961"
+    },
+    "ckb": {
+      "titolo": "Biblica® وەشانی بێبەرامبەری کوردیی سۆرانیی ستاندەر",
+      "descrizione": "«Biblica® وەشانی بێبەرامبەری کوردیی سۆرانیی ستاندەر». Text as published by eBible.org (Copyright © 2020 anonymous). Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "ukr1871": {
+      "titolo": "Ukrainian Bible of Kulish and Puluj (1871/1905)",
+      "descrizione": "«Біблія в пер. П.Куліша та І.Пулюя, 1905». Text as published by eBible.org. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": ""
+    },
+    "catena": {
+      "titolo": "Catena aurea of Thomas Aquinas (English trans.)",
+      "descrizione": "Collection of quotations from the Church Fathers on the four Gospels, arranged by Thomas Aquinas (13th century); Oxford English translation, 1841–1845.",
+      "data_testo": "13th century; translation 1841–1845",
+      "licenza_nota": "Public domain according to the distributor (CrossWire). Original work: Thomas Aquinas †1274. The English translation is from the 19th century (13th century; translation 1841–1845); we have not checked the translators' dates of death one by one."
+    },
+    "calvin": {
+      "titolo": "Commentaries of John Calvin (English trans.)",
+      "descrizione": "Biblical commentaries of John Calvin (1540–1564), in the English translation of the Calvin Translation Society (1843–1855).",
+      "data_testo": "1540–1564; translation 1843–1855",
+      "licenza_nota": "Public domain according to the distributor (CrossWire). Original work: John Calvin †1564. The English translation is from the 19th century (1540–1564; translation 1843–1855); we have not checked the translators' dates of death one by one."
+    },
+    "lightfoot": {
+      "titolo": "John Lightfoot, Horae Hebraicae et Talmudicae (English trans.)",
+      "descrizione": "Notes on the New Testament drawn from the Talmud and Hebrew writings, by John Lightfoot (1658–1674); English edition of 1859.",
+      "data_testo": "1658–1674; English edition 1859",
+      "licenza_nota": "Public domain according to the distributor (CrossWire). Original work: John Lightfoot †1675. The English translation is from the 19th century (1658–1674; English edition 1859); we have not checked the translators' dates of death one by one."
+    },
+    "burkitt": {
+      "titolo": "William Burkitt, Expository Notes on the New Testament",
+      "descrizione": "Expository and practical notes on the New Testament (Gospels 1700, Acts–Revelation 1703).",
+      "data_testo": "1700–1703",
+      "licenza_nota": "Public domain: William Burkitt †1703; published 1700–1703. More than 70 years since the author's death. The distributor (CrossWire) declares it Public Domain."
+    },
+    "mhc": {
+      "titolo": "Matthew Henry, Commentary on the Whole Bible",
+      "descrizione": "Complete commentary on the Bible by Matthew Henry (1706–1714), completed after his death by other authors.",
+      "data_testo": "1706–1714 (last volumes completed by others)",
+      "licenza_nota": "Public domain: Matthew Henry †1714; the final volumes (Romans–Revelation) were completed by other ministers by about 1714–1720. The distributor (CrossWire) declares it Public Domain."
+    },
+    "wesley": {
+      "titolo": "John Wesley, Notes on the Bible",
+      "descrizione": "Notes on the New (1755) and Old Testament (1765) by John Wesley; electronic edition revised by Open Christian Data against the printed editions.",
+      "data_testo": "NT 1755; OT 1765",
+      "licenza_nota": "Public domain: John Wesley †1791; published NT 1755; OT 1765. More than 70 years since the author's death. The distributor (CrossWire) declares it Public Domain."
+    },
+    "clarke": {
+      "titolo": "Adam Clarke, Commentary and Critical Notes",
+      "descrizione": "Commentary and critical notes on the Bible by Adam Clarke (1810–1826), with observations on the Hebrew and Greek text.",
+      "data_testo": "1810–1826",
+      "licenza_nota": "Public domain: Adam Clarke †1832; published 1810–1826. More than 70 years since the author's death. The distributor (CrossWire) declares it Public Domain."
+    },
+    "barnes": {
+      "titolo": "Albert Barnes, Notes on the New Testament",
+      "descrizione": "Explanatory notes on the New Testament by Albert Barnes (1832–1851).",
+      "data_testo": "1832–1851",
+      "licenza_nota": "Public domain: Albert Barnes †1870; published 1832–1851. More than 70 years since the author's death. The distributor (CrossWire) declares it Public Domain."
+    },
+    "kd": {
+      "titolo": "Keil and Delitzsch, Commentary on the Old Testament (English trans.)",
+      "descrizione": "Philological commentary on the Old Testament by C. F. Keil and F. Delitzsch (1861–1875), in the English translation by T&T Clark (1866–1891).",
+      "data_testo": "1861–1875; translation 1866–1891",
+      "licenza_nota": "Public domain according to the distributor (CrossWire). Original work: C. F. Keil †1888, F. Delitzsch †1890. The English translation is from the 19th century (1861–1875; translation 1866–1891); we have not checked the translators' dates of death one by one."
+    },
+    "jfb": {
+      "titolo": "Jamieson, Fausset and Brown, Commentary Critical and Explanatory",
+      "descrizione": "Critical and explanatory commentary on the Bible by R. Jamieson, A. R. Fausset and D. Brown (1871).",
+      "data_testo": "1871",
+      "licenza_nota": "Public domain: R. Jamieson †1880, A. R. Fausset †1910, D. Brown †1897; published 1871. More than 70 years since the author's death. The distributor (CrossWire) declares it Public Domain."
+    },
+    "tdavid": {
+      "titolo": "C. H. Spurgeon, The Treasury of David (Psalms)",
+      "descrizione": "Commentary on the Psalms by C. H. Spurgeon, with quotations from many earlier authors (1869–1885).",
+      "data_testo": "1869–1885",
+      "licenza_nota": "Public domain: C. H. Spurgeon †1892; published 1869–1885. More than 70 years since the author's death. The distributor (CrossWire) declares it Public Domain."
+    },
+    "abbott": {
+      "titolo": "J. S. C. and J. Abbott, Illustrated New Testament",
+      "descrizione": "Brief notes on the New Testament by John S. C. Abbott and Jacob Abbott (1878).",
+      "data_testo": "1878",
+      "licenza_nota": "Public domain: J. S. C. Abbott †1877, J. Abbott †1879; published 1878. More than 70 years since the author's death. The distributor (CrossWire) declares it Public Domain."
+    },
+    "pnt": {
+      "titolo": "B. W. Johnson, The People's New Testament",
+      "descrizione": "Explanatory notes on the New Testament by Barton W. Johnson (1889–1891).",
+      "data_testo": "1889–1891",
+      "licenza_nota": "Public domain: B. W. Johnson †1894; published 1889–1891. More than 70 years since the author's death. The distributor (CrossWire) declares it Public Domain."
+    },
+    "tfg": {
+      "titolo": "McGarvey and Pendleton, The Fourfold Gospel and commentary on Acts",
+      "descrizione": "Annotated harmony of the Gospels by J. W. McGarvey and P. Y. Pendleton (1914) and commentary on Acts by McGarvey (1863, 1882).",
+      "data_testo": "1863–1914",
+      "licenza_nota": "Public domain according to the distributor (CrossWire). J. W. McGarvey †1911; the co-author P. Y. Pendleton has not been verified. Published 1863–1914."
+    },
+    "easton": {
+      "titolo": "Easton's Bible Dictionary",
+      "descrizione": "Illustrated Bible dictionary by M. G. Easton, third edition (Thomas Nelson, 1897), without the illustrations.",
+      "data_testo": "1893; 3rd edition 1897",
+      "licenza_nota": "Public domain: M. G. Easton †1894; published 1893; 3rd edition 1897. More than 70 years since the author's death. The distributor (CrossWire) declares it Public Domain."
+    },
+    "smith": {
+      "titolo": "Smith's Bible Dictionary (abridged edition)",
+      "descrizione": "Abridged edition (1884) of the Dictionary of the Bible edited by William Smith (1860–1863).",
+      "data_testo": "1863; abridged edition 1884",
+      "licenza_nota": "Public domain according to the distributor (CrossWire). Editor: William Smith †1893; the contributors to the work and to the 1884 abridgement have not been verified one by one."
+    },
+    "amtract": {
+      "titolo": "American Tract Society Bible Dictionary",
+      "descrizione": "A Dictionary of the Holy Bible, edited by W. W. Rand (New York, American Tract Society, c. 1859).",
+      "data_testo": "c. 1859",
+      "licenza_nota": "Public domain: W. W. Rand †1909; published c. 1859. More than 70 years since the author's death. The distributor (CrossWire) declares it Public Domain."
+    },
+    "hitchcock": {
+      "titolo": "Hitchcock's Bible Names (meaning of the names)",
+      "descrizione": "List of biblical proper names with their proposed meaning, from R. D. Hitchcock, New and Complete Analysis of the Holy Bible (1869). The meanings are the author's, and often disputed.",
+      "data_testo": "1869",
+      "licenza_nota": "Public domain: R. D. Hitchcock †1887; published 1869. More than 70 years since the author's death. The distributor (CrossWire) declares it Public Domain."
+    },
+    "nave": {
+      "titolo": "Nave's Topical Bible (topics)",
+      "descrizione": "Repertory of more than 5,000 topics with the related Bible passages, by Orville J. Nave (1896).",
+      "data_testo": "1896",
+      "licenza_nota": "Public domain: O. J. Nave †1917; published 1896. More than 70 years since the author's death. The distributor (CrossWire) declares it Public Domain."
+    },
+    "torrey": {
+      "titolo": "R. A. Torrey, New Topical Textbook (topics)",
+      "descrizione": "Repertory of topics with the related Bible passages, by R. A. Torrey (1897).",
+      "data_testo": "1897",
+      "licenza_nota": "Public domain: R. A. Torrey †1928; published 1897. More than 70 years since the author's death. The distributor (CrossWire) declares it Public Domain."
+    },
+    "grclxx": {
+      "titolo": "Septuagint (ecclesiastical Greek text, Orthodox Media Network)",
+      "descrizione": "The Greek Old Testament of the Seventy in the text circulated by the Greek Orthodox Church, digitised by Orthodox Media Network (Mount Athos). The underlying printed edition is not stated. Note from the distributor, to be reproduced as a condition of use: «We welcome anyone that would like to publicly share our work with the only condition to publish the present text as a minimum respect to our mission.» — Orthodox Media Network, «A Voice from the Heart of Mount Athos to the World».",
+      "data_testo": "translation 3rd–1st century BC; digital text 2026",
+      "rischio": "Public domain declared by the distributor (Orthodox Media Network), with the obligation to reproduce its note (see description). The underlying printed edition is not stated."
+    },
+    "ronbl": {
+      "titolo": "Biblia Liberă (Romanian New Testament, draft)",
+      "descrizione": "«Biblia Liberă». Text as published by eBible.org. Shown without changes; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": "21st century (draft)"
+    },
+    "spav1602p": {
+      "titolo": "Santa Biblia Valera 1602 Purificada",
+      "descrizione": "«Santa Biblia Valera 1602 Purificada» (© 2007, 2019, 2024 Iglesia Bautista Bíblica de la Gracia), as published by eBible.org. Conditions set by the rights holder: it may be reproduced without altering the content (not even letters, words or punctuation) and not for profit. Biblo shows it without changes and free of charge; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": "1602 (Valera); revision 2007–2024"
+    },
+    "thakjv": {
+      "titolo": "Thai KJV Bible (พระคัมภีร์ภาษาไทยฉบับ KJV)",
+      "descrizione": "«พระคัมภีร์ภาษาไทยฉบับ KJV»: the Bible in Thai translated from the English King James Version by Philip Pope (© 2003), as published by eBible.org under the CC BY-NC-ND 4.0 licence: it may be shared crediting the author and the source, without selling it and without changing words or punctuation. Biblo shows it without changes and free of charge; the numbering is aligned to the site's grid, while keeping its own.",
+      "data_testo": "2003 (from the KJV of 1611/1769)"
+    }
+  }
+}

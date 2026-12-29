@@ -37,7 +37,7 @@ const cfg = { lang, base: url.bible(lang) };
   import { sourcesList, dictEntry, fixRefs, clamp } from "../scripts/comdict";
   import { wireRefs, ED_T, type RefCtx } from "../scripts/editor";
 
-  const C = JSON.parse(document.getElementById("dpcfg")!.textContent!) as { lang: "it" | "es"; base: string };
+  const C = JSON.parse(document.getElementById("dpcfg")!.textContent!) as { lang: "it" | "es" | "en"; base: string };
   const T = CT[C.lang];
   const q = document.getElementById("dq") as HTMLInputElement, n = document.getElementById("dn")!;
   const list = document.getElementById("dl")!, entry = document.getElementById("de")!;
@@ -46,7 +46,7 @@ const cfg = { lang, base: url.bible(lang) };
   };
   const ctx: RefCtx = {
     lang: C.lang, base: C.base, T: ED_T[C.lang],
-    ed: () => { try { return localStorage.getItem("xrpreview") || (C.lang === "it" ? "diodati" : "rv1909"); } catch { return C.lang === "it" ? "diodati" : "rv1909"; } },
+    ed: () => { const d = ({ it: "diodati", es: "rv1909", en: "eng-kjv" })[C.lang]; try { return localStorage.getItem("xrpreview") || d; } catch { return d; } },
   };
   wireRefs(entry, ctx);
   let rows: [string, string, string][] = [];

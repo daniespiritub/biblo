@@ -4,3 +4,5 @@
 /it/lessico/:id   /it/scheda-lessico/  200
 /es/lexico/:id/   /es/scheda-lessico/  200
 /es/lexico/:id    /es/scheda-lessico/  200
+/en/lexicon/:id/  /en/scheda-lessico/  200
+/en/lexicon/:id   /en/scheda-lessico/  200

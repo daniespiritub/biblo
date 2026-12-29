@@ -374,3 +374,12 @@ html.desk .reader.withxr .rowtools { position: static; padding-top: 2px; align-i
 .img-meta dt { color: var(--muted); }
 .img-meta dd { margin: 0; }
 .imgpanel [hidden], .ap-panel [hidden] { display: none !important; }
+/* ---- Selettore della lingua */
+.langsel { position: relative; font-family: var(--f-ui); }
+.langsel summary { list-style: none; cursor: pointer; font-size: .8rem; font-weight: 600; border: 1px solid var(--rule); border-radius: 8px; padding: 4px 8px; }
+.langsel summary::-webkit-details-marker { display: none; }
+.langsel ul { position: absolute; right: 0; top: calc(100% + 4px); z-index: 50; list-style: none; margin: 0; padding: 4px; min-width: 130px;
+  background: var(--bg); border: 1px solid var(--rule); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.15); }
+.langsel li a, .langsel li span { display: block; padding: 6px 10px; border-radius: 6px; font-size: .86rem; text-decoration: none; color: var(--ink); }
+.langsel li a:hover { background: var(--surface); }
+.langsel li span { color: var(--muted); }

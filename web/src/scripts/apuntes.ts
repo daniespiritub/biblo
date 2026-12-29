@@ -5,8 +5,8 @@ import { loadA, updateA, KEY, EVT, type Clip } from "./apuntes-store";
 import { translateBox, needsHelp } from "./translate";
 import { update as updateStudy, newId } from "./store";
 
-type UI = "it" | "es";
-const ui: UI = document.documentElement.lang === "es" ? "es" : "it";
+type UI = "it" | "es" | "en";
+const ui: UI = (["es", "en"] as const).find((l) => l === document.documentElement.lang) ?? "it";
 const T = {
   it: { open: "Apunti", title: "Apunti", hint: "Seleziona un testo in qualsiasi pagina e premi «Salva la selezione», oppure usa «Aggiungi agli apunti» dal menu del versetto. Restano qui anche se cambi pagina o scheda.",
         memo: "Nota rapida (schema, idee per la predicazione…)", save: "＋ Salva la selezione", noSel: "Seleziona prima un testo nella pagina.", addNote: "＋ Nota",
@@ -18,6 +18,11 @@ const T = {
         copyAll: "Copiar el bosquejo", exportMd: "Exportar (.md)", toNb: "Al cuaderno", clear: "Vaciar", clearConfirm: "Pulsa otra vez para vaciar",
         copied: "Copiado", sentNb: "Añadido al diario del cuaderno", up: "Subir", down: "Bajar", del: "Borrar", tr: "Traducir", note: "Nota personal…",
         go: "Abrir", empty: "Todavía no hay apuntes.", min: "Minimizar", close: "Cerrar", count: (n: number) => `${n} apuntes`, nbTitle: "Apuntes", freeNote: "Nota" },
+  en: { open: "Clippings", title: "Clippings", hint: "Select text on any page and press “Save selection”, or use “Add to clippings” in the verse menu. They stay here even if you change page or tab.",
+        memo: "Quick note (outline, sermon ideas…)", save: "＋ Save selection", noSel: "First select some text on the page.", addNote: "＋ Note",
+        copyAll: "Copy the outline", exportMd: "Export (.md)", toNb: "To notebook", clear: "Clear", clearConfirm: "Press again to clear",
+        copied: "Copied", sentNb: "Added to the notebook journal", up: "Move up", down: "Move down", del: "Delete", tr: "Translate", note: "Personal note…",
+        go: "Open", empty: "No clippings yet.", min: "Minimize", close: "Close", count: (n: number) => `${n} clippings`, nbTitle: "Clippings", freeNote: "Note" },
 }[ui];
 
 const UIKEY = "apuntes:ui";
@@ -101,7 +106,7 @@ function selectionClip(): Omit<Clip, "id" | "at"> | null {
   const cfg = (() => { try { return JSON.parse(document.getElementById("studycfg")?.textContent || "null"); } catch { return null; } })();
   const ed = cfg && cell ? [...cfg.eds, ...(cfg.lib ?? [])].find((e: any) => e.id === cell.dataset.ed) : null;
   const s = row ? (row.id === "v0" ? "" : row.id.slice(1)) : "";
-  const ref = cfg ? `${cfg.book} ${cfg.c}${s ? "," + s : ""}` : document.title.replace(/ · Biblo$/, "");
+  const ref = cfg ? `${cfg.book} ${cfg.c}${s ? (ui === "en" ? ":" : ",") + s : ""}` : document.title.replace(/ · Biblo$/, "");
   const u = new URL(location.href); if (row) u.hash = row.id;
   return { t: text.slice(0, 3000), ref, sig: ed?.sigla ?? cell?.dataset.sig, lang: ed?.lingua ?? langEl?.lang, dir: ed?.dir, nd: !!ed?.nd, url: u.toString() };
 }

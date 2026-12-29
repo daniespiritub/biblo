@@ -1,5 +1,6 @@
 ---
 import Base from "../../../../layouts/Base.astro";
+import { srcText } from "../../../../lib/srctext";
 import {
   books, bookSlug, bookBySlug, chapter, sourceById, lexicon, lexiconHe, manuscripts,
   intfMetaOk, noDerivs, type Lang, type Verse, type Token, type Source,
@@ -34,17 +35,20 @@ const libEds: Source[] = (b.biblioteca ?? []).map(sourceById);
 // capitolo presente solo nella biblioteca (deuterocanonici, Ester 11–16, Daniele 13–14, Salmo 151):
 // alcune edizioni si attivano da sole (Settanta, Vulgata e una nella lingua dell'interfaccia, se ci sono)
 const libOnly = eds.length === 0;
-const libDefault = new Set(libOnly ? ["lxxbrenton", "vulgclem", lang === "it" ? "itafb" : "torresamat"] : []);
+const libDefault = new Set(libOnly ? ["lxxbrenton", "vulgclem", ({ it: "itafb", es: "torresamat", en: "eng-kjv" })[lang]] : []);
+// inglese: nessuna edizione principale in inglese, quindi alla prima visita si attiva la KJV della biblioteca
+const libOn = new Set(!libOnly && lang === "en" ? ["eng-kjv"] : []);
 const libGroups = sortLangs(libEds.map((e) => e.lingua), lang).map((l) => [l, libEds.filter((e) => e.lingua === l)] as const);
 // le lingue moderne diverse da italiano e spagnolo restano chiuse (sono molte), salvo se una loro edizione è attiva di default
 const openGroup = (l: string, list: readonly Source[]) => PRIORITY.includes(l) || list.some((e) => libDefault.has(e.id));
 const libT = {
   it: { only: "Questo capitolo c'è solo in alcune edizioni della biblioteca (Settanta, Vulgata e altre): le edizioni principali del sito non lo contengono.", prol: "Prologo", tit: "Titolo", title: "Biblioteca: altre edizioni", hint: "Si scaricano solo quando le attivi.", loading: "Caricamento…", error: "Impossibile caricare il testo. Riprova con la connessione attiva.", nv: "allineamento non verificato in questo capitolo", none: "non presente in questo capitolo", src: "Fonte e licenza" },
   es: { only: "Este capítulo solo está en algunas ediciones de la biblioteca (Septuaginta, Vulgata y otras): las ediciones principales del sitio no lo contienen.", prol: "Prólogo", tit: "Título", title: "Biblioteca: otras ediciones", hint: "Se descargan solo cuando las activas.", loading: "Cargando…", error: "No se pudo cargar el texto. Vuelve a intentarlo con conexión.", nv: "alineación no verificada en este capítulo", none: "no presente en este capítulo", src: "Fuente y licencia" },
+  en: { only: "This chapter appears only in some library editions (Septuagint, Vulgate and others): the site's main editions do not contain it.", prol: "Prologue", tit: "Title", title: "Library: other editions", hint: "They download only when you turn them on.", loading: "Loading…", error: "Couldn't load the text. Try again when you're online.", nv: "alignment not verified in this chapter", none: "not present in this chapter", src: "Source and license" },
 }[lang];
 
 // edizioni visibili all'apertura (l'utente può cambiarle; la scelta resta sul dispositivo)
-const defaults: Record<Lang, string[]> = { it: ["wlc", "sblgnt", "diodati", "riveduta"], es: ["wlc", "sblgnt", "rv1909"] };
+const defaults: Record<Lang, string[]> = { it: ["wlc", "sblgnt", "diodati", "riveduta"], es: ["wlc", "sblgnt", "rv1909"], en: ["wlc", "sblgnt"] };
 
 // ---- righe: griglia standard TVTMS (campo s); ogni versetto mantiene il proprio numero (n, c)
 const key = (n: string) => (n === "tit" ? -1 : parseInt(n, 10) + (/\D/.test(n) ? 0.5 : 0));
@@ -70,6 +74,8 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 
 // ---- parole greche collegate al lessico: tabelle locali al capitolo (lemmi e codici)
 const lx = L[lang];
+// colonna delle etichette dell'analisi (it, es, en) nelle tabelle di morph
+const gi = ({ it: 0, es: 1, en: 2 })[lang];
 const LEX = lexicon();
 const LEXHE = lexiconHe();
 const lemIdx = new Map<string, number>();
@@ -132,16 +138,19 @@ const eT = ET[lang];
 const ES = Object.keys(EUS).length ? eusebio().sezioni : {};
 // titoli di sezione: scelte editoriali delle edizioni (it: Diodati; es: Palabra de Dios para ti)
 const TIT: Record<string, [string, string?]> = ((ch as any).tit ?? {})[lang] ?? {};
-const titSrc = lang === "it" ? "Diodati" : "PDT";
+// inglese: nessun titolo di sezione (TIT vuoto)
+const titSrc = ({ it: "Diodati", es: "PDT", en: "" })[lang];
 const titT = {
   it: { toggle: "Titoli di sezione", jump: "Sezioni del capitolo", src: "Titolo della Diodati (1885): scelta editoriale, non fa parte del testo antico" },
   es: { toggle: "Títulos de sección", jump: "Secciones del capítulo", src: "Título de «Palabra de Dios para ti» (2020, CC BY 4.0): decisión editorial, no forma parte del texto antiguo" },
+  en: { toggle: "Section headings", jump: "Sections of the chapter", src: "Section heading added by the edition: an editorial choice, not part of the ancient text" },
 }[lang];
 // audio della Reina-Valera (LibriVox, pubblico dominio)
-const AU: { url: string; da: number; a: number; lettore: string; secondi: number; pagina: string } | undefined = (ch as any).audio?.es;
+const AU: { url: string; da: number; a: number; lettore: string; secondi: number; pagina: string } | undefined = lang === "en" ? undefined : (ch as any).audio?.es;
 const auT = {
   it: { label: "Ascolta il capitolo in spagnolo (Reina-Valera)", multi: (a: number, z: number) => `Il file contiene i capitoli ${a}–${z}: questo capitolo può trovarsi più avanti nella registrazione.`, by: "lettura di", pd: "registrazione LibriVox, pubblico dominio" },
   es: { label: "Escuchar el capítulo (Reina-Valera)", multi: (a: number, z: number) => `El archivo contiene los capítulos ${a}–${z}: este capítulo puede estar más adelante en la grabación.`, by: "lectura de", pd: "grabación de LibriVox, dominio público" },
+  en: { label: "Listen to the chapter in Spanish (Reina-Valera)", multi: (a: number, z: number) => `The file contains chapters ${a}–${z}: this chapter may come later in the recording.`, by: "read by", pd: "LibriVox recording, public domain" },
 }[lang];
 const mmss = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`;
 const XR = ch.xref ?? {};
@@ -161,6 +170,7 @@ for (const r of allRefs) {
 const xrT = {
   it: { tabTsk: "Per parola chiave (TSK)", tabOb: "Per voti (OpenBible)", noteTsk: "Treasury of Scripture Knowledge (c. 1880, pubblico dominio): le parole chiave sono quelle della King James, in inglese, a cui si riferiscono i rimandi. Le note in corsivo sono le note marginali dell'opera (letture letterali dall'ebraico o dal greco). Collegamenti tematici dei compilatori, non prove di dipendenza tra testi.", title: "Riferimenti incrociati", btn: "{n} riferimenti incrociati", note: "Rimandi tematici dal Treasury of Scripture Knowledge (XIX secolo) raccolti da OpenBible.info, ordinati per voti degli utenti. Non sono prove di dipendenza tra testi né un giudizio accademico.", votes: "voti", preview: "Testo", all: "Mostra tutti ({n})", loading: "Caricamento del testo…", none: "—" },
   es: { tabTsk: "Por palabra clave (TSK)", tabOb: "Por votos (OpenBible)", noteTsk: "Treasury of Scripture Knowledge (c. 1880, dominio público): las palabras clave son las de la King James, en inglés, a las que se refieren las remisiones. Las notas en cursiva son las notas marginales de la obra (lecturas literales del hebreo o del griego). Enlaces temáticos de los compiladores, no pruebas de dependencia entre textos.", title: "Referencias cruzadas", btn: "{n} referencias cruzadas", note: "Remisiones temáticas del Treasury of Scripture Knowledge (siglo XIX) recogidas por OpenBible.info, ordenadas por votos de los usuarios. No son pruebas de dependencia entre textos ni un juicio académico.", votes: "votos", preview: "Texto", all: "Mostrar todas ({n})", loading: "Cargando el texto…", none: "—" },
+  en: { tabTsk: "By keyword (TSK)", tabOb: "By votes (OpenBible)", noteTsk: "Treasury of Scripture Knowledge (c. 1880, public domain): the keywords are those of the King James Version that the references point to. Notes in italics are the work's marginal notes (literal readings from the Hebrew or Greek). Thematic links made by the compilers, not evidence that one text depends on another.", title: "Cross-references", btn: "{n} cross-references", note: "Thematic references from the Treasury of Scripture Knowledge (19th century) collected by OpenBible.info, sorted by user votes. They are not evidence that one text depends on another, nor a scholarly judgment.", votes: "votes", preview: "Text", all: "Show all ({n})", loading: "Loading the text…", none: "—" },
 }[lang];
 // ---- testimoni manoscritti (CNTR): per riga della griglia standard
 const WIT = ch.wit ?? {};
@@ -168,9 +178,14 @@ const MSS = Object.keys(WIT).length ? manuscripts() : {};
 const wT = {
   it: { title: "Manoscritti antichi", btn: "{n} manoscritti antichi (fino al IV secolo circa)", own: "numerato {r} in questo manoscritto", images: "Immagini e scheda (NTVMR, Münster)", page: "Scheda del manoscritto", legend: "Legenda", note: "Trascrizioni del Center for New Testament Restoration (Alan Bunning, CC BY-SA 4.0) dei testimoni greci datati fino al IV secolo circa. Le lettere chiare e le parole in grigio sono integrazioni del trascrittore, non testo leggibile." + (intfMetaOk() ? " Datazioni e collocazioni dal catalogo dell'INTF (NTVMR): sono paleografiche e approssimative." : "") + "", seen: "lettere leggibili" },
   es: { title: "Manuscritos antiguos", btn: "{n} manuscritos antiguos (hasta el siglo IV aprox.)", own: "numerado {r} en este manuscrito", images: "Imágenes y ficha (NTVMR, Münster)", page: "Ficha del manuscrito", legend: "Leyenda", note: "Transcripciones del Center for New Testament Restoration (Alan Bunning, CC BY-SA 4.0) de los testigos griegos datados hasta el siglo IV aproximadamente. Las letras claras y las palabras en gris son suplementos del transcriptor, no texto legible." + (intfMetaOk() ? " Dataciones y ubicaciones del catálogo del INTF (NTVMR): son paleográficas y aproximadas." : ""), seen: "letras legibles" },
+  en: { title: "Ancient manuscripts", btn: "{n} ancient manuscripts (up to about the 4th century)", own: "numbered {r} in this manuscript", images: "Images and details (NTVMR, Münster)", page: "Manuscript details", legend: "Key", note: "Transcriptions by the Center for New Testament Restoration (Alan Bunning, CC BY-SA 4.0) of the Greek witnesses dated up to about the 4th century. Light letters and words in gray are the transcriber's reconstructions, not legible text." + (intfMetaOk() ? " Dates and locations from the INTF catalog (NTVMR): they are paleographic and approximate." : ""), seen: "legible letters" },
 }[lang];
 const witUrl = (id: string) => url.manuscript(lang, id);
 const previewEds = eds.filter((e) => e.tipo === "traduzione").map((e) => [e.id, e.sigla]);
+// inglese: la KJV della biblioteca (anteprime in /passi/eng-kjv/) in testa e predefinita
+if (lang === "en" && (b.biblioteca ?? []).includes("eng-kjv")) previewEds.unshift(["eng-kjv", "KJVA"]);
+// edizione per l'anteprima dei rimandi: in inglese la prima della lista
+const xrDef = ({ it: "diodati", es: "rv1909", en: previewEds[0]?.[0] ?? "" })[lang];
 const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="${e.id}"]{display:none}`).join("");
 ---
 <Base lang={lang} title={title} alt={url.chapter(other, bookSlug(b), c)} section="bible">
@@ -204,7 +219,7 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
             <div class="libitems">
               {list.map((e) => (
                 <label title={e.descrizione[lang]}>
-                  <input type="checkbox" data-toggle={e.id} data-lib={e.id} data-def={libDefault.has(e.id) ? "1" : undefined} />
+                  <input type="checkbox" data-toggle={e.id} data-lib={e.id} data-def={libDefault.has(e.id) ? "1" : undefined} checked={libOn.has(e.id)} />
                   <span><strong>{e.sigla}</strong> <span class="muted">{e.titolo[lang]}</span></span>
                 </label>
               ))}
@@ -237,7 +252,7 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
     {("sblgnt" in ch.editions || "wlc" in ch.editions) && <p class="hint">{lx.wordHint}</p>}
     {TSKO.length > 0 && (
       <details class="tsko">
-        <summary>{lang === "it" ? "Sommario del capitolo (Treasury of Scripture Knowledge, c. 1880, in inglese)" : "Sumario del capítulo (Treasury of Scripture Knowledge, c. 1880, en inglés)"}</summary>
+        <summary>{({ it: "Sommario del capitolo (Treasury of Scripture Knowledge, c. 1880, in inglese)", es: "Sumario del capítulo (Treasury of Scripture Knowledge, c. 1880, en inglés)", en: "Chapter outline (Treasury of Scripture Knowledge, c. 1880)" })[lang]}</summary>
         <ol lang="en">
           {TSKO.map(([v, txt]) => <li><a href={`#v${v}`} lang={lang}>{v}</a> {txt}</li>)}
         </ol>
@@ -266,7 +281,7 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
           <div class="cell colhead lib" data-ed={e.id} data-libhead={e.id} data-libgrc={(e as any).lemmi ? "1" : undefined}>
             <span class="sigla">{e.sigla}</span>
             <span class="tag">{t.type[e.tipo]}</span>
-            <a class="tag srcl" href={e.home} rel="noopener" target="_blank" title={`${e.licenza} · ${e.attribuzione}`}>{libT.src}</a>
+            <a class="tag srcl" href={e.home} rel="noopener" target="_blank" title={`${srcText(e.licenza, lang)} · ${srcText(e.attribuzione, lang)}`}>{libT.src}</a>
           </div>
         ))}
       </div>
@@ -343,16 +358,19 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
             const heb = k.startsWith("heb:");
             const key = heb ? k.slice(4) : k;
             const e = heb ? LEXHE[key] : LEX[key];
+            // glossa rivista nella lingua dell'interfaccia (in inglese non c'è: e.en è la glossa di riferimento)
+            const rv = lang === "en" ? undefined : e?.[lang];
             return [heb ? (e?.he ?? "—") : key, e?.id ?? "", e?.tr ?? "", (e?.en ?? []).join("; "), (e?.strong ?? []).join(" "), e?.n ?? 0,
-                    e?.[lang] ? [e[lang]!.g, lx.reviewedBy(e[lang]!.rev, e[lang]!.data)] : null, e?.forma_en ?? "", heb ? 1 : 0];
+                    rv ? [rv.g, lx.reviewedBy(rv.rev, rv.data)] : null, e?.forma_en ?? "", heb ? 1 : 0];
           }),
           m: [...codeIdx.keys()].map((c) => (c.startsWith("heb:") ? decodeHebrew(c.slice(4), lang) : decodeGreek(c, lang))),
           base: url.lemma(lang, ""),
           // tabelle per decodificare l'analisi delle parole delle edizioni della biblioteca (Tischendorf, TR, RP)
-          gm: { pos: Object.fromEntries(Object.entries(G_POS).map(([k, v]) => [k, v[lang === "it" ? 0 : 1]])), f: G_FIELDS.map((t) => Object.fromEntries(Object.entries(t).map(([k, v]) => [k, v[lang === "it" ? 0 : 1]]))) },
-          libEd: lang === "it" ? "Edizione della biblioteca · collegata al lessico" : "Edición de la biblioteca · enlazada al léxico",
-          libNoLemma: lang === "it" ? "Parola non collegata a una voce del lessico (manca il lemma o il numero Strong è ambiguo)." : "Palabra no enlazada a una entrada del léxico (falta el lema o el número Strong es ambiguo).",
-          libNoMorph: lang === "it" ? "senza analisi nella fonte" : "sin análisis en la fuente",
+          gm: { pos: Object.fromEntries(Object.entries(G_POS).map(([k, v]) => [k, (v as readonly string[])[gi] ?? v[0]])), f: G_FIELDS.map((t) => Object.fromEntries(Object.entries(t).map(([k, v]) => [k, (v as readonly string[])[gi] ?? v[0]]))) },
+          isEn: lang === "en",   // in inglese la glossa di riferimento è già nella lingua del lettore: niente «in attesa di revisione»
+          libEd: ({ it: "Edizione della biblioteca · collegata al lessico", es: "Edición de la biblioteca · enlazada al léxico", en: "Library edition · linked to the lexicon" })[lang],
+          libNoLemma: ({ it: "Parola non collegata a una voce del lessico (manca il lemma o il numero Strong è ambiguo).", es: "Palabra no enlazada a una entrada del léxico (falta el lema o el número Strong es ambiguo).", en: "Word not linked to a lexicon entry (the lemma is missing or the Strong's number is ambiguous)." })[lang],
+          libNoMorph: ({ it: "senza analisi nella fonte", es: "sin análisis en la fuente", en: "no parsing in the source" })[lang],
           t: { close: lx.close, analysis: lx.analysis, strong: lx.strong, gloss: lx.gloss, pending: lx.glossPending,
                pendingWhy: lx.glossPendingWhy, enRef: lx.enRef, enRefNote: lx.enRefNote, open: lx.openEntry,
                occ: lx.occurrences(0).replace("0", "{n}"), occ1: lx.occurrences(1), inSBLGNT: lx.inSBLGNT, inWLC: lx.inWLC, noLemma: lx.noLemma,
@@ -369,7 +387,7 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
           return (
             <template id={`eus-${s}`}>
               <div class="xr-head"><h2>{eT.panelTitle}</h2><button type="button" class="wc-close" data-close aria-label="×">×</button></div>
-              <p class="xr-sub">{eT.marginTitle(n, can)} · {b.nome[lang]} {secRange(ES[b.osis][String(n)])}</p>
+              <p class="xr-sub">{eT.marginTitle(n, can)} · {b.nome[lang]} {secRange(ES[b.osis][String(n)], lang)}</p>
               {!can && <p class="eus-msg">{eT.noCanon}</p>}
               {can === "X" && <p class="eus-msg">{eT.onlyHere}</p>}
               {pars.map(([r, cells, ri]) => (
@@ -381,7 +399,7 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
                       const bk = all.find((x) => x.osis === g)!;
                       return sec ? (
                         <li class={g === b.osis ? "here" : ""} data-p={JSON.stringify([g, sec.da[0], sec.da[1], sec.a[0], sec.a[1]])}>
-                          <div class="xr-top"><a class="xr-ref" href={`${url.chapter(lang, bookSlug(bk), sec.da[0])}#v${sec.da[1]}`}>{bk.nome[lang]} {secRange(sec)}</a><span class="xr-votes">§{sn}</span></div>
+                          <div class="xr-top"><a class="xr-ref" href={`${url.chapter(lang, bookSlug(bk), sec.da[0])}#v${sec.da[1]}`}>{bk.nome[lang]} {secRange(sec, lang)}</a><span class="xr-votes">§{sn}</span></div>
                           <p class="xp"></p>
                         </li>
                       ) : null;
@@ -394,7 +412,7 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
             </template>
           );
         })}
-        <aside id="epanel" class="xrpanel" hidden lang={lang} data-ed={lang === "it" ? "diodati" : "rv1909"} data-loading={eT.loading}></aside>
+        <aside id="epanel" class="xrpanel" hidden lang={lang} data-ed={xrDef} data-loading={eT.loading}></aside>
         <script>import "../../../../scripts/eus-panel.ts";</script>
       </>
     )}
@@ -422,12 +440,12 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
             </ol>
             <details class="wit-legend"><summary>{wT.legend}</summary>
               <ul>
-                <li><span lang="grc">λογ<span class="ms-dmg">ο</span>σ</span> — {lang === "it" ? "lettera danneggiata" : "letra dañada"}</li>
-                <li><span lang="grc">λογ<span class="ms-miss">οσ</span></span> — {lang === "it" ? "lettere mancanti, integrate" : "letras perdidas, suplidas"}</li>
-                <li><span lang="grc"><span class="ms-sup">λογοσ</span></span> — {lang === "it" ? "parola integrata dal trascrittore" : "palabra suplida por el transcriptor"}</li>
+                <li><span lang="grc">λογ<span class="ms-dmg">ο</span>σ</span> — {({ it: "lettera danneggiata", es: "letra dañada", en: "damaged letter" })[lang]}</li>
+                <li><span lang="grc">λογ<span class="ms-miss">οσ</span></span> — {({ it: "lettere mancanti, integrate", es: "letras perdidas, suplidas", en: "missing letters, reconstructed" })[lang]}</li>
+                <li><span lang="grc"><span class="ms-sup">λογοσ</span></span> — {({ it: "parola integrata dal trascrittore", es: "palabra suplida por el transcriptor", en: "word reconstructed by the transcriber" })[lang]}</li>
                 <li><span lang="grc"><span class="ms-ns">κσ</span></span> — nomen sacrum</li>
-                <li><span lang="grc"><span class="ms-corr ms-cx">αυτω<sup>*</sup></span> <span class="ms-corr ms-ca">αυτου<sup>c²</sup></span></span> — {lang === "it" ? "lezione originale e correzione successiva" : "lectura original y corrección posterior"}</li>
-                <li><span class="ms-gap">⋯</span> — {lang === "it" ? "lacuna" : "laguna"}</li>
+                <li><span lang="grc"><span class="ms-corr ms-cx">αυτω<sup>*</sup></span> <span class="ms-corr ms-ca">αυτου<sup>c²</sup></span></span> — {({ it: "lezione originale e correzione successiva", es: "lectura original y corrección posterior", en: "original reading and later correction" })[lang]}</li>
+                <li><span class="ms-gap">⋯</span> — {({ it: "lacuna", es: "laguna", en: "gap" })[lang]}</li>
               </ul>
             </details>
             <p class="xr-note">{wT.note}</p>
@@ -440,8 +458,8 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
       <>
         <script type="application/json" id="xrdata" set:html={JSON.stringify({
           x: XR, k: TSKD, b: xrBooks, base: url.bible(lang), book: b.nome[lang], c, t: xrT, eds: previewEds,
-          def: lang === "it" ? "diodati" : "rv1909", title: t.title,
-          v: { it: "versetto", es: "versículo" }[lang],
+          def: xrDef, title: t.title,
+          v: { it: "versetto", es: "versículo", en: "verse" }[lang],
         }).replace(/</g, "\\u003c")} />
         <aside id="xrpanel" class="xrpanel" hidden aria-labelledby="xr-h" lang={lang}></aside>
       </>
@@ -449,8 +467,8 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
 
     <script type="application/json" id="studycfg" set:html={JSON.stringify({
       lang, osis: b.osis, c, book: b.nome[lang], title: t.title, study: url.study(lang), base: url.bible(lang),
-      eds: eds.map((e) => ({ id: e.id, sigla: e.sigla, titolo: e.titolo[lang], licenza: e.licenza, fonte: e.attribuzione, lingua: e.lingua, dir: e.dir, nd: noDerivs(e) })),
-      lib: libEds.map((e) => ({ id: e.id, sigla: e.sigla, titolo: e.titolo[lang], licenza: e.licenza, fonte: e.attribuzione, lingua: e.lingua, dir: e.dir, nd: noDerivs(e) })),
+      eds: eds.map((e) => ({ id: e.id, sigla: e.sigla, titolo: e.titolo[lang], licenza: srcText(e.licenza, lang), fonte: srcText(e.attribuzione, lang), lingua: e.lingua, dir: e.dir, nd: noDerivs(e) })),
+      lib: libEds.map((e) => ({ id: e.id, sigla: e.sigla, titolo: e.titolo[lang], licenza: srcText(e.licenza, lang), fonte: srcText(e.attribuzione, lang), lingua: e.lingua, dir: e.dir, nd: noDerivs(e) })),
     }).replace(/</g, "\\u003c")} />
     <script type="application/json" id="histcfg" set:html={JSON.stringify({
       lang, book: b.nome[lang], osis: b.osis, c, title: t.title,
@@ -461,17 +479,23 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
       })])),
       t: {
         it: { title: "Storia del passo", sub: "dai testimoni antichi a oggi", all: "Tutto",
-              cats: { ms: "Manoscritti", orig: "Testo originale", ant: "Versioni antiche", it: "Italiano", es: "Spagnolo" },
+              cats: { ms: "Manoscritti", orig: "Testo originale", ant: "Versioni antiche", it: "Italiano", es: "Spagnolo", en: "Inglese" },
               changes: "Evidenzia che cosa cambia", changesHint: "Ogni testo è confrontato con il precedente nella stessa lingua: parole diverse evidenziate, ‸ dove manca qualcosa.",
               ms: "manoscritto greco (trascrizione CNTR)", msOpen: "Vedi la trascrizione", loading: "Carico i testi…", none: "Nessun testo di questa categoria per il versetto.",
               error: "Non è stato possibile caricare i testi.", open: "Storia del passo", menu: "Storia del passo",
               note: "Date come le indica ciascuna fonte; l'ordine è approssimativo (primo secolo o anno citato). Solo testi presenti in Biblo, senza commenti aggiunti." + (intfMetaOk() ? " Le date dei manoscritti vengono dal NTVMR." : " I manoscritti non hanno ancora una data: la licenza di questi metadati è in verifica.") },
         es: { title: "Historia del pasaje", sub: "de los testigos antiguos a hoy", all: "Todo",
-              cats: { ms: "Manuscritos", orig: "Texto original", ant: "Versiones antiguas", it: "Italiano", es: "Español" },
+              cats: { ms: "Manuscritos", orig: "Texto original", ant: "Versiones antiguas", it: "Italiano", es: "Español", en: "Inglés" },
               changes: "Resaltar qué cambia", changesHint: "Cada texto se compara con el anterior del mismo idioma: palabras distintas resaltadas, ‸ donde falta algo.",
               ms: "manuscrito griego (transcripción CNTR)", msOpen: "Ver la transcripción", loading: "Cargando los textos…", none: "No hay textos de esta categoría para el versículo.",
               error: "No se pudieron cargar los textos.", open: "Historia del pasaje", menu: "Historia del pasaje",
               note: "Fechas tal como las indica cada fuente; el orden es aproximado (primer siglo o año citado). Solo textos presentes en Biblo, sin comentarios añadidos." + (intfMetaOk() ? " Las fechas de los manuscritos vienen del NTVMR." : " Los manuscritos todavía no tienen fecha: la licencia de esos metadatos está en verificación.") },
+        en: { title: "Passage history", sub: "from the ancient witnesses to today", all: "All",
+              cats: { ms: "Manuscripts", orig: "Original text", ant: "Ancient versions", it: "Italian", es: "Spanish", en: "English" },
+              changes: "Highlight what changes", changesHint: "Each text is compared with the previous one in the same language: different words are highlighted, ‸ marks where something is missing.",
+              ms: "Greek manuscript (CNTR transcription)", msOpen: "See the transcription", loading: "Loading the texts…", none: "No texts in this category for this verse.",
+              error: "Couldn't load the texts.", open: "Passage history", menu: "Passage history",
+              note: "Dates as each source gives them; the order is approximate (first century or year cited). Only texts available in Biblo, with no added commentary." + (intfMetaOk() ? " Manuscript dates come from the NTVMR." : " The manuscripts don't have dates yet: the license for this metadata is being checked.") },
       }[lang],
     }).replace(/</g, "\\u003c")} />
     <script>import "../../../../scripts/hist.ts";</script>
@@ -504,13 +528,25 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
             allOpen: "Todos los paneles ya están abiertos.",
             nb: { pick: "Página del cuaderno", diary: "Diario", today: "hoy", newEntry: "Nueva entrada de diario", cite: "+ Citar {r}", untitled: "Sin título", saved: "Guardada a las {t}", ph: "Apuntes mientras lees. Cita pasajes como «Jn 3,16».", open: "Abrir el cuaderno completo" },
             empty: { refs: "No hay referencias cruzadas para este versículo.", word: "Toca una palabra hebrea o griega del texto para ver su lema, análisis y glosa.", mss: "Ningún manuscrito antiguo transcrito contiene este versículo.", app: "No hay variantes registradas para este versículo (aparato del SBLGNT).", eus: "No hay ninguna sección de Eusebio hasta este versículo en el capítulo." } },
+      en: { toggle: "Study space", exit: "Back to reading", resize: "Resize the columns",
+            hint: "Tap a verse: the panels follow it (J and K keys). Drag the tabs to reorder them.",
+            notAvail: "Not available in this chapter.",
+            layouts: { lettura: "Reading", parole: "Word study", critica: "Textual criticism", confronto: "Comparison", completo: "Full desk", storia: "History of the text", commento: "Commentaries and dictionary" },
+            slots: { refs: "Cross-references", notes: "My notes", word: "Word", mss: "Ancient manuscripts", app: "Apparatus and variants", eus: "Harmony (Eusebius)", comp: "All editions", nb: "Notebook", hist: "Passage history", coms: "Historical commentaries", dict: "Dictionary", img: "Images" },
+            add: "+ Panel", save: "Save layout", saveName: "Layout name", saveOk: "Save", cancel: "Cancel", delLayout: "Delete the layout",
+            pin: "Pin to this verse (doesn't follow the others)", unpin: "Unpin: go back to following the active verse", pinnedAt: "Pinned to {r}",
+            close: "Close the panel", move: "Move the panel", newCol: "In a new column", below: "Below, in this column", joinWith: "Together with: {p}",
+            dragHint: "Drag a tab to move it: dropped in the middle of a panel it joins it, on an edge it creates a column or a row. Move the dividers with the mouse or the arrow keys.",
+            allOpen: "All panels are already open.",
+            nb: { pick: "Notebook page", diary: "Journal", today: "today", newEntry: "New journal entry", cite: "+ Cite {r}", untitled: "Untitled", saved: "Saved at {t}", ph: "Notes as you read. Cite passages like “John 3:16”.", open: "Open the full notebook" },
+            empty: { refs: "No cross-references for this verse.", word: "Tap a Hebrew or Greek word in the text to see its lemma, parsing and gloss.", mss: "No transcribed ancient manuscript contains this verse.", app: "No variants recorded for this verse (SBLGNT apparatus).", eus: "No Eusebian section up to this verse in the chapter." } },
     }[lang] }).replace(/</g, "\\u003c")} />
     <script>import "../../../../scripts/studio.ts";</script>
 
     <section class="credits">
       <h2>{t.legend}</h2>
       <ul class="legend">
-        <li><i class="add">{lang === "it" ? "corsivo" : "cursiva"}</i> — {t.added}</li>
+        <li><i class="add">{({ it: "corsivo", es: "cursiva", en: "italics" })[lang]}</i> — {t.added}</li>
         <li><span class="sig">⸀ ⸂ ⸃</span> — {t.sigla}</li>
         <li><span class="dbl">⟦ ⟧</span> — {t.doubleBrackets}</li>
         <li><span lang="he" class="qere"><span class="qmark">ק</span></span> — {t.qere}</li>
@@ -520,28 +556,28 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
       <ul class="srcs">
         {eds.map((e) => (
           <li data-ed-credit={e.id}>
-            <strong>{e.sigla}</strong> — {e.attribuzione}. {t.license}: <a href={e.licenza_url}>{e.licenza}</a>
+            <strong>{e.sigla}</strong> — {srcText(e.attribuzione, lang)}. {t.license}: <a href={e.licenza_url}>{srcText(e.licenza, lang)}</a>
             {e.rischio && <span class="tag warn">{e.rischio[lang]}</span>}
           </li>
         ))}
         {Object.keys(WIT).length > 0 && (intfMetaOk() ? ["cntr", "ntvmr"] : ["cntr"]).map(sourceById).map((e) => (
-          <li><strong>{e.sigla}</strong> — {e.attribuzione}. {t.license}: <a href={e.licenza_url}>{e.licenza}</a>
+          <li><strong>{e.sigla}</strong> — {srcText(e.attribuzione, lang)}. {t.license}: <a href={e.licenza_url}>{srcText(e.licenza, lang)}</a>
             {e.stato_licenza === "da_verificare" && <span class="tag warn">{t.licenseState.da_verificare}</span>}</li>
         ))}
         {AU && (() => { const e = sourceById("librivox"); return (
-          <li><strong>{e.sigla}</strong> — {e.attribuzione}. {t.license}: <a href={e.licenza_url}>{e.licenza}</a></li>
+          <li><strong>{e.sigla}</strong> — {srcText(e.attribuzione, lang)}. {t.license}: <a href={e.licenza_url}>{srcText(e.licenza, lang)}</a></li>
         ); })()}
         {Object.keys(TIT).length > 0 && lang === "es" && (() => { const e = sourceById("pdt"); return (
-          <li><strong>{e.sigla}</strong> — {e.attribuzione}. {t.license}: <a href={e.licenza_url}>{e.licenza}</a></li>
+          <li><strong>{e.sigla}</strong> — {srcText(e.attribuzione, lang)}. {t.license}: <a href={e.licenza_url}>{srcText(e.licenza, lang)}</a></li>
         ); })()}
         {Object.keys(TSKD).length > 0 && (() => { const e = sourceById("tsk"); return (
-          <li><strong>{e.sigla}</strong> — {e.attribuzione}. {t.license}: <a href={e.licenza_url}>{e.licenza}</a></li>
+          <li><strong>{e.sigla}</strong> — {srcText(e.attribuzione, lang)}. {t.license}: <a href={e.licenza_url}>{srcText(e.licenza, lang)}</a></li>
         ); })()}
         {Object.keys(XR).length > 0 && (() => { const e = sourceById("openbible"); return (
-          <li><strong>{e.sigla}</strong> — {e.attribuzione}. {t.license}: <a href={e.licenza_url}>{e.licenza}</a></li>
+          <li><strong>{e.sigla}</strong> — {srcText(e.attribuzione, lang)}. {t.license}: <a href={e.licenza_url}>{srcText(e.licenza, lang)}</a></li>
         ); })()}
         {lemIdx.size > 0 && ["morphgnt", "tbesg"].map(sourceById).map((e) => (
-          <li><strong>{e.sigla}</strong> — {e.attribuzione}. {t.license}: <a href={e.licenza_url}>{e.licenza}</a></li>
+          <li><strong>{e.sigla}</strong> — {srcText(e.attribuzione, lang)}. {t.license}: <a href={e.licenza_url}>{srcText(e.licenza, lang)}</a></li>
         ))}
       </ul>
     </section>
@@ -689,7 +725,8 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
       const [lemKey, code] = w.dataset.lw.split("|");
       const lex = lemKey ? await loadLex() : null;
       const r = lex?.get(lemKey);
-      const g = r ? (document.documentElement.lang === "it" ? r[6] : r[7]) : "";
+      // glossa rivista: solo it ed es (in inglese resta la glossa di riferimento)
+      const g = r ? ({ it: r[6], es: r[7] })[document.documentElement.lang] || "" : "";
       // stessa voce anche nelle parole della SBLGNT di questo capitolo
       const li = D.l.findIndex((x) => !x[8] && x[0] === lemKey);
       const same = lemKey ? [...document.querySelectorAll('.lw[data-lw^="' + CSS.escape(lemKey) + '|"]'), ...(li >= 0 ? document.querySelectorAll('.gw[data-w^="' + li + '."]') : [])] : [w];
@@ -731,7 +768,7 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
       if (gloss) {
         const g = el("span", "wc-gloss"); g.append(el("strong", null, gloss[0]), el("span", "wc-sub", gloss[1]));
         card.append(row(T.gloss, g));
-      } else {
+      } else if (!D.isEn) {
         const g = el("span", "wc-pending", T.pending); g.title = T.pendingWhy;
         card.append(row(T.gloss, g));
       }

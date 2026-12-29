@@ -1,11 +1,25 @@
 import type { Lang } from "./data";
 
-export const LANGS: Lang[] = ["it", "es"];
+export const LANGS: Lang[] = ["it", "es", "en"];
+/** nome di ogni lingua dell'interfaccia, nella lingua stessa */
+export const LANG_NAMES: Record<Lang, string> = { it: "Italiano", es: "Español", en: "English" };
 
 export const SLUG = {
   it: { bible: "bibbia", sources: "fonti", method: "metodo", lexicon: "lessico", search: "cerca", manuscripts: "manoscritti", study: "studio", harmony: "armonia", dictionary: "dizionario", canons: "canoni" },
   es: { bible: "biblia", sources: "fuentes", method: "metodo", lexicon: "lexico", search: "buscar", manuscripts: "manuscritos", study: "estudio", harmony: "armonia", dictionary: "diccionario", canons: "canones" },
+  en: { bible: "bible", sources: "sources", method: "method", lexicon: "lexicon", search: "search", manuscripts: "manuscripts", study: "study", harmony: "harmony", dictionary: "dictionary", canons: "canons" },
 } as const;
+
+/** lo stesso indirizzo in un'altra lingua: cambia il prefisso e la parola della sezione; libri, capitoli e codici restano uguali */
+export function altPath(pathname: string, to: Lang): string {
+  const parts = pathname.split("/");   // ["", lang, sezione, ...]
+  const from = parts[1] as Lang;
+  if (!(from in SLUG)) return `/${to}/`;
+  parts[1] = to;
+  const key = (Object.keys(SLUG[from]) as (keyof typeof SLUG.it)[]).find((k) => SLUG[from][k] === parts[2]);
+  if (key) parts[2] = SLUG[to][key];
+  return parts.join("/");
+}
 
 export const url = {
   home: (l: Lang) => `/${l}/`,
@@ -31,7 +45,7 @@ const it = {
   devBadge: "Versione di sviluppo",
   skip: "Vai al contenuto",
   nav: { home: "Inizio", bible: "Bibbia", search: "Cerca", manuscripts: "Manoscritti", harmony: "Armonia", study: "Il mio studio", lexicon: "Lessico", dictionary: "Dizionario", sources: "Fonti e licenze", method: "Metodo", canons: "I canoni a confronto" },
-  otherLang: "Español",
+  otherLang: "Lingua",
   theme: "Tema: chiaro, seppia, scuro",
   textSize: "Dimensione del testo",
   smaller: "Riduci il testo",
@@ -90,7 +104,7 @@ const es: typeof it = {
   devBadge: "Versión de desarrollo",
   skip: "Ir al contenido",
   nav: { home: "Inicio", bible: "Biblia", search: "Buscar", manuscripts: "Manuscritos", harmony: "Armonía", study: "Mi estudio", lexicon: "Léxico", dictionary: "Diccionario", sources: "Fuentes y licencias", method: "Método", canons: "Los cánones comparados" },
-  otherLang: "Italiano",
+  otherLang: "Idioma",
   theme: "Tema: claro, sepia, oscuro",
   textSize: "Tamaño del texto",
   smaller: "Reducir el texto",
@@ -143,13 +157,72 @@ const es: typeof it = {
   source: "Fuente",
 };
 
-export const T = { it, es };
+const en: typeof it = {
+  siteName: "Biblo",
+  tagline: "From the source to today",
+  devBadge: "Development version",
+  skip: "Skip to content",
+  nav: { home: "Home", bible: "Bible", search: "Search", manuscripts: "Manuscripts", harmony: "Harmony", study: "My study", lexicon: "Lexicon", dictionary: "Dictionary", sources: "Sources and licenses", method: "Method", canons: "The canons compared" },
+  otherLang: "Language",
+  theme: "Theme: light, sepia, dark",
+  textSize: "Text size",
+  smaller: "Make text smaller",
+  larger: "Make text larger",
+  testament: { AT: "Old Testament / Hebrew Bible", NT: "New Testament", DC: "Deuterocanonical books and other books of the Septuagint and the Vulgate" },
+  chapters: "chapters",
+  chapter: "Chapter",
+  prev: "Previous chapter",
+  next: "Next chapter",
+  editions: "Editions to show",
+  type: {
+    trascrizione_manoscritto: "Transcription of a manuscript",
+    edizione_critica: "Critical edition (scholarly reconstruction)",
+    edizione_storica: "Historical printed edition",
+    traduzione: "Translation",
+    dataset: "Supporting data",
+    commento: "Historical commentary",
+    dizionario: "Historical Bible dictionary",
+  },
+  licenseState: {
+    verificata: "License verified at the source",
+    fonte_secondaria: "License stated by the distributor",
+    da_verificare: "License to be verified",
+  },
+  notInEdition: "This book is not included in this edition.",
+  numberingWarning:
+    "In this chapter the editions do not number the verses the same way. Rows are aligned by number, not by content: rows with the same number may contain different texts. Aligning by content requires the versification tables, which are not yet integrated.",
+  absentChapter: (eds: string, _c: number) =>
+    `${eds}: no text in this edition corresponds to this chapter.`,
+  alignedNote:
+    "Rows are aligned by content using the TVTMS versification tables (STEPBible). Where an edition numbers differently, its number is highlighted: hover over or tap the number to see the correspondence.",
+  unverifiedNote: (eds: string) =>
+    `${eds}: in this chapter it was not possible to verify automatically which numbering the edition follows. Rows follow the verse number and may not match in content.`,
+  ownNumber: (own: string, std: string) => `Numbering in this edition: ${own}. Aligned with ${std} in the standard grid.`,
+  partial: "This verse corresponds to only part of the row, or the row includes several verses of this edition.",
+  title: "title",
+  added: "Word added by the translator to convey the sense (in italics in the edition)",
+  ketiv: "Ketiv: the form written in the manuscript",
+  qere: "Qere: the reading indicated by the Masoretes",
+  petuchah: "פ — open paragraph (petuchah) in the manuscript",
+  setumah: "ס — closed paragraph (setumah) in the manuscript",
+  appSummary: (n: number) => `Printed editions compared (${n})`,
+  appNote:
+    "Differences between printed critical editions recorded in the SBLGNT apparatus. This is not a list of manuscripts: it shows where modern editors chose different readings.",
+  sigla: "Mark that refers to the edition's apparatus",
+  doubleBrackets: "Text enclosed in double square brackets ⟦ ⟧ by the SBLGNT editor",
+  legend: "Legend",
+  attribution: "Attribution",
+  license: "License",
+  source: "Source",
+};
+
+export const T = { it, es, en };
 
 // Edizioni citate nell'apparato SBLGNT
 export const EDITIONS_GNT: Record<string, Record<Lang, string>> = {
-  WH: { it: "Westcott–Hort (1881)", es: "Westcott–Hort (1881)" },
-  Treg: { it: "Tregelles (1857–1879)", es: "Tregelles (1857–1879)" },
-  NA28: { it: "Nestle–Aland, 28ª ed. (2012)", es: "Nestle–Aland, 28.ª ed. (2012)" },
-  RP: { it: "Robinson–Pierpont (2005), testo bizantino", es: "Robinson–Pierpont (2005), texto bizantino" },
-  NIV: { it: "Testo greco alla base della NIV (2003)", es: "Texto griego subyacente a la NIV (2003)" },
+  WH: { it: "Westcott–Hort (1881)", es: "Westcott–Hort (1881)", en: "Westcott–Hort (1881)" },
+  Treg: { it: "Tregelles (1857–1879)", es: "Tregelles (1857–1879)", en: "Tregelles (1857–1879)" },
+  NA28: { it: "Nestle–Aland, 28ª ed. (2012)", es: "Nestle–Aland, 28.ª ed. (2012)", en: "Nestle–Aland, 28th ed. (2012)" },
+  RP: { it: "Robinson–Pierpont (2005), testo bizantino", es: "Robinson–Pierpont (2005), texto bizantino", en: "Robinson–Pierpont (2005), Byzantine text" },
+  NIV: { it: "Testo greco alla base della NIV (2003)", es: "Texto griego subyacente a la NIV (2003)", en: "Greek text underlying the NIV (2003)" },
 };

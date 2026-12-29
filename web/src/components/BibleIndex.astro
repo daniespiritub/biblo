@@ -7,10 +7,12 @@ const groups = (["AT", "DC", "NT"] as const).map((k) => ({ k, items: books().fil
 const intro = {
   it: "I 66 libri comuni alle Bibbie ebraica e cristiane, nell'ordine delle edizioni protestanti, e poi i libri che si trovano nella Settanta e nella Vulgata.",
   es: "Los 66 libros comunes a las Biblias hebrea y cristianas, en el orden de las ediciones protestantes, y después los libros que están en la Septuaginta y en la Vulgata.",
+  en: "The 66 books shared by the Jewish and Christian Bibles, in the order of the Protestant editions, followed by the books found in the Septuagint and the Vulgate.",
 }[lang];
 const dcNote = {
   it: "Tobia, Giuditta, Sapienza, Siracide, Baruc e 1–2 Maccabei fanno parte del canone cattolico e ortodosso; 1–2 Esdra, 3–4 Maccabei e la Preghiera di Manasse hanno posizioni diverse nelle varie tradizioni (canonici per alcune Chiese ortodosse, appendice della Vulgata); per le Chiese protestanti sono apocrifi. Le aggiunte greche a Ester e Daniele (Daniele 13–14, Ester 11–16 nella Vulgata) e il Salmo 151 sono nei rispettivi libri. Il testo viene solo dalle edizioni della biblioteca (Settanta, Vulgata, slavo e alcune traduzioni moderne libere).",
   es: "Tobías, Judit, Sabiduría, Sirácida, Baruc y 1–2 Macabeos forman parte del canon católico y ortodoxo; 1–2 Esdras, 3–4 Macabeos y la Oración de Manasés tienen posiciones distintas según las tradiciones (canónicos para algunas Iglesias ortodoxas, apéndice de la Vulgata); para las Iglesias protestantes son apócrifos. Las adiciones griegas a Ester y Daniel (Daniel 13–14, Ester 11–16 en la Vulgata) y el Salmo 151 están en sus respectivos libros. El texto viene solo de las ediciones de la biblioteca (Septuaginta, Vulgata, eslavo y algunas traducciones modernas libres).",
+  en: "Tobit, Judith, Wisdom, Sirach, Baruch and 1–2 Maccabees are part of the Catholic and Orthodox canon; 1–2 Esdras, 3–4 Maccabees and the Prayer of Manasseh hold different positions in the various traditions (canonical for some Orthodox Churches, an appendix of the Vulgate); for the Protestant Churches they are apocrypha. The Greek additions to Esther and Daniel (Daniel 13–14, Esther 11–16 in the Vulgate) and Psalm 151 are in their respective books. The text comes only from the library editions (Septuagint, Vulgate, Slavonic and some free modern translations).",
 }[lang];
 // lettura senza connessione: libri, capitoli ed edizioni della biblioteca che si possono salvare
 const offEds = library().filter((e) => !e.nessuna_copia).map((e) => e.id);
@@ -36,6 +38,12 @@ const offCfg = {
           bookSave: "Guardar para leer sin conexión", bookSaved: "Guardado (pulsa para borrar)", bookPart: "Guardado en parte (pulsa para completar)",
           usage: "Espacio que usa Biblo en este navegador: {used} (disponibles unos {free}).",
           pack: "Guardar también búsqueda y léxico (unos {size})", packDone: "Búsqueda y léxico guardados" },
+    en: { all: "Save the whole Bible (about {size})", allDone: "The whole Bible is saved", del: "Delete the copy", delConfirm: "Press again to delete",
+          saving: "Saving: {n} of {tot} files…", done: "Done: it can now be read offline too.", doneErr: "Done, but {n} files were not saved: try again later.",
+          stopped: "Stopped. What is already saved remains available.", deleted: "Copy deleted.", bookDeleted: "{book}: copy deleted.",
+          bookSave: "Save to read offline", bookSaved: "Saved (press to delete)", bookPart: "Partly saved (press to complete)",
+          usage: "Space used by Biblo in this browser: {used} (about {free} available).",
+          pack: "Also save search and lexicon (about {size})", packDone: "Search and lexicon saved" },
   }[lang],
 };
 const offT = {
@@ -43,12 +51,14 @@ const offT = {
         lib: "Includi le edizioni della biblioteca che hai attivato nel lettore", stop: "Interrompi" },
   es: { title: "Leer sin conexión", text: "Puedes guardar en el navegador toda la Biblia o solo los libros que necesites (botón ⤓ en cada libro): los capítulos con las ediciones principales se abrirán también sin red. La búsqueda y el léxico se guardan aparte; los demás paneles (comentarios, diccionario, Historia del pasaje) funcionan sin red solo para lo que ya has abierto. Los textos cedidos con la prohibición de copiarlos en el dispositivo nunca se guardan.",
         lib: "Incluir las ediciones de la biblioteca que has activado en el lector", stop: "Interrumpir" },
+  en: { title: "Reading offline", text: "You can save the whole Bible in your browser, or only the books you need (the ⤓ button on each book): chapters with the main editions will open even without a network connection. Search and lexicon are saved separately; the other panels (commentaries, dictionary, History of the passage) work offline only for what you have already opened. Texts granted with a ban on copying to the device are never saved.",
+        lib: "Include the library editions you have turned on in the reader", stop: "Stop" },
 }[lang];
 ---
 <div class="wrap">
   <h1>{t.nav.bible}</h1>
   <p class="lede">{intro}</p>
-  <p class="canlink"><a href={url.canons(lang)}>{lang === "it" ? "Quali libri sono Scrittura per le diverse tradizioni: i canoni a confronto, con l'ordine del Talmud →" : "Qué libros son Escritura para las distintas tradiciones: los cánones comparados, con el orden del Talmud →"}</a></p>
+  <p class="canlink"><a href={url.canons(lang)}>{({ it: "Quali libri sono Scrittura per le diverse tradizioni: i canoni a confronto, con l'ordine del Talmud →", es: "Qué libros son Escritura para las distintas tradiciones: los cánones comparados, con el orden del Talmud →", en: "Which books are Scripture for the different traditions: the canons compared, with the order of the Talmud →" })[lang]}</a></p>
   <section id="offline" class="offline" hidden>
     <h2>{offT.title}</h2>
     <p>{offT.text}</p>

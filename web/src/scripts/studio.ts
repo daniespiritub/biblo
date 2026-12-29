@@ -24,7 +24,7 @@ interface Cfg {
     nb: { pick: string; diary: string; today: string; newEntry: string; cite: string; untitled: string; saved: string; ph: string; open: string };
   };
 }
-interface StudyCfg { lang: "it" | "es"; c: number; book: string; base: string; study: string }
+interface StudyCfg { lang: "it" | "es" | "en"; c: number; book: string; base: string; study: string }
 
 const MAX_COLS = 3, MAX_GROUPS = 2;
 const g = (tabs: Slot[], h = 1): Group => ({ tabs, cur: tabs[0], h });
@@ -58,7 +58,7 @@ function init(C: Cfg, reader: HTMLElement) {
     const b = el("button", cls, text); b.type = "button"; b.onclick = fn; if (title) { b.title = title; b.setAttribute("aria-label", title); } return b;
   };
   const PIN_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M14 2l8 8-2 2-1-1-4 4 1 5-2 2-4-4-5 5-1-1 5-5-4-4 2-2 5 1 4-4-1-1z"/></svg>';
-  const vLabel = (s: string) => `${SC.c},${s === "tit" ? "tit." : s}`;
+  const vLabel = (s: string) => SC.lang === "en" ? `${SC.c}:${s === "tit" ? "title" : s}` : `${SC.c},${s === "tit" ? "tit." : s}`;
 
   // ---------------------------------------------------------------- stato (con migrazione dalla versione a 4 disposizioni)
   const validLayout = (l: unknown): l is Layout => {
@@ -212,7 +212,8 @@ function init(C: Cfg, reader: HTMLElement) {
     const lang = SC.lang ?? "it";
     const panel = el("aside", "xrpanel nbpanel"); panel.id = "nbpanel"; panel.hidden = true;
     document.body.append(panel);
-    const defEd = lang === "es" ? "rv1909" : "diodati";
+    // edizione delle anteprime: per l'inglese la KJV della biblioteca (nessuna traduzione inglese tra le principali)
+    const defEd = { it: "diodati", es: "rv1909", en: "eng-kjv" }[lang];
     const ctx: RefCtx = { lang, base: SC.base ?? "/", T: ED_T[lang], ed: () => { try { return localStorage.getItem("xrpreview") || defEd; } catch { return defEd; } } };
     const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
     let page: string | null = null;           // null = nuova voce di diario, creata al primo carattere

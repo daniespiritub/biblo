@@ -49,6 +49,28 @@ export const MES_T = {
     presentVid: "Versículo probablemente presente (vid), texto no conservado.",
     quest: "texto dudoso",
   },
+  en: {
+    damaged: "damaged letter: traces remain",
+    missing: "missing letter, supplied by the transcriber",
+    supplied: "word supplied by the transcriber (not legible in the manuscript)",
+    vid: "word supplied as very likely (vid)",
+    vidT: "very likely word, but the order is uncertain",
+    ns: "nomen sacrum: sacred word abbreviated with a line above",
+    num: "number written with letters",
+    gap: (n: string) => (n ? `gap in the line: about ${n} letters` : "gap in the line"),
+    gapV: "gap: text not reconstructed",
+    unknown: "letter present but illegible",
+    nu: "line above the final letter: marks a ν omitted at the end of the line",
+    corrX: "original reading, later corrected",
+    corr1: "correction by the same scribe",
+    corr2: "correction by a second scribe",
+    corr3: "correction by a third scribe",
+    empty: "no text",
+    absent: "Verse absent in this manuscript.",
+    absentVid: "Verse probably absent (vid).",
+    presentVid: "Verse probably present (vid), text not preserved.",
+    quest: "uncertain text",
+  },
 };
 
 const LETTER = /[Ͱ-Ͽἀ-῿⳨�]/u;
@@ -121,20 +143,34 @@ export function renderMES(mes: string, lang: Lang): string {
 }
 
 // ---------------------------------------------------------------- metadati
-const PHASE: Record<string, [string, string]> = { A: ["inizio", "inicios"], M: ["metà", "mediados"], E: ["fine", "finales"] };
+const PHASE: Record<string, [string, string, string]> = { A: ["inizio", "inicios", "early"], M: ["metà", "mediados", "mid-"], E: ["fine", "finales", "late"] };
 export const place = (l: { ist: string; citta: string; segn: string }) => [l.citta, l.ist, l.segn].filter(Boolean).join(", ");
 
-/** Secolo nella notazione del catalogo INTF ("III (A)", "E II - A III", "II/III", "um 200") in italiano o spagnolo. */
+const ROMAN: Record<string, number> = { I: 1, V: 5, X: 10 };
+/** "III" -> "3rd" */
+function ordinal(roman: string): string {
+  let n = 0;
+  for (let k = 0; k < roman.length; k++) {
+    const v = ROMAN[roman[k]] ?? 0, w = ROMAN[roman[k + 1]] ?? 0;
+    n += v < w ? -v : v;
+  }
+  if (!n) return roman;
+  const suf = n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th";
+  return `${n}${suf}`;
+}
+
+/** Secolo nella notazione del catalogo INTF ("III (A)", "E II - A III", "II/III", "um 200") in italiano, spagnolo o inglese. */
 export function formatCentury(c: string, lang: Lang, years?: (string | null)[]): string {
   if (!c) return "";
-  const i = lang === "it" ? 0 : 1;
   const um = /^um (\d+)/.exec(c);
   let out: string;
-  if (um) out = (i ? "hacia " : "circa ") + um[1];
+  if (um) out = ({ it: "circa ", es: "hacia ", en: "ca. " })[lang] + um[1];
   else {
-    // italiano: "metà II sec.", "fine II – inizio III sec."; spagnolo: "mediados del s. II"
+    // italiano: "metà II sec.", "fine II – inizio III sec."; spagnolo: "mediados del s. II"; inglese: "mid-2nd century"
     const fmt = (roman: string, phase?: string, q = "") =>
-      i ? (phase ? `${PHASE[phase][1]} del s. ${roman}${q}` : `s. ${roman}${q}`) : (phase ? `${PHASE[phase][0]} ${roman}${q}` : `${roman}${q}`);
+      lang === "es" ? (phase ? `${PHASE[phase][1]} del s. ${roman}${q}` : `s. ${roman}${q}`)
+      : lang === "en" ? (phase ? `${PHASE[phase][2]}${phase === "M" ? "" : " "}${ordinal(roman)}${q}` : `${ordinal(roman)}${q}`)
+      : (phase ? `${PHASE[phase][0]} ${roman}${q}` : `${roman}${q}`);
     const parts = c.split(/\s*-\s*|\s*\/\s*/).map((p) => {
       let m = /^([AME])\s+([IVX]+)$/.exec(p);
       if (m) return fmt(m[2], m[1]);
@@ -142,16 +178,18 @@ export function formatCentury(c: string, lang: Lang, years?: (string | null)[]):
       if (m) return m[2] === "?" ? fmt(m[1], undefined, " (?)") : fmt(m[1], m[2]);
       return fmt(p);
     });
-    out = i ? parts.join(" – ") : `${parts.join("–")} sec.`;
+    out = lang === "es" ? parts.join(" – ")
+      : lang === "en" ? `${parts.join(parts.some((p) => p.includes(" ") || p.includes("-")) ? " – " : "–")} century`
+      : `${parts.join("–")} sec.`;
   }
   const y = years && years[0] && years[1] ? ` (${years[0]}–${years[1]})` : "";
   return out + y;
 }
 
 export function msTitle(id: string, nome: string, lang: Lang): string {
-  const kind = /^P\d/.test(id) ? (lang === "it" ? "Papiro" : "Papiro") + " " + id.slice(1)
-    : /^0\d/.test(id) ? (lang === "it" ? "Maiuscola" : "Uncial") + " " + id
-    : /^O\d/.test(id) ? (lang === "it" ? "Ostracon" : "Óstracon") + " " + id.slice(1)
+  const kind = /^P\d/.test(id) ? ({ it: "Papiro", es: "Papiro", en: "Papyrus" })[lang] + " " + id.slice(1)
+    : /^0\d/.test(id) ? ({ it: "Maiuscola", es: "Uncial", en: "Majuscule" })[lang] + " " + id
+    : /^O\d/.test(id) ? ({ it: "Ostracon", es: "Óstracon", en: "Ostracon" })[lang] + " " + id.slice(1)
     : id;
   return nome ? `${kind} — ${nome}` : kind;
 }

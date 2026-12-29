@@ -31,17 +31,17 @@ const caps = Array.from({ length: b.capitoli }, (_, i) => i + 1);
     <h1>{b.nome[lang]}</h1>
     <p class="lede">{b.edizioni.map((e) => sourceById(e).titolo[lang]).join(" · ")}</p>
     {(b.biblioteca ?? []).length > 0 && (
-      <p class="libline">{lang === "it" ? "Nella biblioteca" : "En la biblioteca"}: {(b.biblioteca ?? []).map((e) => sourceById(e).sigla).join(", ")}</p>
+      <p class="libline">{({ it: "Nella biblioteca", es: "En la biblioteca", en: "In the library" })[lang]}: {(b.biblioteca ?? []).map((e) => sourceById(e).sigla).join(", ")}</p>
     )}
     <ol class="caps" aria-label={t.chapters}>
       {caps.map((c) => {
         const only = c > (b.capitoli_base ?? b.capitoli);
         return <li><a class={only ? "libonly" : undefined} href={url.chapter(lang, bookSlug(b), c)}
-          title={only ? (lang === "it" ? "Solo nelle edizioni della biblioteca" : "Solo en las ediciones de la biblioteca") : undefined}>{c}</a></li>;
+          title={only ? ({ it: "Solo nelle edizioni della biblioteca", es: "Solo en las ediciones de la biblioteca", en: "Only in the library editions" })[lang] : undefined}>{c}</a></li>;
       })}
     </ol>
     {caps.some((c) => c > (b.capitoli_base ?? b.capitoli)) && b.edizioni.length > 0 && (
-      <p class="libline"><span class="libkey" aria-hidden="true"></span> {lang === "it" ? "Capitoli presenti solo nelle edizioni della biblioteca (Settanta, Vulgata e altre)." : "Capítulos presentes solo en las ediciones de la biblioteca (Septuaginta, Vulgata y otras)."}</p>
+      <p class="libline"><span class="libkey" aria-hidden="true"></span> {({ it: "Capitoli presenti solo nelle edizioni della biblioteca (Settanta, Vulgata e altre).", es: "Capítulos presentes solo en las ediciones de la biblioteca (Septuaginta, Vulgata y otras).", en: "Chapters found only in the library editions (Septuagint, Vulgate and others)." })[lang]}</p>
     )}
   </div>
 </Base>}

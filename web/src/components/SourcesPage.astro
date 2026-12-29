@@ -1,4 +1,5 @@
 ---
+import { srcText } from "../lib/srctext";
 import { sources, lock, type Lang } from "../lib/data";
 import { T } from "../lib/i18n";
 const { lang } = Astro.props as { lang: Lang };
@@ -7,15 +8,17 @@ const lk = lock();
 const intro = {
   it: "Ogni testo del sito proviene da una fonte registrata, con licenza, attribuzione e impronta digitale del file scaricato. Se un dato cambia a monte, la pipeline lo segnala. Un testo con licenza \"da verificare\" non sarà pubblicato in produzione finché il dubbio non è risolto.",
   es: "Cada texto del sitio procede de una fuente registrada, con licencia, atribución y huella digital del archivo descargado. Si un dato cambia en origen, la cadena de procesamiento lo señala. Un texto con licencia \"por verificar\" no se publicará en producción hasta resolver la duda.",
+  en: "Every text on the site comes from a registered source, with its license, attribution and the digital fingerprint of the downloaded file. If a piece of data changes upstream, the pipeline flags it. A text whose license is \"to be verified\" will not be published in production until the doubt is resolved.",
 }[lang];
 const L = {
   it: { what: "Che cos'è", date: "Data", lic: "Licenza", state: "Stato della verifica", attr: "Attribuzione richiesta", pin: "Versione scaricata", home: "Sito della fonte" },
   es: { what: "Qué es", date: "Fecha", lic: "Licencia", state: "Estado de la verificación", attr: "Atribución requerida", pin: "Versión descargada", home: "Sitio de la fuente" },
+  en: { what: "What it is", date: "Date", lic: "License", state: "Verification status", attr: "Required attribution", pin: "Downloaded version", home: "Source website" },
 }[lang];
 const pins = (id: string) =>
   Object.entries(lk)
     .filter(([k]) => k === id || k.startsWith(id + ":"))
-    .map(([k, v]) => `${k.endsWith(":apparato") ? (lang === "it" ? "apparato: " : "aparato: ") : ""}${v.commit ? "commit " + v.commit.slice(0, 10) : ""} sha256 ${v.sha256.slice(0, 12)}…`);
+    .map(([k, v]) => `${k.endsWith(":apparato") ? ({ it: "apparato: ", es: "aparato: ", en: "apparatus: " })[lang] : ""}${v.commit ? "commit " + v.commit.slice(0, 10) : ""} sha256 ${v.sha256.slice(0, 12)}…`);
 ---
 <div class="wrap">
   <h1>{t.nav.sources}</h1>
@@ -35,10 +38,10 @@ const pins = (id: string) =>
         <dl>
           <dt>{L.what}</dt><dd>{s.descrizione[lang]}</dd>
           <dt>{L.date}</dt><dd>{s.data_testo[lang]}</dd>
-          <dt>{L.lic}</dt><dd><a href={s.licenza_url}>{s.licenza}</a></dd>
+          <dt>{L.lic}</dt><dd><a href={s.licenza_url}>{srcText(s.licenza, lang)}</a></dd>
           {s.rischio && (<><dt>{L.state}</dt><dd class="risk">{s.rischio[lang]}</dd></>)}
           {s.licenza_nota && (<><dt>{L.state}</dt><dd>{s.licenza_nota[lang]}</dd></>)}
-          <dt>{L.attr}</dt><dd>{s.attribuzione}</dd>
+          <dt>{L.attr}</dt><dd>{srcText(s.attribuzione, lang)}</dd>
           <dt>{L.pin}</dt><dd class="mono">{pins(s.id).map((p) => <span>{p}</span>)}</dd>
           <dt>{L.home}</dt><dd><a href={s.home}>{s.home}</a></dd>
         </dl>

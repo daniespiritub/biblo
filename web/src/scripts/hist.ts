@@ -4,7 +4,7 @@
 import { markPair } from "./diff";
 
 interface HCfg {
-  lang: "it" | "es"; book: string; osis: string; c: number; title: string;
+  lang: "it" | "es" | "en"; book: string; osis: string; c: number; title: string;
   mss: Record<string, [string, string, number, string][]>;   // riga -> [sigla, data, anno, luogo]
   t: {
     title: string; sub: string; all: string; cats: Record<string, string>; changes: string; changesHint: string;
@@ -41,7 +41,7 @@ function init(C: HCfg) {
     const x = el("button", "wc-close", "×"); x.type = "button"; x.setAttribute("aria-label", "×"); x.dataset.close = "";
     x.onclick = () => { if (!docked()) panel.hidden = true; };
     head.append(h, x);
-    const sub = el("p", "xr-sub", `${C.book} ${C.c},${s === "tit" ? C.title : s} · ${T.sub}`);
+    const sub = el("p", "xr-sub", `${C.book} ${C.c}${C.lang === "en" ? ":" : ","}${s === "tit" ? C.title : s} · ${T.sub}`);
     const body = el("div", "hist-body", T.loading);
     panel.replaceChildren(head, sub, body);
     panel.hidden = false;
@@ -64,9 +64,9 @@ function init(C: HCfg) {
     // filtri per categoria
     const bar = el("div", "hist-bar");
     const chips = el("div", "hist-chips"); chips.setAttribute("role", "group");
-    for (const k of ["all", "ms", "orig", "ant", "it", "es"]) {
+    for (const k of ["all", "ms", "orig", "ant", "it", "es", "en"]) {
       if (k !== "all" && !present.has(k)) continue;
-      const b = el("button", "hist-chip", k === "all" ? T.all : T.cats[k]); b.type = "button";
+      const b = el("button", "hist-chip", k === "all" ? T.all : T.cats[k] ?? k); b.type = "button";
       b.setAttribute("aria-pressed", String(st.cat === k));
       b.onclick = () => { st.cat = k; save(); render(body, d, s); };
       chips.append(b);

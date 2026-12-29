@@ -6,7 +6,7 @@ export interface EdText {
   bold: string; italic: string; underline: string; heading: string; bullets: string; numbers: string; quote: string; clear: string;
   refs: string; open: string; loading: string; noText: string;
 }
-export const ED_T: Record<"it" | "es", EdText> = {
+export const ED_T: Record<"it" | "es" | "en", EdText> = {
   it: {
     bold: "Grassetto (Ctrl+B)", italic: "Corsivo (Ctrl+I)", underline: "Sottolineato (Ctrl+U)", heading: "Titoletto",
     bullets: "Elenco puntato", numbers: "Elenco numerato", quote: "Citazione", clear: "Togli la formattazione",
@@ -18,6 +18,12 @@ export const ED_T: Record<"it" | "es", EdText> = {
     bullets: "Lista con viñetas", numbers: "Lista numerada", quote: "Cita", clear: "Quitar el formato",
     refs: "Citas en esta nota", open: "Abrir en la Biblia", loading: "Cargando el texto…",
     noText: "Texto no disponible en esta edición: abre el pasaje para leerlo.",
+  },
+  en: {
+    bold: "Bold (Ctrl+B)", italic: "Italic (Ctrl+I)", underline: "Underline (Ctrl+U)", heading: "Subheading",
+    bullets: "Bulleted list", numbers: "Numbered list", quote: "Quote", clear: "Clear formatting",
+    refs: "References in this note", open: "Open in the Bible", loading: "Loading the text…",
+    noText: "Text not available in this edition: open the passage to read it.",
   },
 };
 
@@ -105,7 +111,7 @@ export function toMarkdown(html: string): string {
 }
 
 // ---------------------------------------------------------------- riferimenti come link
-export interface RefCtx { lang: "it" | "es"; base: string; ed: () => string; T: EdText }
+export interface RefCtx { lang: "it" | "es" | "en"; base: string; ed: () => string; T: EdText }
 
 export const refHref = (base: string, r: Pick<Ref, "osis" | "c" | "v">) => `${base}${r.osis.toLowerCase()}/${r.c}/#v${r.v ?? 1}`;
 

@@ -16,7 +16,8 @@ const totalVerses = rep.morfologia.versetti_collegati + rep.morfologia.versetti_
   <p class="lede">{lx.lede}</p>
   <p class="status">
     {lx.coverage(rep.morfologia.versetti_collegati, totalVerses)}
-    {" "}{lx.statusText(rep.lessico.lingue[lang].approvate + rep.ebraico.lingue[lang].approvate, rep.lessico.lemmi + rep.ebraico.lemmi)}
+    {/* in inglese la glossa di riferimento è già nella lingua del lettore: nessuna revisione da contare */}
+    {lang !== "en" && <>{" "}{lx.statusText(rep.lessico.lingue[lang].approvate + rep.ebraico.lingue[lang].approvate, rep.lessico.lemmi + rep.ebraico.lemmi)}</>}
   </p>
 
   <div class="search">
@@ -36,7 +37,7 @@ const totalVerses = rep.morfologia.versetti_collegati + rep.morfologia.versetti_
             <li>
               <a href={url.lemma(lang, id)}><span lang={lg as string} class={lg as string} dir={lg === "he" ? "rtl" : "ltr"}>{e.lemma}</span></a>
               <span class="tr">{e.tr}</span>
-              <span class="gl">{e[lang]?.g ?? <span lang="en" class="en">{(e.en ?? []).join("; ")}</span>}</span>
+              <span class="gl">{lang === "en" ? <span lang="en">{(e.en ?? []).join("; ")}</span> : (e[lang]?.g ?? <span lang="en" class="en">{(e.en ?? []).join("; ")}</span>)}</span>
               <span class="n">{e.n}</span>
             </li>
           ))}
@@ -61,8 +62,10 @@ const totalVerses = rep.morfologia.versetti_collegati + rep.morfologia.versetti_
       const g = document.createElement("span"); g.lang = r[8] ? "he" : "grc"; g.className = g.lang; g.dir = r[8] ? "rtl" : "ltr"; g.textContent = r[1]; a.append(g);
       const tr = document.createElement("span"); tr.className = "tr"; tr.textContent = r[2];
       const gl = document.createElement("span"); gl.className = "gl";
-      const own = lang === "it" ? r[6] : r[7];
-      if (own) gl.textContent = own; else { const en = document.createElement("span"); en.lang = "en"; en.className = "en"; en.textContent = r[3]; gl.append(en); }
+      // in inglese la glossa STEPBible è la glossa del lettore
+      const own = ({ it: r[6], es: r[7], en: "" })[lang];
+      if (lang === "en") { gl.lang = "en"; gl.textContent = r[3]; }
+      else if (own) gl.textContent = own; else { const en = document.createElement("span"); en.lang = "en"; en.className = "en"; en.textContent = r[3]; gl.append(en); }
       const n = document.createElement("span"); n.className = "n"; n.textContent = r[5];
       el.append(a, tr, gl, n);
       return el;

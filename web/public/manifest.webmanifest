@@ -1,7 +1,7 @@
 {
   "name": "Biblo",
   "short_name": "Biblo",
-  "description": "Biblo — De la fuente hasta hoy · Dalla fonte a oggi. La Biblia junto a sus textos antiguos, manuscritos y ediciones, con fuentes y licencias verificables.",
+  "description": "Biblo — From the source to today · De la fuente hasta hoy · Dalla fonte a oggi. The Bible alongside its ancient texts, manuscripts and editions, with verifiable sources and licenses.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

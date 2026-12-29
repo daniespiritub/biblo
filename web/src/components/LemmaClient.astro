@@ -1,31 +1,34 @@
 ---
+import { srcText } from "../lib/srctext";
 // Scheda di un lemma disegnata nel browser: una sola pagina per lingua, che legge l'id dall'indirizzo
 // (/it/lessico/G3972/) e i dati dal file /lessico-dati/<n>.json. Stesso contenuto della scheda statica
 // precedente: glosse, forme, distribuzione, definizione, concordanza.
 // Motivo: ~29.000 pagine statiche superavano il limite di file dell'hosting gratuito.
 import Base from "../layouts/Base.astro";
 import { books, bookSlug, sourceById, type Lang } from "../lib/data";
-import { url } from "../lib/i18n";
+import { url, LANGS } from "../lib/i18n";
 import { L } from "../lib/lex-i18n";
 
 const { lang } = Astro.props as { lang: Lang };
 const lx = L[lang];
-const other: Lang = lang === "it" ? "es" : "it";
 const cfg = {
-  lang, other,
+  lang,
   books: Object.fromEntries(books().map((b) => [b.osis, [b.nome[lang], bookSlug(b), b.capitoli]])),
   order: books().map((b) => b.osis),
   bible: url.bible(lang), lexicon: url.lexicon(lang), search: url.search(lang),
-  otherBase: url.lexicon(other),
-  credits: { heb: ["wlc", "tbesh", "bdb"].map((s) => sourceById(s).attribuzione).join(". "), grc: ["morphgnt", "tbesg"].map((s) => sourceById(s).attribuzione).join(". ") },
+  // indirizzo del lessico in ogni lingua, per i link alle altre lingue
+  lexBases: Object.fromEntries(LANGS.map((l) => [l, url.lexicon(l)])),
+  credits: { heb: ["wlc", "tbesh", "bdb"].map((s) => srcText(sourceById(s).attribuzione, lang)).join(". "), grc: ["morphgnt", "tbesg"].map((s) => srcText(sourceById(s).attribuzione, lang)).join(". ") },
+  // in inglese la glossa STEPBible è la glossa del lettore
+  enGloss: { title: "Reference gloss (STEPBible)", note: "Short gloss from the Tyndale House lexicon (STEPBible.org, CC BY 4.0)." },
 };
-const noJs = { it: "Questa scheda si costruisce nel browser: serve JavaScript. Il lemma si può cercare anche dalla pagina di ricerca.", es: "Esta ficha se construye en el navegador: hace falta JavaScript. El lema también se puede buscar desde la página de búsqueda." }[lang];
-const notFound = { it: "Questo lemma non esiste nel lessico.", es: "Este lema no existe en el léxico." }[lang];
+const noJs = { it: "Questa scheda si costruisce nel browser: serve JavaScript. Il lemma si può cercare anche dalla pagina di ricerca.", es: "Esta ficha se construye en el navegador: hace falta JavaScript. El lema también se puede buscar desde la página de búsqueda.", en: "This entry is built in the browser: JavaScript is required. The lemma can also be looked up from the search page." }[lang];
+const notFound = { it: "Questo lemma non esiste nel lessico.", es: "Este lema no existe en el léxico.", en: "This lemma does not exist in the lexicon." }[lang];
 ---
-<Base lang={lang} title={lx.title} description={lx.title} alt={url.lexicon(other)} section="lexicon">
-  <div class="wrap lemma" id="lemma" data-notfound={notFound} data-loading={lang === "it" ? "Caricamento…" : "Cargando…"}>
+<Base lang={lang} title={lx.title} description={lx.title} section="lexicon">
+  <div class="wrap lemma" id="lemma" data-notfound={notFound} data-loading={({ it: "Caricamento…", es: "Cargando…", en: "Loading…" })[lang]}>
     <p class="eyebrow"><a href={url.lexicon(lang)}>{lx.title}</a></p>
-    <noscript><p>{noJs} <a href={url.search(lang)}>{lang === "it" ? "Cerca" : "Buscar"}</a></p></noscript>
+    <noscript><p>{noJs} <a href={url.search(lang)}>{({ it: "Cerca", es: "Buscar", en: "Search" })[lang]}</a></p></noscript>
     <p class="small" id="lm-status"></p>
   </div>
   <script type="application/json" id="lmcfg" set:html={JSON.stringify(cfg).replace(/</g, "\\u003c")} />
@@ -39,7 +42,7 @@ const notFound = { it: "Questo lemma non esiste nel lessico.", es: "Este lema no
 
   type Occ = [string, number, string, string, string, number, [number, string]?];
   const C = JSON.parse(document.getElementById("lmcfg")!.textContent!);
-  const lang: "it" | "es" = C.lang;
+  const lang: "it" | "es" | "en" = C.lang;
   const lx = L[lang] as any;
   const root = document.getElementById("lemma")!;
   const status = document.getElementById("lm-status")!;
@@ -67,7 +70,10 @@ const notFound = { it: "Questo lemma non esiste nel lessico.", es: "Este lema no
     // titolo, lingua alternativa
     const title = `${e.lemma}${e.tr ? ` (${e.tr})` : ""}`;
     document.title = `${title} · ${document.title}`;
-    document.querySelectorAll<HTMLAnchorElement>('a.lang, link[rel="alternate"]').forEach((a) => a.setAttribute("href", C.otherBase + encodeURIComponent(id) + "/"));
+    document.querySelectorAll<HTMLElement>('a[hreflang], link[rel="alternate"][hreflang]').forEach((a) => {
+      const l = a.getAttribute("hreflang")!;
+      if (C.lexBases[l]) a.setAttribute("href", C.lexBases[l] + encodeURIComponent(id) + "/");
+    });
 
     // forme
     const formOf = (t: string) => (heb ? t.normalize("NFD").replace(/[֑-ֽ֯]/g, "").normalize("NFC") : t);
@@ -90,19 +96,21 @@ const notFound = { it: "Questo lemma non esiste nel lessico.", es: "Este lema no
       B[b] && Number(c) <= B[b][2] ? `<a href="${chapterUrl(b, Number(c))}#v${v}">` : "<a>");
     const bdbStatus = (key: string) => (key.startsWith("BDB|") ? key.slice(4) : "");
     const defSrc = (h: string, key = "") => bdbStatus(key) ? `${lx.defBDB} ${lx.bdbState[bdbStatus(key)] ?? bdbStatus(key)}` : /\(ML\)\s*$/.test(h) ? lx.defML : /\(AS\)\s*$/.test(h) ? lx.defAS : lx.defStep;
-    const reviewed = e[lang];
+    const reviewed = lang === "en" ? null : e[lang];
     const search = `${C.search}#${new URLSearchParams({ ed: heb ? "wlc" : "sblgnt", c: JSON.stringify([{ l: id, ll: `${e.lemma} (${id})`, f: {} }]) })}`;
     const inCorpus = heb ? lx.inWLC : lx.inSBLGNT;
 
     let h = `<h1><span lang="${LG}" dir="${DIR}">${esc(e.lemma)}</span>${e.tr ? `<span class="tr">${esc(e.tr)}</span>` : ""}</h1>
       <p class="meta">${e.strong ? `<span>${esc(lx.strong)}: ${esc(e.strong.join(", "))}</span>` : ""}<span>${esc(lx.occurrences(e.n))} ${esc(inCorpus)}</span></p>
       <p><a class="searchlink" href="${esc(search)}">${esc(S[lang].searchLemma)} →</a></p>
-      <section class="glosses">
-        <div class="panel"><h2>${esc(lx.gloss)}</h2>${reviewed
+      <section class="glosses">${lang === "en"
+        ? `<div class="panel"><h2>${esc(C.enGloss.title)}</h2>${e.en ? `<p class="g" lang="en">${esc(e.en.join("; "))}</p>` : `<p class="pending">${esc(lx.noEn)}</p>`}
+          ${e.forma_en ? `<p class="small">${esc(lx.otherSpelling(e.forma_en))}</p>` : ""}<p class="small">${esc(C.enGloss.note)}</p></div>`
+        : `<div class="panel"><h2>${esc(lx.gloss)}</h2>${reviewed
           ? `<p class="g">${esc(reviewed.g)}</p>${reviewed.nota ? `<p>${esc(reviewed.nota)}</p>` : ""}<p class="small">${esc(lx.reviewedBy(reviewed.rev, reviewed.data))}</p>`
           : `<p class="pending">${esc(lx.glossPending)}</p><p class="small">${esc(lx.glossPendingWhy)}</p>`}</div>
         <div class="panel"><h2>${esc(lx.enRef)}</h2>${e.en ? `<p class="g" lang="en">${esc(e.en.join("; "))}</p>` : `<p class="pending">${esc(lx.noEn)}</p>`}
-          ${e.forma_en ? `<p class="small">${esc(lx.otherSpelling(e.forma_en))}</p>` : ""}<p class="small">${esc(lx.enRefNote)}</p></div>
+          ${e.forma_en ? `<p class="small">${esc(lx.otherSpelling(e.forma_en))}</p>` : ""}<p class="small">${esc(lx.enRefNote)}</p></div>`}
       </section>
       <h2>${esc(lx.forms)}</h2>
       <div class="scroll"><table class="forms"><thead><tr><th>${esc(lx.form)}</th><th>${esc(lx.analysis)}</th><th class="num">n</th></tr></thead><tbody>

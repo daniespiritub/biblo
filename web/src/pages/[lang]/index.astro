@@ -15,13 +15,13 @@ const byOsis = Object.fromEntries(books().map((b) => [b.osis, b]));
 // Punti di partenza: capitoli con questioni testuali o di traduzione note.
 // Qui sono solo collegamenti al testo: i dossier curati non esistono ancora.
 const starts: [string, number, Record<Lang, string>][] = [
-  ["Gen", 1, { it: "Gn 1 — la prima parola: bereshit", es: "Gn 1 — la primera palabra: bereshit" }],
-  ["Isa", 53, { it: "Is 53 — il versetto 11", es: "Is 53 — el versículo 11" }],
-  ["Mark", 16, { it: "Mc 16 — i finali del Vangelo", es: "Mc 16 — los finales del Evangelio" }],
-  ["John", 1, { it: "Gv 1 — il versetto 1 e il versetto 18", es: "Jn 1 — el versículo 1 y el versículo 18" }],
-  ["John", 7, { it: "Gv 7 — dove inizia Gv 7,53–8,11", es: "Jn 7 — donde empieza Jn 7,53–8,11" }],
-  ["Rom", 3, { it: "Rm 3 — il versetto 22", es: "Rom 3 — el versículo 22" }],
-  ["1John", 5, { it: "1 Gv 5 — i versetti 7–8", es: "1 Jn 5 — los versículos 7–8" }],
+  ["Gen", 1, { it: "Gn 1 — la prima parola: bereshit", es: "Gn 1 — la primera palabra: bereshit", en: "Gen 1 — the first word: bereshit" }],
+  ["Isa", 53, { it: "Is 53 — il versetto 11", es: "Is 53 — el versículo 11", en: "Isa 53 — verse 11" }],
+  ["Mark", 16, { it: "Mc 16 — i finali del Vangelo", es: "Mc 16 — los finales del Evangelio", en: "Mark 16 — the endings of the Gospel" }],
+  ["John", 1, { it: "Gv 1 — il versetto 1 e il versetto 18", es: "Jn 1 — el versículo 1 y el versículo 18", en: "John 1 — verse 1 and verse 18" }],
+  ["John", 7, { it: "Gv 7 — dove inizia Gv 7,53–8,11", es: "Jn 7 — donde empieza Jn 7,53–8,11", en: "John 7 — where John 7:53–8:11 begins" }],
+  ["Rom", 3, { it: "Rm 3 — il versetto 22", es: "Rom 3 — el versículo 22", en: "Rom 3 — verse 22" }],
+  ["1John", 5, { it: "1 Gv 5 — i versetti 7–8", es: "1 Jn 5 — los versículos 7–8", en: "1 John 5 — verses 7–8" }],
 ];
 
 const copy = {
@@ -62,6 +62,25 @@ const copy = {
     open: "Abrir la Biblia",
     desk: "Abrir el escritorio de estudio",
     deskNote: "En computadora se abre el escritorio: todo en una pantalla, como un programa (texto y ediciones, comentarios históricos, diccionario, manuscritos, notas y cuaderno).",
+  },
+  en: {
+    title: "The sources of the Bible, for you to check yourself",
+    lede: "A free tool for reading the Bible alongside its ancient texts and its editions, with the source and license of every text always in view. We don't ask you to believe what we say: we give you the tools to check it.",
+    now: "What's already here",
+    nowText: "It contains complete, verifiable texts, but no editorial commentary: explanations will come only after review by specialists.",
+    starts: "Starting points",
+    startsNote: "Chapters where the editions differ because of manuscripts or translation choices. For now you can compare the text; the explained entries are in preparation.",
+    next: "What's not here yet",
+    nextList: [
+      "reviewed English glosses (the Greek lexicon, the parsing and the entries are already here; the glosses are waiting for reviewers);",
+      "Greek manuscripts later than the 4th century and Old Testament witnesses (the open data on the Dead Sea Scrolls has a non-commercial license);",
+      "reviewed entries on key verses, with reviewer and history;",
+      "explained entries on the canons (the table of historical documents is already here);",
+      "commentaries, dictionary and Passage history offline (reading, search and lexicon can be saved from the Bible page).",
+    ],
+    open: "Open the Bible",
+    desk: "Open the study desk",
+    deskNote: "On a computer the study desk opens: everything on one screen, like a desktop program (text and editions, historical commentaries, dictionary, manuscripts, notes and notebook).",
   },
 }[lang];
 ---

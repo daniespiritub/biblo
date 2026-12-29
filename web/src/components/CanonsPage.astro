@@ -11,11 +11,14 @@ const rows = [...proto, ...ROWS_DC, "NT"];
 const name = (id: string) => SPECIAL[id]?.[lang] ?? B[id]?.nome[lang] ?? id;
 const bookLink = (id: string) => (B[id] ? url.book(lang, id.toLowerCase()) : null);
 
+// sigla degli Scritti e parola "letto" nelle tre lingue
+const WR = ({ it: "S", es: "E", en: "W" })[lang];
+const READ = ({ it: "letto", es: "leído", en: "read" })[lang];
 // stato di una casella: etichetta breve e titolo
 const short = (c?: Cell) => {
   if (!c) return "—";
-  if (/^[PK]\d+$/.test(c.v)) return (c.v[0] === "P" ? (lang === "it" ? "P" : "P") : (lang === "it" ? "S" : "E")) + c.v.slice(1);
-  return { c: "✓", p: "✓*", r: lang === "it" ? "letto" : "leído", L: "✓²", m: "M?", n: "—", t: "Torah" }[c.v] ?? c.v;
+  if (/^[PK]\d+$/.test(c.v)) return (c.v[0] === "P" ? "P" : WR) + c.v.slice(1);
+  return { c: "✓", p: "✓*", r: READ, L: "✓²", m: "M?", n: "—", t: "Torah" }[c.v] ?? c.v;
 };
 const cls = (c?: Cell) => (!c || c.v === "n" ? "no" : c.v === "r" ? "rd" : c.v === "p" || c.v === "L" || c.v === "m" ? "pt" : "ok");
 
@@ -70,7 +73,17 @@ const T = {
     order: "3. El orden de los Profetas y los Escritos en el Talmud", orderNote: "Según la baraita de Bava Batra 14b. Las Biblias hebreas impresas siguen órdenes distintos; aquí recogemos solo este texto.",
     prophets: "Profetas", writings: "Escritos", proto: "Libros comunes", dc: "Libros y partes presentes en la Septuaginta o en la Vulgata",
   },
+  en: {
+    title: "The canons compared",
+    lede: "Which books the different traditions regard as Scripture, according to their historical documents, and which books the editions available in Biblo contain.",
+    caveat: "A table of facts prepared on 12/28/2026 by reading the full texts listed below; not yet reviewed by specialists. Each cell reports only what the document states: where a book is not named, we say so, without inferring. The documents chosen are historical definitions, not the whole of each Church's current practice.",
+    docs: "1. What the documents say", book: "Book", legend: "Key", sources: "The documents",
+    eds: "2. What the Biblo editions contain", edsNote: "Presence of the book in the data of each edition (✓ present). For the additions to Esther and Daniel and for Psalm 151, we check whether the edition has those chapters or verses. A “—” means the book is not in the digital source Biblo uses, not necessarily that it is missing from the printed edition.",
+    order: "3. The order of the Prophets and the Writings in the Talmud", orderNote: "According to the baraita of Bava Batra 14b. Printed Hebrew Bibles follow different orders; here we report only this text.",
+    prophets: "Prophets", writings: "Writings", proto: "Shared books", dc: "Books and parts found in the Septuagint or the Vulgate",
+  },
 }[lang];
+const loc = (x: string | Record<Lang, string>) => (typeof x === "string" ? x : x[lang]);
 const groupOf = (id: string) => (proto.includes(id) ? "proto" : id === "NT" ? "nt" : "dc");
 ---
 <div class="wrap canons">
@@ -82,7 +95,7 @@ const groupOf = (id: string) => (proto.includes(id) ? "proto" : id === "NT" ? "n
   <div class="scroll">
     <table class="cn">
       <thead>
-        <tr><th>{T.book}</th>{DOCS.map((d) => <th><span class="trad">{d.tradition[lang]}</span><span class="dn">{d.name[lang]}</span><span class="dd">{d.date}</span></th>)}</tr>
+        <tr><th>{T.book}</th>{DOCS.map((d) => <th><span class="trad">{d.tradition[lang]}</span><span class="dn">{d.name[lang]}</span><span class="dd">{loc(d.date)}</span></th>)}</tr>
       </thead>
       <tbody>
         {rows.map((id, i) => (
@@ -107,18 +120,18 @@ const groupOf = (id: string) => (proto.includes(id) ? "proto" : id === "NT" ? "n
     <li><b>✓*</b> {STATES.p[lang]}</li>
     <li><b>✓²</b> {STATES.L[lang]}</li>
     <li><b>M?</b> {STATES.m[lang]}</li>
-    <li><b>{lang === "it" ? "letto" : "leído"}</b> {STATES.r[lang]}</li>
+    <li><b>{READ}</b> {STATES.r[lang]}</li>
     <li><b>—</b> {STATES.n[lang]}</li>
-    <li><b>P / {lang === "it" ? "S" : "E"}</b> {lang === "it" ? "posto nell'ordine dei Profeti / degli Scritti (Bava Batra 14b)" : "lugar en el orden de los Profetas / de los Escritos (Bava Batra 14b)"}; <b>Torah</b> {STATES.t[lang]}</li>
+    <li><b>P / {WR}</b> {({ it: "posto nell'ordine dei Profeti / degli Scritti (Bava Batra 14b)", es: "lugar en el orden de los Profetas / de los Escritos (Bava Batra 14b)", en: "position in the order of the Prophets / of the Writings (Bava Batra 14b)" })[lang]}; <b>Torah</b> {STATES.t[lang]}</li>
   </ul>
 
   <h3>{T.sources}</h3>
   <ol class="docs">
     {DOCS.map((d) => (
       <li>
-        <strong>{d.name[lang]}</strong> ({d.tradition[lang]}, {d.date}). {d.note[lang]}
+        <strong>{d.name[lang]}</strong> ({d.tradition[lang]}, {loc(d.date)}). {d.note[lang]}
         <blockquote lang={d.id === "bb" ? "he" : d.id === "trento" ? "la" : "en"} dir={d.id === "bb" ? "rtl" : undefined}>{d.quote}</blockquote>
-        <a class="ext" href={d.source.url} rel="noopener" target="_blank">{d.source.label} ↗</a>
+        <a class="ext" href={d.source.url} rel="noopener" target="_blank">{loc(d.source.label)} ↗</a>
       </li>
     ))}
   </ol>
@@ -145,7 +158,7 @@ const groupOf = (id: string) => (proto.includes(id) ? "proto" : id === "NT" ? "n
   <h2>{T.order}</h2>
   <p class="small">{T.orderNote}</p>
   <div class="order">
-    <div><h3>{T.prophets}</h3><ol>{BB_ORDER.prophets.map((g) => <li>{g.length > 2 ? (lang === "it" ? "I Dodici (profeti minori)" : "Los Doce (profetas menores)") : g.map((o) => B[o].nome[lang]).join(" – ")}</li>)}</ol></div>
+    <div><h3>{T.prophets}</h3><ol>{BB_ORDER.prophets.map((g) => <li>{g.length > 2 ? ({ it: "I Dodici (profeti minori)", es: "Los Doce (profetas menores)", en: "The Twelve (Minor Prophets)" })[lang] : g.map((o) => B[o].nome[lang]).join(" – ")}</li>)}</ol></div>
     <div><h3>{T.writings}</h3><ol>{BB_ORDER.writings.map((g) => <li>{g.map((o) => B[o].nome[lang]).join(" – ")}</li>)}</ol></div>
   </div>
   <blockquote lang="he" dir="rtl">{BB_ORDER.quoteWritings}</blockquote>

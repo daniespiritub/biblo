@@ -8,7 +8,7 @@ const storable = (res) => res.ok && !/no-store/i.test(res.headers.get("Cache-Con
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/", "/it/", "/es/"])));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/", "/it/", "/es/", "/en/"])));
 });
 
 self.addEventListener("activate", (e) => {
@@ -24,10 +24,10 @@ async function offline(req) {
   const hit = await caches.match(req);
   if (hit || req.mode !== "navigate") return hit || Response.error();
   const path = new URL(req.url).pathname;
-  const lex = /^\/(it)\/lessico\/[^/]+\/?$|^\/(es)\/lexico\/[^/]+\/?$/.exec(path);
+  const lex = /^\/(it)\/lessico\/[^/]+\/?$|^\/(es|en)\/lexi(?:co|con)\/[^/]+\/?$/.exec(path);
   return (lex && (await caches.match(`/${lex[1] || lex[2]}/scheda-lessico/`)))
     || (await caches.match(req, { ignoreSearch: true }))
-    || (await caches.match(path.startsWith("/es/") ? "/es/" : "/it/"))
+    || (await caches.match("/" + (path.split("/")[1] || "it") + "/"))
     || Response.error();
 }
 

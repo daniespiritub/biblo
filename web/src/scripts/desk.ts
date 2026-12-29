@@ -5,8 +5,9 @@
 // Tavolozza dei comandi (Ctrl+K o /): passi ("Gv 3,16"), libri, pannelli, disposizioni, opzioni, voci del dizionario.
 import { findRefs } from "../lib/refs";
 import { dictKey } from "../lib/dict";
+import { SLUG } from "../lib/i18n";
 
-const UI = (document.documentElement.lang || "it").slice(0, 2) as "it" | "es";
+const UI = (["es", "en"] as const).find((l) => l === (document.documentElement.lang || "").slice(0, 2)) ?? "it";
 const TX = {
   it: {
     editions: "Edizioni", view: "Vista", audio: "Ascolta", layout: "Disposizione", notices: "Avvisi", search: "Cerca o vai a…",
@@ -38,9 +39,24 @@ const TX = {
       study: "Mi estudio (cuaderno)", dictPage: "Diccionario bíblico", lexicon: "Léxico", exit: "Salir del escritorio",
     },
   },
+  en: {
+    editions: "Editions", view: "View", audio: "Listen", layout: "Layout", notices: "Notices", search: "Search or go to…",
+    exit: "Exit the desk", prev: "Previous chapter", next: "Next chapter", refPh: "Go to… (e.g. John 3:16)",
+    books: "Books", collapse: "Hide the books", expand: "Show the books", at: "Old Testament", nt: "New Testament", dc: "Deuterocanonical",
+    columns: "Columns", parallel: "Side by side", one: "One at a time", size: "Text", theme: "Theme", lang: "Language",
+    status: (v: string, n: number) => `${v} · ${n === 1 ? "1 edition" : n + " editions"}`,
+    keys: "J/K verse · Ctrl+K search", palette: "Type a passage, a book, a panel or a command",
+    go: "Go to", openBook: "Open", panel: "Panel", layoutCmd: "Layout", toggle: "Turn on/off", page: "Page",
+    dict: "Dictionary", searchBible: (q: string) => `Search for “${q}” in the Bibles`, none: "No results",
+    cmd: {
+      diff: "Highlight differences between editions", titles: "Section headings", theme: "Change theme (light, sepia, dark)",
+      bigger: "Larger text", smaller: "Smaller text", one: "One edition at a time", parallel: "Editions side by side",
+      study: "My study (notebook)", dictPage: "Bible dictionary", lexicon: "Lexicon", exit: "Exit the desk",
+    },
+  },
 }[UI];
 
-interface SCfg { lang: "it" | "es"; osis: string; c: number; book: string; title: string; base: string; study: string }
+interface SCfg { lang: "it" | "es" | "en"; osis: string; c: number; book: string; title: string; base: string; study: string }
 type NavBook = [string, string, number, string];
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
@@ -111,7 +127,7 @@ function init(C: SCfg, reader: HTMLElement) {
   status.append(stLeft, stRight);
   let activeS = "";
   const updateStatus = () => {
-    const v = activeS ? `${C.book} ${C.c},${activeS === "tit" ? C.title : activeS}` : `${C.book} ${C.c}`;
+    const v = activeS ? `${C.book} ${C.c}${C.lang === "en" ? ":" : ","}${activeS === "tit" ? C.title : activeS}` : `${C.book} ${C.c}`;
     stLeft.textContent = TX.status(v, visibleEds().length);
   };
   document.addEventListener("studio:active", (e) => { activeS = (e as CustomEvent).detail; updateStatus(); });
@@ -264,8 +280,8 @@ function init(C: SCfg, reader: HTMLElement) {
       { kind: TX.view, label: TX.cmd.bigger, run: click('[data-size="1"]') },
       { kind: TX.view, label: TX.cmd.smaller, run: click('[data-size="-1"]') },
       { kind: TX.page, label: TX.cmd.study, run: () => { location.href = C.study; } },
-      { kind: TX.page, label: TX.cmd.dictPage, run: () => { location.href = `/${C.lang}/${C.lang === "it" ? "dizionario" : "diccionario"}/`; } },
-      { kind: TX.page, label: TX.cmd.lexicon, run: () => { location.href = `/${C.lang}/${C.lang === "it" ? "lessico" : "lexico"}/`; } },
+      { kind: TX.page, label: TX.cmd.dictPage, run: () => { location.href = `/${C.lang}/${SLUG[C.lang].dictionary}/`; } },
+      { kind: TX.page, label: TX.cmd.lexicon, run: () => { location.href = `/${C.lang}/${SLUG[C.lang].lexicon}/`; } },
       { kind: TX.page, label: TX.cmd.exit, run: () => document.querySelector<HTMLButtonElement>(".sg-toggle")?.click() },
     );
     return out;
@@ -279,7 +295,7 @@ function init(C: SCfg, reader: HTMLElement) {
       const books = await nav();
       if (r) {
         const b = books.find((x) => x[0] === r.osis);
-        out.push({ kind: TX.go, label: `${b?.[1] ?? r.osis} ${r.c}${r.v ? "," + r.v : ""}`, run: () => go(r.osis, r.c, r.v) });
+        out.push({ kind: TX.go, label: `${b?.[1] ?? r.osis} ${r.c}${r.v ? (C.lang === "en" ? ":" : ",") + r.v : ""}`, run: () => go(r.osis, r.c, r.v) });
       }
       for (const b of books.filter((x) => norm(x[1]).includes(nq)).slice(0, 6)) {
         const m = /(\d+)(?:[,:.](\d+))?\s*$/.exec(q);
@@ -291,8 +307,8 @@ function init(C: SCfg, reader: HTMLElement) {
     if (q.length >= 3) {
       if (!dictIdx) { loadDict().then(() => { if (!pal.hidden) refresh(); }); }
       else for (const [k, t] of dictIdx.filter((x) => x[0].startsWith(nq)).sort((a, z) => a[0].length - z[0].length).slice(0, 5))
-        out.push({ kind: TX.dict, label: t, run: () => { window.open(`/${C.lang}/${C.lang === "it" ? "dizionario" : "diccionario"}/#${encodeURIComponent(k)}`, "_blank", "noopener"); } });
-      out.push({ kind: TX.page, label: TX.searchBible(q), run: () => { location.href = `/${C.lang}/${C.lang === "it" ? "cerca" : "buscar"}/#q=${encodeURIComponent(q)}`; } });
+        out.push({ kind: TX.dict, label: t, run: () => { window.open(`/${C.lang}/${SLUG[C.lang].dictionary}/#${encodeURIComponent(k)}`, "_blank", "noopener"); } });
+      out.push({ kind: TX.page, label: TX.searchBible(q), run: () => { location.href = `/${C.lang}/${SLUG[C.lang].search}/#q=${encodeURIComponent(q)}`; } });
     }
     cmds = out; sel = 0; draw();
   }

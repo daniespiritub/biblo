@@ -30,8 +30,11 @@ export function parallels(osis: string, n: number): [string, [string, number][],
   return out;
 }
 
-export const secRange = (s: Sec) =>
-  s.da[0] === s.a[0] ? (s.da[1] === s.a[1] ? `${s.da[0]},${s.da[1]}` : `${s.da[0]},${s.da[1]}–${s.a[1]}`) : `${s.da[0]},${s.da[1]}–${s.a[0]},${s.a[1]}`;
+/** intervallo di una sezione: "3,16–18" (it/es) o "3:16–18" (en) */
+export const secRange = (s: Sec, lang?: Lang) => {
+  const sep = lang === "en" ? ":" : ",";
+  return s.da[0] === s.a[0] ? (s.da[1] === s.a[1] ? `${s.da[0]}${sep}${s.da[1]}` : `${s.da[0]}${sep}${s.da[1]}–${s.a[1]}`) : `${s.da[0]}${sep}${s.da[1]}–${s.a[0]}${sep}${s.a[1]}`;
+};
 
 export const ET = {
   it: {
@@ -79,5 +82,28 @@ export const ET = {
     openTable: "Abrir la tabla completa",
     note: "Las secciones y los cánones son los del sistema de Eusebio; la tabla digital procede del proyecto hypomnema (MIT) y se verificó por muestreo. Los números de versículo son los modernos.",
     loading: "Cargando el texto…",
+  },
+  en: {
+    title: "Eusebian Canons",
+    nav: "Harmony",
+    lede: "The oldest harmony of the Gospels preserved in the manuscripts. Eusebius of Caesarea (4th century) divided each Gospel into numbered sections and gathered them into ten tables: a reader looking at a passage could find right away, in the margin, where the other evangelists tell the same thing. Here the tables are complete and every row can be read in parallel.",
+    canons: {
+      I: "Matthew, Mark, Luke and John", II: "Matthew, Mark and Luke", III: "Matthew, Luke and John", IV: "Matthew, Mark and John",
+      V: "Matthew and Luke", VI: "Matthew and Mark", VII: "Matthew and John", VIII: "Luke and Mark", IX: "Luke and John", X: "passages found in only one Gospel",
+    },
+    canon: (r: string) => `Canon ${r}`,
+    rows: (n: number) => (n === 1 ? "1 row" : `${n} rows`),
+    readParallel: "Read in parallel",
+    hide: "Close",
+    textFrom: "Text",
+    section: "Section",
+    own: "Passages unique to this Gospel",
+    marginTitle: (n: number, c: string) => `Section ${n}${c ? `, canon ${c}` : ", no canon"} (Eusebius)`,
+    panelTitle: "Eusebian Canons",
+    noCanon: "This section has no canon: in Eusebius's system it was not linked to other Gospels.",
+    onlyHere: "Canon X: the passage is unique to this Gospel.",
+    openTable: "Open the full table",
+    note: "The sections and canons are those of Eusebius's system; the digital table comes from the hypomnema project (MIT) and has been spot-checked. Verse numbers are the modern ones.",
+    loading: "Loading the text…",
   },
 } satisfies Record<Lang, unknown>;

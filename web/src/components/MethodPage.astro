@@ -21,6 +21,13 @@ const R = {
     none: "ninguna", exc: "Excepciones fijadas a mano", why: "Motivo",
     margin: "Las pruebas que comparan la longitud de los versículos están calibradas para las lenguas originales y el inglés. Para el italiano y el español solo decidimos si la diferencia es clara (al menos una vez y media); si no, la sección queda sin resolver y el lector lo indica.",
   },
+  en: {
+    title: "Alignment report",
+    intro: "For each edition, the TVTMS tests determined which numbering tradition it follows, section by section. The results below are generated at every data update.",
+    ed: "Edition", moved: "Relocated verses", trad: "Recognized traditions (sections)", open: "Unresolved sections",
+    none: "none", exc: "Exceptions set by hand", why: "Reason",
+    margin: "The tests that compare verse length are calibrated for the original languages and for English. For Italian and Spanish we decide only if the difference is clear-cut (at least one and a half times); otherwise the section remains unresolved and the reader flags it.",
+  },
 }[lang];
 const gr = glossReport();
 const G = {
@@ -46,6 +53,17 @@ const G = {
     he: "Para el hebreo y el arameo usamos los lemas y el análisis de la Open Scriptures Hebrew Bible (CC BY 4.0), ya enlazados con cada palabra del Códice de Leningrado, y del léxico de STEPBible solo forma, transliteración y glosa inglesa. Las definiciones de ese léxico no se incluyen: derivan del Abridged BDB de Online Bible, que requiere un permiso aparte. Las definiciones hebreas proceden en cambio del Brown–Driver–Briggs original (1906, dominio público) en la transcripción de Open Scriptures (CC BY 4.0), con el estado de cada entrada: muchas son todavía un esquema de los significados principales, y el lector lo ve.",
     heLemmas: "Lemas hebreos y arameos", heNoNum: "Palabras formadas solo por prefijo y sufijo (sin lema)",
   },
+  en: {
+    title: "Lemmas, parsing and glosses",
+    p1: "Every word of the SBLGNT is linked to its lemma and its grammatical parsing according to MorphGNT (J. K. Tauber, CC BY-SA 3.0). MorphGNT parses the 2010 SBLGNT, while we display v1.2 from 2023: we link a verse only if its words match one by one. Verses that differ are left without parsing instead of being linked approximately.",
+    p2: "The Italian and Spanish glosses are written by people and published only after approval by a reviewer with a name, a stated area of expertise and a date. Until a gloss is approved, the Italian and Spanish pages show the short English gloss from the Tyndale House lexicon (STEPBible, CC BY 4.0), always marked as a reference and never presented as an Italian or Spanish translation. On the English pages, that same STEPBible gloss is shown as the gloss, with its source.",
+    p3: "To link a MorphGNT lemma to the STEPBible entry, we first look for the same form. If there is none, we try spellings with letters in parentheses (οὕτω(ς)), the active form of deponent verbs (ἀποκρίνομαι → ἀποκρίνω) and finally a comparison without accents, accepted only if it leads to a single entry. When the entry was found this way, the entry page says so.",
+    linked: "Verses with parsing", diff: "Verses that differ from v1.2 (no parsing)", nodata: "Verses absent from MorphGNT",
+    lemmas: "Greek lemmas", en: "Lemmas with an English reference gloss", spelled: "of which found with a different spelling", noen: "Lemmas without a STEPBible entry",
+    appr: "Approved Italian glosses", apprEs: "Approved Spanish glosses",
+    he: "For Hebrew and Aramaic we use the lemmas and parsing of the Open Scriptures Hebrew Bible (CC BY 4.0), already linked to every word of the Leningrad Codex, and from the STEPBible lexicon only the form, transliteration and English gloss. The definitions of that lexicon are not included: they derive from the Online Bible's Abridged BDB, which requires separate permission. The Hebrew definitions come instead from the original Brown–Driver–Briggs (1906, public domain) in the Open Scriptures transcription (CC BY 4.0), with the status of each entry: many are still an outline of the main meanings, and the reader can see this.",
+    heLemmas: "Hebrew and Aramaic lemmas", heNoNum: "Words made up only of a prefix and suffix (no lemma)",
+  },
 }[lang];
 const m = gr.morfologia, lx = gr.lessico;
 const xr = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), "../data/build/xref.json"), "utf-8"));
@@ -54,6 +72,8 @@ const X = {
         kept: "Rimandi mostrati", neg: "Esclusi perché votati negativamente", bad: "Esclusi perché puntano a versetti assenti dalla griglia" },
   es: { title: "Referencias cruzadas", p: "Las remisiones entre versículos proceden de OpenBible.info (CC BY 4.0), que las tomó en gran parte del Treasury of Scripture Knowledge, un repertorio del siglo XIX de dominio público, y las somete al voto de los usuarios. Son remisiones temáticas propuestas por los compiladores: no demuestran que un texto dependa de otro, y los votos miden la utilidad percibida por un público mayoritariamente de habla inglesa, no un juicio académico. Las mostramos ordenadas por votos, con el número de votos visible.",
         kept: "Remisiones mostradas", neg: "Excluidas por voto negativo", bad: "Excluidas porque apuntan a versículos ausentes de la cuadrícula" },
+  en: { title: "Cross-references", p: "The links between verses come from OpenBible.info (CC BY 4.0), which took them largely from the Treasury of Scripture Knowledge, a 19th-century public-domain reference work, and has users vote on them. They are thematic links proposed by the compilers: they do not prove that one text depends on another, and the votes measure the usefulness perceived by a largely English-speaking public, not a scholarly judgment. We show them sorted by votes, with the number of votes visible.",
+        kept: "Links shown", neg: "Excluded because voted down", bad: "Excluded because they point to verses absent from the grid" },
 }[lang];
 // biblioteca: edizioni su richiesta, con il rapporto della pipeline (data/build/biblioteca.json)
 const LB = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), "../data/build/biblioteca.json"), "utf-8"));
@@ -81,6 +101,16 @@ const BL = {
         ],
         states: "Estado de la licencia", st: { verificata: "verificada en la fuente", fonte_secondaria: "declarada por la fuente (dominio público)", da_verificare: "por verificar" },
         words: "Palabras enlazadas al léxico", ed: "Edición", w: "Palabras", linked: "Enlazadas", morph: "Con análisis" },
+  en: { title: "Library: the other editions", count: (n: number, l: number) => `${n} editions in ${l} languages, loaded in the reader only when turned on.`,
+        p: [
+          "For each Bible we looked for the original source (eBible.org, CrossWire, the publisher) and downloaded its license page, which is kept as evidence.",
+          "Only texts in the public domain or under a free license are included, along with those whose conditions are compatible with the site (free of charge, no advertising, text unchanged). Copyrighted translations require the written permission of the rights holder: until it is given, they are not published.",
+          "Each edition keeps its own numbering; the TVTMS grid aligns it with the others. Where the standard numbering makes an addition into a separate book (Susanna, Bel, Song of the Three Young Men), the verse stays in its place with its own number.",
+          "Checks that excluded or corrected texts: Rahlfs' Septuagint is not in the public domain (we use Brenton's Greek text); CrossWire's “Diodati 1649” is 97% identical to the 19th-century revision; CrossWire's Aleppo Codex comes from an edition with claimed rights; the Biblia Platense becomes free only in 2027; a Latin psalter had its numbering declared incorrectly.",
+          "Tischendorf, the Textus Receptus and Robinson-Pierpont are linked to the lexicon word by word: by lemma or, if that is missing, by Strong's number when it corresponds to a single lemma. Words without data in the source are left unlinked: nothing is inferred.",
+        ],
+        states: "License status", st: { verificata: "verified at the source", fonte_secondaria: "stated by the source (public domain)", da_verificare: "to be verified" },
+        words: "Words linked to the lexicon", ed: "Edition", w: "Words", linked: "Linked", morph: "With parsing" },
 }[lang];
 const short = (r: string) => r.split(" ")[1]?.replace(/:$/, "") ?? r;
 const c = {
@@ -138,6 +168,34 @@ const c = {
       "No se atribuye ninguna intención (\"añadido\", \"eliminado\", \"falsificado\") sin pruebas históricas suficientes.",
       "Las posiciones de las confesiones religiosas se citarán de sus documentos oficiales, con fecha y párrafo.",
       "No hace falta registrarse para leer; las preferencias se quedan en el dispositivo.",
+    ],
+  },
+  en: {
+    title: "Method",
+    lede: "How we distinguish a manuscript from an edition, an edition from a translation, and a documented fact from an interpretation.",
+    kinds: "Three kinds of text, never confused",
+    kindsList: [
+      ["Transcription of a manuscript", "It reproduces what can be read in a single manuscript, for example the Leningrad Codex (1008/1009). It is a historical witness, not the original text."],
+      ["Critical edition", "A text reconstructed by scholars by comparing manuscripts and editions, for example the SBLGNT. It does not match any single manuscript: it is the result of a method and of stated choices."],
+      ["Translation", "A rendering in another language, made from a particular base text and with particular choices. Two translations can differ because they start from different texts or because they translate the same text differently."],
+    ],
+    noOriginal: "The autographs of the biblical books have not survived. No text on this site is presented as \"the original Bible\".",
+    labels: "Reliability labels (in preparation)",
+    labelsText: "Every statement we publish about a verse, a manuscript or a doctrine will have two separate labels, a precise source, a named reviewer and a date. The two questions are different: what kind of statement it is, and how solid it is.",
+    axisA: "What kind of statement it is",
+    axisB: "How solid the evidence is",
+    a: ["Attested text", "Textual variant", "Translation choice", "Scholarly reconstruction", "Confessional interpretation (attributed)", "Scholarly interpretation (attributed)"],
+    b: ["Documented in a primary source", "Broad scholarly consensus", "Majority position, minority noted", "Debated, positions attributed", "Minority hypothesis", "Cannot be determined from the available data"],
+    numbering: "Verse numbering",
+    numberingText: "Editions do not always number verses the same way: in the Psalms the title is verse 1 in the Hebrew text but is not numbered in many translations; Malachi has 3 chapters in the Hebrew text and 4 in many Christian Bibles. We align the rows of the comparison with the TVTMS tables from STEPBible (Tyndale House, CC BY 4.0), which describe the Hebrew, English, Latin and Greek traditions. Each edition keeps showing its own numbering: the number is highlighted when it differs from the common grid. We never silently convert one numbering into another.",
+    rules: "Rules the project sets for itself",
+    rulesList: [
+      "No biblical text, quotation or reference is generated automatically.",
+      "No text enters the site without a recorded license and visible attribution.",
+      "Images of manuscripts will be shown through the viewers of the institutions that hold them, not copied.",
+      "No intention (\"added\", \"deleted\", \"falsified\") is attributed without sufficient historical evidence.",
+      "The positions of religious denominations will be quoted from their official documents, with date and paragraph.",
+      "No registration is needed to read; preferences stay on the device.",
     ],
   },
 }[lang];

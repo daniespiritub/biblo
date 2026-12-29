@@ -24,5 +24,16 @@ export const CT = {
     title: "Diccionario bíblico histórico", lede: "Artículos de seis diccionarios y repertorios bíblicos del siglo XIX, de dominio público, en su idioma original (inglés). Las entradas están por su nombre en inglés: Moses, Bethlehem, Covenant…",
     search: "Buscar una entrada (en inglés)", results: (n: number) => (n === 1 ? "1 entrada" : `${n} entradas`), letters: "Ver por letra",
     empty: "No se encontró ninguna entrada. Prueba con el nombre en inglés (Jerusalem, no Jerusalén).", back: "Todas las entradas", sourcesLink: "Fuentes y licencias",
+  },  en: {
+    coms: "Historical commentaries", dict: "Dictionary", menuComs: "Historical commentaries", menuDict: "Dictionary",
+    notice: "Historical texts as their authors wrote them, without summaries. They reflect the ideas of the author and of their time; Biblo neither endorses nor corrects them.",
+    filter: "Commentaries", noneVerse: "No comments on this verse in the selected commentaries.", noneChapter: "No comments for this chapter.",
+    introChapter: "Introduction to the chapter", introBook: "Introduction to the book", range: (a: number, z: number) => `vv. ${a}–${z}`,
+    more: "Read more", less: "Show less", loading: "Loading…", error: "The data could not be loaded.",
+    terms: "Names and terms in the verse", termsHint: "Words in the verse (in the English KJV text) that have an entry in the dictionaries.",
+    citing: "Entries that cite this verse", openDict: "Open in the dictionary", noneDict: "No entries linked to this verse.",
+    title: "Historical Bible dictionary", lede: "Entries from six nineteenth-century Bible dictionaries and reference works, in the public domain, in their original English. Entries are listed by their English name: Moses, Bethlehem, Covenant…",
+    search: "Search for an entry", results: (n: number) => (n === 1 ? "1 entry" : `${n} entries`), letters: "Browse by letter",
+    empty: "No entries found. Try a different spelling or a related name.", back: "All entries", sourcesLink: "Sources and licenses",
   },
 };

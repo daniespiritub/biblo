@@ -1,4 +1,5 @@
 ---
+import { srcText } from "../lib/srctext";
 // Scheda di un manoscritto: metadati, contenuto (versetti conservati), versetti assenti, trascrizione.
 import Base from "../layouts/Base.astro";
 import { manuscripts, books, bookSlug, chapter, sourceById, intfMetaOk, type Lang } from "../lib/data";
@@ -6,12 +7,12 @@ import { url } from "../lib/i18n";
 import { renderMES, formatCentury, msTitle, ntvmrUrl, place } from "../lib/mss";
 
 const { lang, id } = Astro.props as { lang: Lang; id: string };
-const other: Lang = lang === "it" ? "es" : "it";
 const m = manuscripts()[id];
 const B = Object.fromEntries(books().map((b) => [b.osis, b]));
 const T = {
   it: { back: "Manoscritti antichi", century: "Datazione (INTF)", where: "Dove si trova", unverified: "Datazione e collocazione non sono ancora mostrate: le abbiamo dal catalogo dell'INTF, ma la licenza di questi metadati non è dichiarata e abbiamo chiesto conferma. Si trovano nella scheda del NTVMR (link qui sotto).", verses: "Versetti conservati, anche in parte", letters: "Lettere leggibili", lettersNote: "Lettere leggibili sul totale delle lettere della trascrizione (leggibili + integrate dal trascrittore).", contents: "Contenuto", absent: "Versetti assenti in questo manoscritto", absentNote: "Versetti che il manoscritto non contiene dove il testo è conservato (non lacune).", vid: "probabile", images: "Immagini e scheda nel New Testament Virtual Manuscript Room (INTF, Münster)", noDoc: "Nessun identificativo NTVMR nei metadati usati.", text: "Trascrizione", textNote: "Riferimenti nella griglia standard; dove il manoscritto numera diversamente, il numero proprio è tra parentesi.", tooLong: "La trascrizione completa di questo manoscritto è consultabile capitolo per capitolo nel lettore (pulsante «ms» accanto a ogni versetto).", src: "Fonti" },
   es: { back: "Manuscritos antiguos", century: "Datación (INTF)", where: "Dónde se conserva", unverified: "Datación y ubicación todavía no se muestran: las tenemos del catálogo del INTF, pero la licencia de estos metadatos no está declarada y hemos pedido confirmación. Están en la ficha del NTVMR (enlace abajo).", verses: "Versículos conservados, aunque sea en parte", letters: "Letras legibles", lettersNote: "Letras legibles sobre el total de letras de la transcripción (legibles + suplidas por el transcriptor).", contents: "Contenido", absent: "Versículos ausentes en este manuscrito", absentNote: "Versículos que el manuscrito no contiene donde el texto se conserva (no lagunas).", vid: "probable", images: "Imágenes y ficha en el New Testament Virtual Manuscript Room (INTF, Münster)", noDoc: "Sin identificador NTVMR en los metadatos usados.", text: "Transcripción", textNote: "Referencias en la cuadrícula estándar; donde el manuscrito numera de otra forma, el número propio va entre paréntesis.", tooLong: "La transcripción completa de este manuscrito puede consultarse capítulo por capítulo en el lector (botón «ms» junto a cada versículo).", src: "Fuentes" },
+  en: { back: "Ancient manuscripts", century: "Dating (INTF)", where: "Where it is kept", unverified: "Dating and location are not shown yet: we have them from the INTF catalog, but the license of these metadata is not stated and we have asked for confirmation. They can be found in the NTVMR entry (link below).", verses: "Verses preserved, even in part", letters: "Legible letters", lettersNote: "Legible letters out of the total letters in the transcription (legible + supplied by the transcriber).", contents: "Contents", absent: "Verses absent from this manuscript", absentNote: "Verses the manuscript does not contain where the text is preserved (not lacunae).", vid: "probable", images: "Images and entry in the New Testament Virtual Manuscript Room (INTF, Münster)", noDoc: "No NTVMR identifier in the metadata used.", text: "Transcription", textNote: "References follow the standard grid; where the manuscript numbers differently, its own number is in parentheses.", tooLong: "The full transcription of this manuscript can be read chapter by chapter in the reader (the “ms” button next to each verse).", src: "Sources" },
 }[lang];
 
 // intervalli di versetti consecutivi per capitolo: "1,1–17; 2,3"
@@ -50,7 +51,7 @@ if (SMALL) {
 }
 const cntr = sourceById("cntr"), meta = sourceById("ntvmr");
 ---
-<Base lang={lang} title={msTitle(id, m.nome, lang)} alt={url.manuscript(other, id)} section="manuscripts">
+<Base lang={lang} title={msTitle(id, m.nome, lang)} section="manuscripts">
   <div class="wrap mspage">
     <p class="eyebrow"><a href={url.manuscripts(lang)}>{T.back}</a></p>
     <h1>{msTitle(id, m.nome, lang)}</h1>
@@ -106,7 +107,7 @@ const cntr = sourceById("cntr"), meta = sourceById("ntvmr");
     ) : <p>{T.tooLong}</p>}
 
     <h2>{T.src}</h2>
-    <p class="small">{cntr.attribuzione}.{intfMetaOk() && ` ${meta.attribuzione}.`}</p>
+    <p class="small">{srcText(cntr.attribuzione, lang)}.{intfMetaOk() && ` ${srcText(meta.attribuzione, lang)}.`}</p>
   </div>
 </Base>
 <style>

@@ -14,13 +14,15 @@ const cell = (osis: string, n: number | null) => {
   const s: Sec | undefined = E.sezioni[osis]?.[String(n)];
   return s ? { n, s, href: `${url.chapter(lang, bookSlug(B[osis]), s.da[0])}#v${s.da[1]}` } : { n, s: undefined, href: "" };
 };
-const eds = editions().filter((e) => e.testamento.includes("NT")).map((e) => [e.id, e.sigla]);
-const defEd = lang === "it" ? "diodati" : "rv1909";
+// in inglese si aggiunge la KJV della biblioteca (ha il suo file di ricerca)
+const eds = [...editions().filter((e) => e.testamento.includes("NT")).map((e) => [e.id, e.sigla]),
+  ...(lang === "en" ? [["eng-kjv", sourceById("eng-kjv").sigla]] : [])];
+const defEd = ({ it: "diodati", es: "rv1909", en: "eng-kjv" })[lang];
 ---
 <div class="wrap harmony">
   <h1>{T.title}</h1>
   <p class="lede">{T.lede}</p>
-  <p class="small">{T.note} <span class="tag">{src.stato_licenza === "fonte_secondaria" ? (lang === "it" ? "Fonte secondaria" : "Fuente secundaria") : ""}</span></p>
+  <p class="small">{T.note} <span class="tag">{src.stato_licenza === "fonte_secondaria" ? ({ it: "Fonte secondaria", es: "Fuente secundaria", en: "Secondary source" })[lang] : ""}</span></p>
   <label class="edsel">{T.textFrom} <select id="hed">{eds.map(([id, sig]) => <option value={id} selected={id === defEd}>{sig}</option>)}</select></label>
 
   <nav class="toc" aria-label={T.title}>
@@ -41,7 +43,7 @@ const defEd = lang === "it" ? "diodati" : "rv1909";
                 <tr id={`c${r}-${ri + 1}`} data-row={JSON.stringify(t.vangeli.map((g, k) => { const c = cell(g, row[k]); return c?.s ? [g, c.s.da[0], c.s.da[1], c.s.a[0], c.s.a[1]] : null; }))}>
                   {t.vangeli.map((g, k) => {
                     const c = cell(g, row[k]);
-                    return <td>{c ? (c.s ? <a href={c.href}><span class="sn">§{c.n}</span> {secRange(c.s)}</a> : <span class="sn">§{c.n}</span>) : "—"}</td>;
+                    return <td>{c ? (c.s ? <a href={c.href}><span class="sn">§{c.n}</span> {secRange(c.s, lang)}</a> : <span class="sn">§{c.n}</span>) : "—"}</td>;
                   })}
                   <td class="act"><button type="button" class="par">{T.readParallel}</button></td>
                 </tr>
@@ -61,7 +63,7 @@ const defEd = lang === "it" ? "diodati" : "rv1909";
         <details class="own">
           <summary>{B[g].nome[lang]} · {T.rows(list.length)}</summary>
           <p class="ownlist">
-            {list.map((n, k) => { const c = cell(g, n); return <>{k > 0 && " · "}{c?.s ? <a href={c.href}><span class="sn">§{n}</span> {secRange(c.s)}</a> : `§${n}`}</>; })}
+            {list.map((n, k) => { const c = cell(g, n); return <>{k > 0 && " · "}{c?.s ? <a href={c.href}><span class="sn">§{n}</span> {secRange(c.s, lang)}</a> : `§${n}`}</>; })}
           </p>
         </details>
       );

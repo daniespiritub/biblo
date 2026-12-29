@@ -1,19 +1,29 @@
 ---
-// Pagina radice: sceglie la lingua del browser (spagnolo o italiano), senza cookie.
+// Pagina radice: sceglie la lingua dell'interfaccia (scelta salvata, poi lingue del browser), senza cookie.
+// Lingue non disponibili: inglese.
 ---
 <!doctype html>
-<html lang="it">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Biblo · Dalla fonte a oggi · De la fuente hasta hoy</title>
-  <meta http-equiv="refresh" content="0; url=/it/" />
+  <title>Biblo</title>
+  <link rel="alternate" hreflang="it" href="/it/" />
+  <link rel="alternate" hreflang="es" href="/es/" />
+  <link rel="alternate" hreflang="en" href="/en/" />
+  <link rel="alternate" hreflang="x-default" href="/en/" />
+  <noscript><meta http-equiv="refresh" content="0; url=/en/" /></noscript>
   <script is:inline>
-    if ((navigator.language || "").toLowerCase().startsWith("es")) location.replace("/es/");
-    else location.replace("/it/");
+    (() => {
+      const have = ["it", "es", "en"];
+      let pick = null;
+      try { const s = localStorage.getItem("lang"); if (have.includes(s)) pick = s; } catch {}
+      if (!pick) for (const l of navigator.languages || [navigator.language || ""]) { const b = (l || "").toLowerCase().slice(0, 2); if (have.includes(b)) { pick = b; break; } }
+      location.replace("/" + (pick || "en") + "/");
+    })();
   </script>
 </head>
 <body>
-  <p><a href="/it/">Italiano</a> · <a href="/es/">Español</a></p>
+  <p><a href="/en/">English</a> · <a href="/es/">Español</a> · <a href="/it/">Italiano</a></p>
 </body>
 </html>

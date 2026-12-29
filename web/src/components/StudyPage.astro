@@ -1,6 +1,6 @@
 ---
 // "Il mio studio": tutto ciò che l'utente ha salvato nel lettore (solo nel suo browser).
-import { books, bookSlug, editions, type Lang } from "../lib/data";
+import { books, bookSlug, editions, sourceById, type Lang } from "../lib/data";
 import { url } from "../lib/i18n";
 import { ST } from "../lib/study-i18n";
 
@@ -12,8 +12,10 @@ const cfg = {
   books: Object.fromEntries(books().map((b) => [b.osis, [b.nome[lang], bookSlug(b), b.capitoli_base ?? b.capitoli, b.testamento]])),
   order: books().filter((b) => b.testamento !== "DC").map((b) => b.osis),
   base: url.bible(lang),
-  eds: editions().filter((e) => e.tipo === "traduzione").map((e) => [e.id, e.sigla]),
-  def: lang === "it" ? "diodati" : "rv1909",
+  // in inglese si aggiunge la KJV della biblioteca (ha il suo file di ricerca)
+  eds: [...editions().filter((e) => e.tipo === "traduzione").map((e) => [e.id, e.sigla]),
+    ...(lang === "en" ? [["eng-kjv", sourceById("eng-kjv").sigla]] : [])],
+  def: ({ it: "diodati", es: "rv1909", en: "eng-kjv" })[lang],
 };
 ---
 <div class="wrap studyp">
@@ -44,7 +46,7 @@ const cfg = {
   import { initNotebook } from "../scripts/notebook";
 
   const C = JSON.parse(document.getElementById("spcfg")!.textContent!);
-  const T = ST[C.lang as "it" | "es"];
+  const T = ST[C.lang as "it" | "es" | "en"];
   const root = document.getElementById("root")!, msg = document.getElementById("msg")!;
   const ped = document.getElementById("ped") as HTMLSelectElement;
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
@@ -252,7 +254,7 @@ const cfg = {
   ped.onchange = () => { try { localStorage.setItem("xrpreview", ped.value); } catch {} render(); };
   document.getElementById("exp")!.onclick = () => {
     const blob = new Blob([JSON.stringify(load(), null, 1)], { type: "application/json" });
-    const a = el("a"); a.href = URL.createObjectURL(blob); a.download = `studio-${new Date().toISOString().slice(0, 10)}.json`;
+    const a = el("a"); a.href = URL.createObjectURL(blob); a.download = `${C.lang === "en" ? "study" : "studio"}-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
   (document.getElementById("imp") as HTMLInputElement).onchange = async (e) => {

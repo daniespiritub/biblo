@@ -6,7 +6,7 @@ import { createEditor, renderRich, ED_T, plain, textToHtml, toMarkdown, refsIn, 
 import { norm, findRefs } from "../lib/refs";
 
 export interface NbCfg {
-  lang: "it" | "es";
+  lang: "it" | "es" | "en";
   base: string;
   books: Record<string, [string, string, number, string]>;   // osis -> [nome, slug, capitoli, testamento]
   eds: [string, string][];                                    // [id, sigla] delle edizioni per il testo dei versetti
@@ -33,7 +33,7 @@ export function initNotebook(box: HTMLElement, C: NbCfg, getEd: () => string) {
   };
   const fmtTime = (t: number) => new Date(t).toLocaleString(C.lang, { dateStyle: "medium", timeStyle: "short" });
   const parseRef = (ref: string) => { const [b, c, v] = ref.split("."); return { b, c: +c, v }; };
-  const refLabel = (ref: string) => { const { b, c, v } = parseRef(ref); return `${C.books[b]?.[0] ?? b} ${c},${v === "tit" ? "tit." : v}`; };
+  const refLabel = (ref: string) => { const { b, c, v } = parseRef(ref); return C.lang === "en" ? `${C.books[b]?.[0] ?? b} ${c}:${v === "tit" ? "title" : v}` : `${C.books[b]?.[0] ?? b} ${c},${v === "tit" ? "tit." : v}`; };
   const refHref = (ref: string) => { const { b, c, v } = parseRef(ref); return `${C.base}${C.books[b]?.[1] ?? b.toLowerCase()}/${c}/#v${v === "tit" ? "0" : v}`; };
   const sigla = (id: string) => C.eds.find((e) => e[0] === id)?.[1] ?? id;
   const refSort = (ref: string) => { const { b, c, v } = parseRef(ref); return (order.indexOf(b) + 1) * 1e6 + c * 1e3 + (v === "tit" ? 0 : +v); };

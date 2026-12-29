@@ -3,7 +3,7 @@
 // Nessuna richiesta parte finché l'utente non cerca: Commons è un servizio esterno.
 import { addClips } from "./apuntes-store";
 
-type UI = "it" | "es";
+type UI = "it" | "es" | "en";
 const T = {
   it: { intro: "Immagini libere da Wikimedia Commons (luoghi, mappe, oggetti, manoscritti), con autore e licenza. La ricerca si collega a Wikimedia, un servizio esterno.",
         ph: "Cerca: Gerusalemme, Nazaret, Codex Sinaiticus…", go: "Cerca", sel: "Usa la selezione", more: "Altri risultati", none: "Nessuna immagine trovata.", err: "Wikimedia non risponde: riprova più tardi.",
@@ -13,6 +13,10 @@ const T = {
         ph: "Busca: Jerusalén, Nazaret, Codex Sinaiticus…", go: "Buscar", sel: "Usar la selección", more: "Más resultados", none: "No se encontraron imágenes.", err: "Wikimedia no responde: inténtalo más tarde.",
         loading: "Buscando…", back: "← Resultados", by: "Autor", lic: "Licencia", open: "Abrir en Commons ↗", add: "✎ Añadir a apuntes", added: "Añadida a apuntes", unknown: "no indicado",
         hint: "Sugerencias" },
+  en: { intro: "Free images from Wikimedia Commons (places, maps, objects, manuscripts), with author and license. The search connects to Wikimedia, an external service.",
+        ph: "Search: Jerusalem, Nazareth, Codex Sinaiticus…", go: "Search", sel: "Use the selection", more: "More results", none: "No images found.", err: "Wikimedia is not responding: try again later.",
+        loading: "Searching…", back: "← Results", by: "Author", lic: "License", open: "Open on Commons ↗", add: "✎ Add to clippings", added: "Added to clippings", unknown: "not stated",
+        hint: "Suggestions" },
 };
 
 interface Img { title: string; thumb: string; big: string; page: string; lic: string; licUrl: string; artist: string; desc: string; w: number; h: number }
@@ -56,7 +60,7 @@ export function createImagePanel(lang: UI, book: string, reader: HTMLElement | n
   const chips = el("div", "img-chips");
   const chip = (label: string, fn: () => void) => { const b = el("button", "img-chip", label); b.type = "button"; b.onclick = fn; chips.append(b); };
   chip(book, () => run(book));
-  chip(`${book} ${lang === "it" ? "mappa" : "mapa"}`, () => run(`${book} map`));
+  chip(`${book} ${{ it: "mappa", es: "mapa", en: "map" }[lang]}`, () => run(`${book} map`));
   const selBtn = el("button", "img-chip", t.sel); selBtn.type = "button";
   selBtn.addEventListener("mousedown", (e) => e.preventDefault());
   selBtn.onclick = () => { const s = getSelection()?.toString().trim(); if (s && (!reader || reader.contains(getSelection()!.anchorNode))) run(s.slice(0, 80)); else input.focus(); };

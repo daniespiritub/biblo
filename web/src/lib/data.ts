@@ -4,7 +4,7 @@ import path from "node:path";
 
 const BUILD = path.resolve(process.cwd(), "../data/build");
 
-export type Lang = "it" | "es";
+export type Lang = "it" | "es" | "en";
 
 export interface Source {
   id: string;
@@ -64,8 +64,20 @@ let _books: Book[] | undefined;
 let _sources: Source[] | undefined;
 let _lock: Record<string, Record<string, string>> | undefined;
 
-export const books = (): Book[] => (_books ??= read<Book[]>("index.json"));
-export const sources = (): Source[] => (_sources ??= read<{ sources: Source[] }>("sources.json").sources);
+// Testi in inglese dei dati (nomi dei libri, titoli e descrizioni delle fonti): data/i18n/en.json.
+// Dove manca una voce si usa lo spagnolo, poi l'italiano, così nessuna pagina resta vuota.
+let _en: { books?: Record<string, string>; sources?: Record<string, Record<string, string>> } | undefined;
+const EN = () => (_en ??= (() => { try { return JSON.parse(fs.readFileSync(path.resolve(BUILD, "../i18n/en.json"), "utf-8")); } catch { return {}; } })());
+function withEn(o: any, en?: string) {
+  if (o && typeof o === "object" && ("it" in o || "es" in o) && !o.en) o.en = en || o.es || o.it;
+  return o;
+}
+export const books = (): Book[] => (_books ??= read<Book[]>("index.json").map((b) => { withEn(b.nome, EN().books?.[b.osis]); return b; }));
+export const sources = (): Source[] => (_sources ??= read<{ sources: Source[] }>("sources.json").sources.map((s) => {
+  const ov = EN().sources?.[s.id] ?? {};
+  for (const f of ["titolo", "descrizione", "data_testo", "licenza_nota", "rischio"] as const) withEn((s as any)[f], ov[f]);
+  return s;
+}));
 export const sourceById = (id: string) => sources().find((s) => s.id === id)!;
 export const editions = (): Source[] => sources().filter((s) => s.tipo !== "dataset" && s.tipo !== "commento" && s.tipo !== "dizionario" && !s.biblioteca);
 /** Commentari e dizionari storici (pubblico dominio), mostrati nei pannelli e nella pagina del dizionario. */

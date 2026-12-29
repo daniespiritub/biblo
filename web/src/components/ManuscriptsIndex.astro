@@ -32,6 +32,19 @@ const T = {
     ms: "Sigla", name: "Nombre", century: "Datación", verses: "Versículos", contents: "Libros", letters: "Letras legibles",
     catalog: "Catálogo completo del INTF (Kurzgefasste Liste)",
   },
+  en: {
+    title: "Ancient manuscripts",
+    lede: "The oldest Greek witnesses to the New Testament, dated up to about the 4th century: papyri, uncial codices and other fragments. For each one: dating, contents, absent verses and transcription, with a link to the images held by the institutions.",
+    what: "What is here and what is missing",
+    whatList: [
+      "The transcriptions are from the Center for New Testament Restoration (Alan Bunning, CC BY-SA 4.0): 130 witnesses chosen because at least one scholar dates them to the 4th century or earlier.",
+      (INTF ? "Dates and locations come from the catalog of the Institut für Neutestamentliche Textforschung (NTVMR, Münster). They are paleographic: they indicate a probable range, not a certain date." : "Dates and locations are not shown yet: we have them from the catalog of the Institut für Neutestamentliche Textforschung (NTVMR, Münster), but the license of these metadata is not stated and we have asked the INTF for confirmation. In the meantime, each entry links to the catalog, where they can be found."),
+      "More than 5,000 Greek manuscripts of the New Testament are known; those later than the 4th century are not here yet. The complete list is in the INTF catalog.",
+      "Old Testament: the open data on the Dead Sea Scrolls (ETCBC, data by M. Abegg) are released under a noncommercial license (CC BY-NC 4.0), which is incompatible with the open license planned for the project's data. For now we are not integrating them.",
+    ],
+    ms: "Siglum", name: "Name", century: "Dating", verses: "Verses", contents: "Books", letters: "Legible letters",
+    catalog: "Complete INTF catalog (Kurzgefasste Liste)",
+  },
 }[lang];
 const B = Object.fromEntries(books().map((b) => [b.osis, b]));
 const order = books().map((b) => b.osis);

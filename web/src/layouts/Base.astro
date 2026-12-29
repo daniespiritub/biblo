@@ -9,19 +9,24 @@ import "@fontsource/noto-serif-hebrew/400.css";
 import "@fontsource/gentium-book-plus/400.css";
 import "../styles/global.css";
 import type { Lang } from "../lib/data";
-import { T, url } from "../lib/i18n";
+import { T, url, LANGS, LANG_NAMES, altPath } from "../lib/i18n";
 
 interface Props {
   lang: Lang;
   title: string;
   description?: string;
-  /** percorso equivalente nell'altra lingua */
-  alt: string;
+  /** (non più usato: gli indirizzi nelle altre lingue si calcolano dal percorso) */
+  alt?: string;
   section?: "home" | "bible" | "search" | "manuscripts" | "lexicon" | "sources" | "method" | "study" | "harmony";
 }
-const { lang, title, description, alt, section } = Astro.props;
+const { lang, title, description, section } = Astro.props;
 const t = T[lang];
-const other: Lang = lang === "it" ? "es" : "it";
+const others = LANGS.filter((l) => l !== lang).map((l) => ({ l, href: altPath(Astro.url.pathname, l) }));
+const FOOT = {
+  it: { note: "Ogni testo riporta fonte e licenza; nulla è generato automaticamente.", code: "Codice del sito: ", lic: "; i testi hanno ciascuno la licenza della propria fonte.", src: "Codice sorgente" },
+  es: { note: "Cada texto indica fuente y licencia; nada se genera automáticamente.", code: "Código del sitio: ", lic: "; cada texto tiene la licencia de su fuente.", src: "Código fuente" },
+  en: { note: "Every text shows its source and license; nothing is generated automatically.", code: "Site code: ", lic: "; each text keeps the license of its source.", src: "Source code" },
+}[lang];
 ---
 <!doctype html>
 <html lang={lang}>
@@ -30,7 +35,7 @@ const other: Lang = lang === "it" ? "es" : "it";
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>{title} · {t.siteName}</title>
   {description && <meta name="description" content={description} />}
-  <link rel="alternate" hreflang={other} href={alt} />
+  {others.map((o) => <link rel="alternate" hreflang={o.l} href={o.href} />)}
   <link rel="manifest" href="/manifest.webmanifest" />
   <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#14171e" media="(prefers-color-scheme: dark)" />
@@ -70,7 +75,12 @@ const other: Lang = lang === "it" ? "es" : "it";
           <button type="button" data-size="1" aria-label={t.larger}>A+</button>
         </div>
         <button type="button" class="theme" aria-label={t.theme} title={t.theme}>◐</button>
-        <a class="lang" href={alt} hreflang={other} lang={other}>{t.otherLang}</a>
+        <details class="langsel">
+          <summary aria-label={t.otherLang}>{lang.toUpperCase()}</summary>
+          <ul>
+            {LANGS.map((l) => <li>{l === lang ? <span aria-current="true">{LANG_NAMES[l]}</span> : <a href={others.find((o) => o.l === l)!.href} hreflang={l} lang={l} data-setlang={l}>{LANG_NAMES[l]}</a>}</li>)}
+          </ul>
+        </details>
       </div>
     </div>
   </header>
@@ -79,20 +89,20 @@ const other: Lang = lang === "it" ? "es" : "it";
   </main>
   <footer class="foot">
     <p>
-      {lang === "it"
-        ? "Progetto in sviluppo. Ogni testo riporta fonte e licenza; nulla è generato automaticamente."
-        : "Proyecto en desarrollo. Cada texto indica fuente y licencia; nada se genera automáticamente."}
+      {FOOT.note}
       {" "}<a href={url.sources(lang)}>{t.nav.sources}</a> · <a href={url.method(lang)}>{t.nav.method}</a>
     </p>
     <p class="foot-lic">
-      {lang === "it" ? "Codice del sito: " : "Código del sitio: "}<a href="https://www.gnu.org/licenses/agpl-3.0.html" rel="license">GNU AGPL-3.0</a>{lang === "it" ? "; i testi hanno ciascuno la licenza della propria fonte." : "; cada texto tiene la licencia de su fuente."}
-      {import.meta.env.PUBLIC_SOURCE_URL && <> · <a href={import.meta.env.PUBLIC_SOURCE_URL}>{lang === "it" ? "Codice sorgente" : "Código fuente"}</a></>}
+      {FOOT.code}<a href="https://www.gnu.org/licenses/agpl-3.0.html" rel="license">GNU AGPL-3.0</a>{FOOT.lic}
+      {import.meta.env.PUBLIC_SOURCE_URL && <> · <a href={import.meta.env.PUBLIC_SOURCE_URL}>{FOOT.src}</a></>}
     </p>
   </footer>
   <script is:inline>
     (() => {
       const root = document.documentElement;
       const save = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+      // lingua scelta a mano: la pagina iniziale la ricorda
+      document.querySelectorAll("[data-setlang]").forEach((a) => a.addEventListener("click", () => save("lang", a.dataset.setlang)));
       document.querySelector(".theme")?.addEventListener("click", () => {
         // chiaro -> seppia -> scuro -> chiaro
         const cur = root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
@@ -109,7 +119,7 @@ const other: Lang = lang === "it" ? "es" : "it";
       );
       // su computer «Biblia» e «Apri la Bibbia» portano direttamente all'escritorio, all'ultimo capitolo letto
       if (matchMedia("(min-width: 1000px)").matches) {
-        const lang = root.lang.slice(0, 2), bible = lang === "it" ? "/it/bibbia/" : "/es/biblia/";
+        const lang = root.lang.slice(0, 2), bible = ({ it: "/it/bibbia/", es: "/es/biblia/", en: "/en/bible/" })[lang] || "/it/bibbia/";
         let on = true, last = null;
         try { const st = JSON.parse(localStorage.getItem("studio2") || "null"); if (st && st.on === false) on = false; last = localStorage.getItem("desk:last"); } catch {}
         if (on) {

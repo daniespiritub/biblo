@@ -8,7 +8,7 @@ import { addClips } from "./apuntes-store";
 import { translateBox, needsHelp } from "./translate";
 
 interface Ed { id: string; sigla: string; titolo: string; licenza: string; fonte: string; lingua: string; dir: string; nd?: boolean }
-interface Cfg { lang: "it" | "es"; osis: string; c: number; book: string; title: string; eds: Ed[]; lib?: Ed[]; study: string; base: string }
+interface Cfg { lang: "it" | "es" | "en"; osis: string; c: number; book: string; title: string; eds: Ed[]; lib?: Ed[]; study: string; base: string }
 
 const cfgEl = document.getElementById("studycfg");
 const reader = document.querySelector<HTMLElement>(".reader");
@@ -19,7 +19,8 @@ function init(C: Cfg, reader: HTMLElement) {
   const rows = [...reader.querySelectorAll<HTMLElement>(".row[id^='v']")];
   const sOf = (row: HTMLElement) => (row.id === "v0" ? "tit" : row.id.slice(1));
   const refOf = (s: string) => `${C.osis}.${C.c}.${s}`;
-  const label = (s: string) => `${C.book} ${C.c},${s === "tit" ? C.title : s}`;
+  const vsep = C.lang === "en" ? ":" : ",";   // separatore capitolo/versetto: "Gv 3,16", "John 3:16"
+  const label = (s: string) => `${C.book} ${C.c}${vsep}${s === "tit" ? C.title : s}`;
   const rowOf = (s: string) => document.getElementById(s === "tit" ? "v0" : `v${s}`) as HTMLElement | null;
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
     const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x;
@@ -175,9 +176,11 @@ function init(C: Cfg, reader: HTMLElement) {
     const ref = refOf(s);
     const st = load();
     const note = st.notes[ref] ?? { t: "", tags: [], upd: 0 };
+    // edizione delle anteprime: per l'inglese la KJV della biblioteca (nessuna traduzione inglese tra le principali)
+    const defEd = { it: "diodati", es: "rv1909", en: "eng-kjv" }[C.lang];
     const ctx: RefCtx = {
       lang: C.lang, base: C.base, T: ED_T[C.lang],
-      ed: () => { try { return localStorage.getItem("xrpreview") || (C.lang === "it" ? "diodati" : "rv1909"); } catch { return C.lang === "it" ? "diodati" : "rv1909"; } },
+      ed: () => { try { return localStorage.getItem("xrpreview") || defEd; } catch { return defEd; } },
     };
     const ed = createEditor({ html: note.h ?? textToHtml(note.t), placeholder: T.notePh, ctx, label: T.noteTitle, minRows: 7,
       onChange: () => { clearTimeout(timer); timer = window.setTimeout(persist, 400); } });
@@ -252,7 +255,7 @@ function init(C: Cfg, reader: HTMLElement) {
       const span = rows.slice(idx, Math.max(idx, end) + 1);
       const f = fmtSel.value;
       const first = sOf(span[0]), last = sOf(span[span.length - 1]);
-      const refTxt = `${C.book} ${C.c},${first === "tit" ? C.title : first}${span.length > 1 ? `–${last}` : ""}`;
+      const refTxt = `${C.book} ${C.c}${vsep}${first === "tit" ? C.title : first}${span.length > 1 ? `–${last}` : ""}`;
       const blocks = eds.map((e) => {
         const vs = span.flatMap((r) => cellVerses(r, e.id));
         if (!vs.length) return "";

@@ -4,8 +4,9 @@
 import { CT } from "../lib/com-i18n";
 import { dictKey, dictShard, dictTitle } from "../lib/dict";
 import { wireRefs, ED_T, type RefCtx } from "./editor";
+import { SLUG } from "../lib/i18n";
 
-interface SCfg { lang: "it" | "es"; osis: string; c: number; book: string; title: string; base: string }
+interface SCfg { lang: "it" | "es" | "en"; osis: string; c: number; book: string; title: string; base: string }
 type Src = [string, string, string, number, Record<string, string>, Record<string, string>];
 type ChapterData = Record<string, unknown> & { _diz?: Record<string, [string, string][]>; _ter?: Record<string, string[]> };
 
@@ -46,13 +47,17 @@ export function clamp(box: HTMLElement, more: string, less: string) {
 
 function init(C: SCfg) {
   const T = CT[C.lang];
+  // edizione delle anteprime: per l'inglese la KJV della biblioteca (nessuna traduzione inglese tra le principali)
+  const defEd = { it: "diodati", es: "rv1909", en: "eng-kjv" }[C.lang];
+  // nomi e date delle fonti: se manca la lingua, l'italiano
+  const loc = (r: Record<string, string>) => r[C.lang] ?? r.it;
   const ctx: RefCtx = {
     lang: C.lang, base: C.base, T: ED_T[C.lang],
-    ed: () => { try { return localStorage.getItem("xrpreview") || (C.lang === "it" ? "diodati" : "rv1909"); } catch { return C.lang === "it" ? "diodati" : "rv1909"; } },
+    ed: () => { try { return localStorage.getItem("xrpreview") || defEd; } catch { return defEd; } },
   };
   let dataP: Promise<ChapterData | null> | null = null;
   const chapterData = () => (dataP ??= fetch(`/commenti/${C.osis.toLowerCase()}/${C.c}.json`).then((r) => (r.ok ? r.json() : {})).catch(() => null));
-  const label = (s: string) => `${C.book} ${C.c},${s === "tit" ? C.title : s}`;
+  const label = (s: string) => `${C.book} ${C.c}${C.lang === "en" ? ":" : ","}${s === "tit" ? C.title : s}`;
 
   const mkPanel = (id: string, title: string) => {
     const p = el("aside", "xrpanel cdpanel"); p.id = id; p.hidden = true; p.lang = C.lang;
@@ -94,7 +99,7 @@ function init(C: SCfg) {
     const chips = el("div", "cd-chips"); chips.setAttribute("role", "group"); chips.setAttribute("aria-label", T.filter);
     for (const id of ids) {
       const sr = src.get(id)!;
-      const b = el("button", "cd-chip", sr[1]); b.type = "button"; b.title = `${sr[4][C.lang]} · ${sr[5][C.lang]}`;
+      const b = el("button", "cd-chip", sr[1]); b.type = "button"; b.title = `${loc(sr[4])} · ${loc(sr[5])}`;
       b.setAttribute("aria-pressed", String(!off.has(id)));
       b.onclick = () => { off.has(id) ? off.delete(id) : off.add(id); try { localStorage.setItem("coms:off", JSON.stringify([...off])); } catch {} showComs(s); };
       chips.append(b);
@@ -112,7 +117,7 @@ function init(C: SCfg) {
         any = true;
         const art = el("article", "cd-art");
         const h = el("header", "cd-h");
-        h.append(el("strong", undefined, sr[4][C.lang]), el("span", "cd-date", sr[5][C.lang] + (a !== z ? ` · ${T.range(a, z)}` : "")));
+        h.append(el("strong", undefined, loc(sr[4])), el("span", "cd-date", loc(sr[5]) + (a !== z ? ` · ${T.range(a, z)}` : "")));
         const txt = el("div", "cd-text rich"); txt.lang = "en"; txt.innerHTML = html;
         fixRefs(txt, C.base);
         art.append(h, txt); body.append(art);
@@ -127,7 +132,7 @@ function init(C: SCfg) {
       for (const [id, , html] of list) {
         const sr = src.get(id)!;
         const art = el("article", "cd-art");
-        art.append(el("header", "cd-h", sr[4][C.lang]));
+        art.append(el("header", "cd-h", loc(sr[4])));
         const txt = el("div", "cd-text rich"); txt.lang = "en"; txt.innerHTML = html; fixRefs(txt, C.base);
         art.append(txt); det.append(art);
         det.addEventListener("toggle", () => { if (det.open) clamp(txt, T.more, T.less); }, { once: true });
@@ -163,12 +168,12 @@ function init(C: SCfg) {
         const sr = src.get(id);
         const art = el("article", "cd-art");
         const hd = el("header", "cd-h");
-        hd.append(el("strong", undefined, dictTitle(h)), el("span", "cd-date", sr ? `${sr[4][C.lang]} · ${sr[5][C.lang]}` : id));
+        hd.append(el("strong", undefined, dictTitle(h)), el("span", "cd-date", sr ? `${loc(sr[4])} · ${loc(sr[5])}` : id));
         const txt = el("div", "cd-text rich"); txt.lang = "en"; txt.innerHTML = html; fixRefs(txt, C.base);
         art.append(hd, txt); reader.append(art);
         clamp(txt, T.more, T.less);
       }
-      const a = el("a", "cd-open", T.openDict + " →"); a.href = `/${C.lang}/${C.lang === "it" ? "dizionario" : "diccionario"}/#${encodeURIComponent(key)}`;
+      const a = el("a", "cd-open", T.openDict + " →"); a.href = `/${C.lang}/${SLUG[C.lang].dictionary}/#${encodeURIComponent(key)}`;
       reader.append(a);
     };
     const section = (title: string, hint: string | null, keys: [string, string][]) => {

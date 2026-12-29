@@ -2,7 +2,7 @@
 // e nelle altre si evidenziano le parole diverse (aggiunte o cambiate) e, con «‸», le parole della base che mancano.
 // Confronto parola per parola (sottosequenza comune più lunga), calcolato nel browser; nessun dato aggiunto.
 
-const UI = (document.documentElement.lang || "it").slice(0, 2) as "it" | "es";
+const UI = (["es", "en"] as const).find((l) => l === (document.documentElement.lang || "").slice(0, 2)) ?? "it";
 const TX = {
   it: {
     toggle: "Evidenzia le differenze", strict: "Conta anche accenti, maiuscole e grafia antica",
@@ -17,6 +17,13 @@ const TX = {
     none: "Para comparar hacen falta al menos dos ediciones visibles del mismo idioma (por ejemplo SBLGNT y Tischendorf, o RV1909 y RV1865).",
     missing: (w: string) => `Falta respecto a la base: «${w}»`, base_has: (w: string) => `Distinta: en la base «${w}»`, added: "Distinta o añadida respecto a la base", baseTag: "base",
     legendAdd: "palabra distinta o añadida", legendOm: "palabras de la base ausentes",
+  },
+  en: {
+    toggle: "Highlight differences", strict: "Also count accents, capitals and old spelling",
+    base: "Base", lang: (l: string) => l, info: "Only editions in the same language are compared: word by word, against the base.",
+    none: "To compare, you need at least two visible editions in the same language (for example SBLGNT and Tischendorf, or KJVA and ASV).",
+    missing: (w: string) => `Missing compared to the base: “${w}”`, base_has: (w: string) => `Different: the base has “${w}”`, added: "Different or added compared to the base", baseTag: "base",
+    legendAdd: "different or added word", legendOm: "base words missing",
   },
 }[UI];
 
