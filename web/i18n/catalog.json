@@ -1214,6 +1214,13 @@
     "/en/bible/"
    ]
   },
+  "Chapter tools": {
+   "n": 1420,
+   "where": [
+    "/en/bible/",
+    "pages/[lang]/[page]/[book]/[chapter].astro"
+   ]
+  },
   "chapters": {
    "n": 81,
    "where": [
@@ -2333,7 +2340,7 @@
    ]
   },
   "Editions to show": {
-   "n": 1420,
+   "n": 2839,
    "where": [
     "/en/bible/",
     "lib/i18n.ts"
@@ -4545,8 +4552,9 @@
    ]
   },
   "Listen": {
-   "n": 1,
+   "n": 2,
    "where": [
+    "pages/[lang]/[page]/[book]/[chapter].astro",
     "scripts/desk.ts"
    ]
   },
@@ -8322,6 +8330,13 @@
    "n": 18,
    "where": [
     "/en/bible/"
+   ]
+  },
+  "Sections": {
+   "n": 1172,
+   "where": [
+    "/en/bible/",
+    "pages/[lang]/[page]/[book]/[chapter].astro"
    ]
   },
   "Sections of the chapter": {

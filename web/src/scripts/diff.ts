@@ -144,7 +144,8 @@ function initReader(reader: HTMLElement) {
   lab.append(cb, " " + TX.toggle);
   const opts = document.createElement("div"); opts.className = "dfopts";
   bar.append(lab, opts);
-  reader.before(bar);
+  const slot = document.getElementById("rb-diff");
+  if (slot) slot.append(bar); else reader.before(bar);
 
   const visibleCells = (row: Element) => [...row.querySelectorAll<HTMLElement>(":scope > .cell[data-ed]")]
     .filter((c) => !c.classList.contains("colhead") && !reader.classList.contains("off-" + c.dataset.ed));

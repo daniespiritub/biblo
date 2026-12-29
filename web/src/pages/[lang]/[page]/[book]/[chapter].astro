@@ -152,6 +152,12 @@ const auT = {
   es: { label: "Escuchar el capítulo (Reina-Valera)", multi: (a: number, z: number) => `El archivo contiene los capítulos ${a}–${z}: este capítulo puede estar más adelante en la grabación.`, by: "lectura de", pd: "grabación de LibriVox, dominio público" },
   en: { label: "Listen to the chapter in Spanish (Reina-Valera)", multi: (a: number, z: number) => `The file contains chapters ${a}–${z}: this chapter may come later in the recording.`, by: "read by", pd: "LibriVox recording, public domain" },
 }[lang];
+// barra compatta sopra il testo: edizioni, ascolto, sezioni, differenze, spazio di studio
+const rbT = {
+  it: { label: "Strumenti del capitolo", listen: "Ascolta", sections: "Sezioni" },
+  es: { label: "Herramientas del capítulo", listen: "Escuchar", sections: "Secciones" },
+  en: { label: "Chapter tools", listen: "Listen", sections: "Sections" },
+}[lang];
 const mmss = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`;
 const XR = ch.xref ?? {};
 // TSK: [parola chiave, [rimandi], nota?] per riga standard
@@ -201,63 +207,84 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
     </div>
 
     {libOnly && <p class="note info" role="note">{libT.only}</p>}
-    <fieldset class="picker" hidden={libOnly}>
-      <legend>{t.editions}</legend>
-      {eds.map((e) => (
-        <label>
-          <input type="checkbox" data-toggle={e.id} checked={defaults[lang].includes(e.id)} />
-          <span><strong>{e.sigla}</strong> <span class="muted">{e.titolo[lang]}</span></span>
-        </label>
-      ))}
-    </fieldset>
-    {libEds.length > 0 && (
-      <details class="picker libpicker" open={libOnly}>
-        <summary>{libT.title} · {libEds.length} <span class="muted">— {libT.hint}</span></summary>
-        {libGroups.map(([l, list]) => (
-          <details class="libgroup" open={openGroup(l, list)}>
-            <summary class="libl">{langName(l, lang)} <span class="muted">· {list.length}</span></summary>
-            <div class="libitems">
-              {list.map((e) => (
-                <label title={e.descrizione[lang]}>
-                  <input type="checkbox" data-toggle={e.id} data-lib={e.id} data-def={libDefault.has(e.id) ? "1" : undefined} checked={libOn.has(e.id)} />
-                  <span><strong>{e.sigla}</strong> <span class="muted">{e.titolo[lang]}</span></span>
-                </label>
-              ))}
-            </div>
+    <div class="rbar" role="toolbar" aria-label={rbT.label}>
+      <details class="rb" data-rb="eds">
+        <summary class="rb-btn"><span class="rb-ico" aria-hidden="true">▤</span> <span>{t.editions}</span> · <span class="rb-n" data-rb-n>{libOnly ? 0 : eds.filter((e) => defaults[lang].includes(e.id)).length}</span></summary>
+        <div class="rb-pop rb-wide">
+        <fieldset class="picker" hidden={libOnly}>
+          <legend>{t.editions}</legend>
+          {eds.map((e) => (
+            <label>
+              <input type="checkbox" data-toggle={e.id} checked={defaults[lang].includes(e.id)} />
+              <span><strong>{e.sigla}</strong> <span class="muted">{e.titolo[lang]}</span></span>
+            </label>
+          ))}
+        </fieldset>
+        {libEds.length > 0 && (
+          <details class="picker libpicker" open={libOnly}>
+            <summary>{libT.title} · {libEds.length} <span class="muted">— {libT.hint}</span></summary>
+            {libGroups.map(([l, list]) => (
+              <details class="libgroup" open={openGroup(l, list)}>
+                <summary class="libl">{langName(l, lang)} <span class="muted">· {list.length}</span></summary>
+                <div class="libitems">
+                  {list.map((e) => (
+                    <label title={e.descrizione[lang]}>
+                      <input type="checkbox" data-toggle={e.id} data-lib={e.id} data-def={libDefault.has(e.id) ? "1" : undefined} checked={libOn.has(e.id)} />
+                      <span><strong>{e.sigla}</strong> <span class="muted">{e.titolo[lang]}</span></span>
+                    </label>
+                  ))}
+                </div>
+              </details>
+            ))}
           </details>
-        ))}
-      </details>
-    )}
+        )}
 
-    {AU && (
-      <div class="audiobar" lang={lang}>
-        <span class="ab-l">{auT.label}</span>
-        <audio controls preload="none" src={AU.url}></audio>
-        <span class="ab-m">
-          {AU.da !== AU.a && <>{auT.multi(AU.da, AU.a)} · </>}
-          {mmss(AU.secondi)} · {auT.by} {AU.lettore} · <a href={AU.pagina} rel="noopener" target="_blank">{auT.pd}</a>
-        </span>
-      </div>
-    )}
-    {Object.keys(TIT).length > 0 && (
-      <div class="secbar">
-        <label class="sectoggle"><input type="checkbox" id="showtit" checked /> {titT.toggle} <span class="muted">({titSrc})</span></label>
-        <details class="secjump">
-          <summary>{titT.jump} · {Object.keys(TIT).length}</summary>
-          <ol>{Object.entries(TIT).map(([s2, [ti]]) => <li><a href={`#sez-${s2 === "tit" ? "0" : s2}`}><span class="sj-v">{s2 === "tit" ? t.title : s2}</span> {ti}</a></li>)}</ol>
+        </div>
+      </details>
+      {AU && (
+        <details class="rb" data-rb="audio">
+          <summary class="rb-btn"><span class="rb-ico" aria-hidden="true">♪</span> <span>{rbT.listen}</span></summary>
+          <div class="rb-pop">
+            <div class="audiobar" lang={lang}>
+              <span class="ab-l">{auT.label}</span>
+              <audio controls preload="none" src={AU.url}></audio>
+              <span class="ab-m">
+                {AU.da !== AU.a && <>{auT.multi(AU.da, AU.a)} · </>}
+                {mmss(AU.secondi)} · {auT.by} {AU.lettore} · <a href={AU.pagina} rel="noopener" target="_blank">{auT.pd}</a>
+              </span>
+            </div>
+              </div>
         </details>
-      </div>
-    )}
+      )}
+      {(Object.keys(TIT).length > 0 || TSKO.length > 0) && (
+        <details class="rb" data-rb="sec">
+          <summary class="rb-btn"><span class="rb-ico" aria-hidden="true">☰</span> <span>{rbT.sections}</span>{Object.keys(TIT).length > 0 && <> · {Object.keys(TIT).length}</>}</summary>
+          <div class="rb-pop rb-wide">
+            {Object.keys(TIT).length > 0 && (
+              <div class="secbar">
+                <label class="sectoggle"><input type="checkbox" id="showtit" checked /> {titT.toggle} <span class="muted">({titSrc})</span></label>
+                <details class="secjump">
+                  <summary>{titT.jump} · {Object.keys(TIT).length}</summary>
+                  <ol>{Object.entries(TIT).map(([s2, [ti]]) => <li><a href={`#sez-${s2 === "tit" ? "0" : s2}`}><span class="sj-v">{s2 === "tit" ? t.title : s2}</span> {ti}</a></li>)}</ol>
+                </details>
+              </div>
+                )}
+            {TSKO.length > 0 && (
+              <details class="tsko">
+                <summary>{({ it: "Sommario del capitolo (Treasury of Scripture Knowledge, c. 1880, in inglese)", es: "Sumario del capítulo (Treasury of Scripture Knowledge, c. 1880, en inglés)", en: "Chapter outline (Treasury of Scripture Knowledge, c. 1880)" })[lang]}</summary>
+                <ol lang="en">
+                  {TSKO.map(([v, txt]) => <li><a href={`#v${v}`} lang={lang}>{v}</a> {txt}</li>)}
+                </ol>
+              </details>
+                )}
+          </div>
+        </details>
+      )}
+      <span class="rb-slot" id="rb-diff"></span>
+      <span class="rb-slot rb-end" id="rb-studio"></span>
+    </div>
     {anyMoved && <p class="note info" role="note">{t.alignedNote}</p>}
     {("sblgnt" in ch.editions || "wlc" in ch.editions) && <p class="hint">{lx.wordHint}</p>}
-    {TSKO.length > 0 && (
-      <details class="tsko">
-        <summary>{({ it: "Sommario del capitolo (Treasury of Scripture Knowledge, c. 1880, in inglese)", es: "Sumario del capítulo (Treasury of Scripture Knowledge, c. 1880, en inglés)", en: "Chapter outline (Treasury of Scripture Knowledge, c. 1880)" })[lang]}</summary>
-        <ol lang="en">
-          {TSKO.map(([v, txt]) => <li><a href={`#v${v}`} lang={lang}>{v}</a> {txt}</li>)}
-        </ol>
-      </details>
-    )}
     {unverified.length > 0 && (
       <p class="note" role="note">{t.unverifiedNote(unverified.map((e) => e.sigla).join(", "))}</p>
     )}
@@ -695,6 +722,28 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
 </script>
 
 <script is:inline>
+  // barra compatta: un solo menu aperto, chiusura con clic fuori o Esc, numero di edizioni visibili
+  (() => {
+    const bar = document.querySelector(".rbar");
+    if (!bar) return;
+    const menus = [...bar.querySelectorAll(":scope > details.rb")];
+    menus.forEach((d) => d.addEventListener("toggle", () => { if (d.open) menus.forEach((x) => { if (x !== d) x.open = false; }); }));
+    document.addEventListener("click", (e) => { if (!e.target.closest(".rbar details.rb")) menus.forEach((d) => (d.open = false)); });
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      const d = menus.find((x) => x.open);
+      if (d) { d.open = false; d.querySelector("summary")?.focus(); }
+    });
+    // un salto a una sezione o a un versetto chiude il menu
+    bar.addEventListener("click", (e) => { if (e.target.closest(".rb-pop a[href^='#']")) menus.forEach((d) => (d.open = false)); });
+    const n = bar.querySelector("[data-rb-n]");
+    const count = () => { if (n) n.textContent = String(document.querySelectorAll("[data-toggle]:checked").length); };
+    document.addEventListener("change", (e) => { if (e.target.matches?.("[data-toggle]")) count(); });
+    count(); setTimeout(count, 0);
+  })();
+</script>
+
+<script is:inline>
   (() => {
     const dataEl = document.getElementById("lexdata");
     const card = document.getElementById("wordcard");
@@ -1125,6 +1174,26 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
     .sg-tools .sg-savebox { display: none; }
   }
   /* audio */
+  .rbar { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 14px 0 10px; padding: 6px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); font-family: var(--f-ui); font-size: .88rem; }
+  .rb { position: static; }
+  .rb > summary { list-style: none; }
+  .rb > summary::-webkit-details-marker { display: none; }
+  .rb-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 1px solid transparent; border-radius: 9px; cursor: pointer; white-space: nowrap; color: var(--ink); user-select: none; }
+  .rb-btn:hover, .rb[open] > .rb-btn { background: var(--tint); border-color: var(--rule); }
+  .rb-btn:focus-visible { outline: 2px solid var(--lapis); outline-offset: 2px; }
+  .rb-btn::after { content: "▾"; font-size: .7rem; color: var(--muted); margin-left: 2px; }
+  .rb-ico { color: var(--lapis); }
+  .rb-pop { position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; width: min(420px, 100%); max-height: min(70vh, 560px); overflow: auto; padding: 12px 14px; background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; box-shadow: 0 18px 48px rgb(0 0 0 / .16); }
+  .rb-pop.rb-wide { width: min(680px, 100%); }
+  .rb-pop .picker { margin: 0 0 10px; border: 0; padding: 0; background: none; }
+  .rb-pop .picker:last-child { margin-bottom: 0; }
+  .rb-pop .audiobar { margin: 0; border: 0; padding: 0; background: none; }
+  .rb-pop .secbar { margin: 0 0 6px; }
+  .rb-pop .tsko { margin: 6px 0 0; }
+  .rb-slot { display: contents; }
+  .rbar .dfbar, .rbar .sg-bar { margin: 0; padding: 0 4px; }
+  .rbar .sg-bar { margin-left: auto; }
+  @media (max-width: 640px) { .rbar .sg-bar { margin-left: 0; } .rb-btn { padding: 0 10px; } }
   .audiobar { display: grid; gap: 4px; margin: 10px 0; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); font-family: var(--f-ui); max-width: 720px; }
   .ab-l { font-weight: 600; font-size: .9rem; }
   .audiobar audio { width: 100%; height: 40px; }

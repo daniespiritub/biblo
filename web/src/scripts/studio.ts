@@ -146,7 +146,8 @@ function init(C: Cfg, reader: HTMLElement) {
   const tools = el("div", "sg-tools");
   const hint = el("span", "sg-hint", T.hint);
   bar.append(toggle, lays, tools, hint);
-  reader.before(bar);
+  const slot = document.getElementById("rb-studio");
+  if (slot) slot.append(bar); else reader.before(bar);
 
   function renderBar() {
     lays.replaceChildren();
