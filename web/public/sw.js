@@ -2,9 +2,22 @@
 // libri interi o tutta la Bibbia (scripts/offline.ts) nella stessa cache.
 const CACHE = "biblo-v3";
 // dati che cambiano a ogni pubblicazione: prima la rete, la copia locale solo senza connessione
-const DATA = /^\/(cerca|biblioteca|lessico-dati)\/|^\/lessico\.json$/;
+const DATA = /^\/(cerca|biblioteca|lessico-dati|strong-dati|opere)\/|^\/(lessico|mappa)\.json$/;
 // testi concessi senza copia sul dispositivo: il server li manda con Cache-Control no-store e qui non si salvano
 const storable = (res) => res.ok && !/no-store/i.test(res.headers.get("Cache-Control") || "");
+// un file (css, js, json, font…) che arriva come pagina HTML è un errore del server (es. pagina iniziale al posto di
+// un file mancante): non va salvato, e se è già in cache va tolto
+const isFile = (url) => /\.[a-z0-9]+$/i.test(new URL(url).pathname) && !/\.html?$/i.test(new URL(url).pathname);
+const wrongType = (req, res) => isFile(req.url || req) && /text\/html/i.test(res.headers.get("Content-Type") || "");
+const keep = (req, res) => storable(res) && !wrongType(req, res);
+async function purgeWrong() {
+  const c = await caches.open(CACHE);
+  for (const r of await c.keys()) {
+    if (!isFile(r.url)) continue;
+    const res = await c.match(r);
+    if (res && wrongType(r, res)) await c.delete(r);
+  }
+}
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
@@ -14,6 +27,8 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      // via le copie sbagliate salvate dalle versioni precedenti (pagine HTML al posto di file)
+      .then(purgeWrong)
       .then(() => self.clients.claim())
   );
 });
@@ -38,14 +53,14 @@ self.addEventListener("fetch", (e) => {
     // pagine e dati: prima la rete (testi aggiornati), poi la copia locale
     e.respondWith(
       fetch(req)
-        .then((res) => { if (storable(res)) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); } return res; })
+        .then((res) => { if (keep(req, res)) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); } return res; })
         .catch(() => offline(req))
     );
   } else {
     // risorse statiche (font, css, js): prima la copia locale
     e.respondWith(
-      caches.match(req).then((hit) => hit || fetch(req).then((res) => {
-        if (storable(res)) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+      caches.match(req).then((hit) => (hit && !wrongType(req, hit)) ? hit : fetch(req).then((res) => {
+        if (keep(req, res)) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
         return res;
       }))
     );
