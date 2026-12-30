@@ -10,6 +10,10 @@ const storable = (res) => res.ok && !/no-store/i.test(res.headers.get("Cache-Con
 const isFile = (url) => /\.[a-z0-9]+$/i.test(new URL(url).pathname) && !/\.html?$/i.test(new URL(url).pathname);
 const wrongType = (req, res) => isFile(req.url || req) && /text\/html/i.test(res.headers.get("Content-Type") || "");
 const keep = (req, res) => storable(res) && !wrongType(req, res);
+// anche la cache HTTP del browser può avere la copia sbagliata (i file in /_astro/ valgono un anno): in quel caso si
+// richiede il file al server saltando quella cache, che così si corregge
+const net = (req) => fetch(req).then((res) => (isFile(req.url) && wrongType(req, res) && req.mode !== "navigate")
+  ? fetch(new Request(req, { cache: "reload" })).catch(() => res) : res);
 async function purgeWrong() {
   const c = await caches.open(CACHE);
   for (const r of await c.keys()) {
@@ -52,14 +56,14 @@ self.addEventListener("fetch", (e) => {
   if (req.mode === "navigate" || DATA.test(new URL(req.url).pathname)) {
     // pagine e dati: prima la rete (testi aggiornati), poi la copia locale
     e.respondWith(
-      fetch(req)
+      net(req)
         .then((res) => { if (keep(req, res)) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); } return res; })
         .catch(() => offline(req))
     );
   } else {
     // risorse statiche (font, css, js): prima la copia locale
     e.respondWith(
-      caches.match(req).then((hit) => (hit && !wrongType(req, hit)) ? hit : fetch(req).then((res) => {
+      caches.match(req).then((hit) => (hit && !wrongType(req, hit)) ? hit : net(req).then((res) => {
         if (keep(req, res)) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
         return res;
       }))
