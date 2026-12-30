@@ -79,6 +79,13 @@ const cfg = {
   });
   const fromHash = Object.entries(HASH).find(([, h]) => location.hash === "#" + h)?.[0];
   if (fromHash) showTab(fromHash);
+  // #quaderno/n/<passo> (nota sul versetto) o #quaderno/p/<id> (pagina): arriva dalla ricerca
+  const deep = /^#quaderno\/([np])\/(.+)$/.exec(location.hash);
+  if (deep) {
+    showTab("nb");
+    const id = decodeURIComponent(deep[2]);
+    if (deep[1] === "n") nb.openNote(id); else nb.openPage(id);
+  }
 
   // testo dei versetti dall'indice di ricerca (scaricato una volta)
   const cache: Record<string, Promise<Map<string, string>>> = {};

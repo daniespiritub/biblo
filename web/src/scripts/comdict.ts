@@ -83,7 +83,7 @@ function init(C: SCfg) {
   let off = new Set<string>();
   try { off = new Set(JSON.parse(localStorage.getItem("coms:off") || "[]")); } catch {}
   let comCur = "";
-  async function showComs(s: string) {
+  async function showComs(s: string, focus = "") {
     comCur = s;
     const body = el("div", "cd-body", T.loading);
     CP.p.replaceChildren(CP.head(), el("p", "xr-sub", label(s)), body);
@@ -115,7 +115,7 @@ function init(C: SCfg) {
         if (a <= 0) { intros.push([id, a, html]); continue; }
         if (v < a || v > z) continue;
         any = true;
-        const art = el("article", "cd-art");
+        const art = el("article", "cd-art"); art.dataset.src = id;
         const h = el("header", "cd-h");
         h.append(el("strong", undefined, loc(sr[4])), el("span", "cd-date", loc(sr[5]) + (a !== z ? ` · ${T.range(a, z)}` : "")));
         const txt = el("div", "cd-text rich"); txt.lang = "en"; txt.innerHTML = html;
@@ -125,6 +125,18 @@ function init(C: SCfg) {
       }
     }
     if (!any) body.append(el("p", "cd-none", T.noneVerse));
+    // dalla ricerca: si porta in vista il commentario trovato
+    const hit = focus && body.querySelector<HTMLElement>(`.cd-art[data-src="${CSS.escape(focus)}"]`);
+    if (hit) {
+      hit.classList.add("cd-found");
+      const sc = hit.closest<HTMLElement>(".xrpanel");
+      const go = () => {
+        if (comCur !== s) return;
+        if (sc && sc.scrollHeight > sc.clientHeight) sc.scrollTop += hit.getBoundingClientRect().top - sc.getBoundingClientRect().top - 8;
+        else hit.scrollIntoView({ block: "nearest" });
+      };
+      go(); setTimeout(go, 350);   // di nuovo dopo che i testi lunghi sono stati accorciati (clamp)
+    }
     for (const [kind, title] of [[0, T.introChapter], [-1, T.introBook]] as [number, string][]) {
       const list = intros.filter((x) => x[1] === kind);
       if (!list.length) continue;
@@ -199,6 +211,14 @@ function init(C: SCfg) {
   D.coms = (s: string) => { showComs(s); };
   D.dict = (s: string) => { showDict(s); };
   (window as any).__comdict = { coms: showComs, dict: showDict, T };
+
+  // ?com=<versetto>&fonte=<commentario>: arriva dalla ricerca, apre i commenti di quel versetto
+  const P = new URLSearchParams(location.search), want = P.get("com");
+  if (want && /^\d+$/.test(want)) {
+    const f = P.get("fonte") ?? "";
+    if (off.has(f)) off.delete(f);   // solo per questa pagina: la scelta salvata non cambia
+    showComs(want, f);
+  }
 }
 
 // avvio (in fondo al modulo: le funzioni e le costanti sopra sono già definite)

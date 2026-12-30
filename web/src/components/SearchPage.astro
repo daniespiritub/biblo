@@ -21,6 +21,8 @@ const cfg = {
   books: Object.fromEntries(books().map((b) => [b.osis, { name: b.nome[lang], slug: bookSlug(b), t: b.testamento }])),
   order: books().map((b) => b.osis),
   chapterBase: url.bible(lang),
+  dictBase: url.dictionary(lang),
+  studyBase: url.study(lang),
   lemmaBase: url.lemma(lang, ""),
   eds: Object.fromEntries([...eds, ...lib].map((e) => [e.id, { sigla: e.sigla, lingua: e.lingua, dir: e.dir, warn: e.stato_licenza === "da_verificare", lib: !!e.biblioteca, lemmi: !!(e as any).lemmi }])),
   groups: Object.fromEntries(groups.map(([l, ids]) => ["@" + l, ids])),
@@ -75,6 +77,15 @@ const cfg = {
       </select></label>
     </div>
 
+    <fieldset class="also">
+      <legend>{s.x.alsoIn}</legend>
+      <div class="also-row">
+        <label><input type="checkbox" id="x-coms" checked /> {s.x.coms}</label>
+        <label><input type="checkbox" id="x-dicts" checked /> {s.x.dicts}</label>
+        <label><input type="checkbox" id="x-notes" checked /> {s.x.notes}</label>
+      </div>
+      <p class="help">{s.x.help}</p>
+    </fieldset>
     <fieldset id="orig" class="orig" hidden>
       <legend>{s.conditions}</legend>
       <p class="help">{s.conditionsHelp}</p>
@@ -90,6 +101,7 @@ const cfg = {
 
   <section id="out" aria-live="polite">
     <p id="status" class="status"></p>
+    <nav id="xnav" class="xnav" hidden></nav>
     <div id="summary" hidden>
       <div class="sumrow">
         <p id="count" class="count"></p>
@@ -105,6 +117,7 @@ const cfg = {
     </div>
     <ol id="results" class="results"></ol>
     <button type="button" id="more" class="ghost" hidden>{s.more}</button>
+    <div id="xout" class="xout"></div>
   </section>
 
   <script type="application/json" id="scfg" set:html={JSON.stringify(cfg).replace(/</g, "\\u003c")} />
@@ -116,6 +129,7 @@ const cfg = {
     decodeGreek, decodeHebrew, hebrewFeatures, type HFeat,
   } from "../lib/morph";
   import { S } from "../lib/search-i18n";
+  import { initSuper } from "../scripts/supersearch";
 
   type Row = any[];
   interface EdData { ed: string; books: string[]; lem: string[]; mor: string[]; v: Row[] }
@@ -126,6 +140,13 @@ const cfg = {
   const $ = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
   const edSel = $<HTMLSelectElement>("ed"), scopeSel = $<HTMLSelectElement>("scope"), q = $<HTMLInputElement>("q");
   const acc = $<HTMLInputElement>("acc"), ww = $<HTMLInputElement>("ww"), orig = $<HTMLFieldSetElement>("orig");
+  const X = initSuper({ lang: C.lang, chapterBase: C.chapterBase, dictBase: C.dictBase, studyBase: C.studyBase, books: C.books });
+  const xBox = { coms: $<HTMLInputElement>("x-coms"), dicts: $<HTMLInputElement>("x-dicts"), notes: $<HTMLInputElement>("x-notes") };
+  // scelta delle altre fonti: ricordata nel browser (e nel link della ricerca, se diversa da «tutte»)
+  try { const v = JSON.parse(localStorage.getItem("search:also") || "null"); if (v) for (const k of ["coms", "dicts", "notes"] as const) xBox[k].checked = v[k] !== false; } catch {}
+  const saveAlso = () => { try { localStorage.setItem("search:also", JSON.stringify({ coms: xBox.coms.checked, dicts: xBox.dicts.checked, notes: xBox.notes.checked })); } catch {} };
+  Object.values(xBox).forEach((b) => b.addEventListener("change", saveAlso));
+  const anyAlso = () => xBox.coms.checked || xBox.dicts.checked || xBox.notes.checked;
   const condsBox = $("conds"), status = $("status"), summary = $("summary"), results = $("results"), more = $("more");
 
   // ---------------------------------------------------------------- dati
@@ -394,7 +415,9 @@ const cfg = {
     if (mode === "regex" && q.value.trim()) {
       try { rx = new RegExp(q.value.trim(), "gu" + (CS ? "" : "i")); } catch { status.textContent = T.regexError; return; }
     }
-    if (!terms.length && !rx && !active.length) { status.textContent = T.empty; summary.hidden = true; results.replaceChildren(); more.hidden = true; return; }
+    if (!terms.length && !rx && !active.length) { status.textContent = T.empty; summary.hidden = true; results.replaceChildren(); more.hidden = true; X.clear(); return; }
+    // altre fonti: in parallelo con la Bibbia (solo per le parole, non per le condizioni grammaticali)
+    void X.run({ q: q.value, mode, whole, rx, inScope, src: { coms: xBox.coms.checked, dicts: xBox.dicts.checked, notes: xBox.notes.checked } });
     status.textContent = edList.length > 2 ? T.loadingN(edList.length) : T.loading;
     let datas: EdData[];
     try { datas = await Promise.all(edList.map(load)); if (active.length) await loadLex(); } catch { status.textContent = T.loadError; return; }
@@ -478,7 +501,7 @@ const cfg = {
 
   function renderSummary(hits: Hit[], ms: number, multi: boolean) {
     const occ = hits.reduce((a, h) => a + h.n, 0);
-    status.textContent = hits.length ? "" : T.none;
+    status.textContent = hits.length ? "" : anyAlso() ? T.x.bibleNone : T.none;
     summary.hidden = !hits.length;
     let txt = T.found(occ, hits.length, ms);
     if (multi) {
@@ -570,6 +593,7 @@ const cfg = {
     if (!ww.checked) p.set("ww", "0");
     if (csBox.checked) p.set("cs", "1");
     if (modeSel.value !== "all") p.set("m", modeSel.value);
+    if (!(xBox.coms.checked && xBox.dicts.checked && xBox.notes.checked)) p.set("x", (xBox.coms.checked ? "c" : "") + (xBox.dicts.checked ? "d" : "") + (xBox.notes.checked ? "n" : "") || "-");
     const cs = isOrig(edSel.value) ? conds.filter((c) => !condEmpty(c)).map((c) => ({ l: c.lemma, ll: c.lemma ? c.lemmaLabel : undefined, fo: c.form || undefined, f: c.f })) : [];
     if (cs.length) p.set("c", JSON.stringify(cs));
     history.replaceState(null, "", "#" + p.toString());
@@ -583,6 +607,7 @@ const cfg = {
     ww.checked = p.get("ww") !== "0";
     csBox.checked = p.get("cs") === "1";
     modeSel.value = p.get("m") ?? "all";
+    if (p.has("x")) { const x = p.get("x")!; xBox.coms.checked = x.includes("c"); xBox.dicts.checked = x.includes("d"); xBox.notes.checked = x.includes("n"); }
     try {
       const cs = JSON.parse(p.get("c") ?? "[]");
       conds = cs.length ? cs.map((c: any) => ({ lemma: c.l, lemmaLabel: c.ll ?? c.l, form: c.fo, f: c.f ?? {} })) : [{ f: {} }];
@@ -597,7 +622,7 @@ const cfg = {
   edSel.addEventListener("change", async () => { conds = [{ f: {} }]; syncMode(); fillScope(null, edSel.value); if (!isMulti(edSel.value)) fillScope(await load(edSel.value).catch(() => null), edSel.value); });
   $("sform").addEventListener("submit", (ev) => { ev.preventDefault(); run(); });
   $("addc").addEventListener("click", () => { conds.push({ f: {} }); renderConds(); });
-  $("reset").addEventListener("click", () => { q.value = ""; conds = [{ f: {} }]; scopeSel.value = ""; renderConds(); results.replaceChildren(); summary.hidden = true; more.hidden = true; status.textContent = ""; history.replaceState(null, "", location.pathname); });
+  $("reset").addEventListener("click", () => { q.value = ""; conds = [{ f: {} }]; scopeSel.value = ""; renderConds(); results.replaceChildren(); summary.hidden = true; more.hidden = true; status.textContent = ""; X.clear(); history.replaceState(null, "", location.pathname); });
   more.addEventListener("click", renderMore);
   $("share").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(location.href); $("share").textContent = T.copied; setTimeout(() => ($("share").textContent = T.copyLink), 1500); } catch { prompt(T.copyLink, location.href); }
@@ -666,6 +691,32 @@ const cfg = {
   :global(.ghost.small) { font-size: .82rem; min-height: 34px; padding: 4px 10px; }
   #out { margin-top: 24px; }
   .status { font-family: var(--f-ui); color: var(--muted); }
+  /* altre fonti: commentari, dizionari, appunti */
+  .also { border: 1px solid var(--rule); border-radius: 12px; padding: 8px 14px 10px; margin: 0; display: grid; gap: 6px; }
+  .also legend { font-weight: 600; font-size: .85rem; color: var(--muted); padding: 0 6px; }
+  .also-row { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: .9rem; }
+  .also-row label { display: flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; }
+  .also-row input { width: 18px; height: 18px; accent-color: var(--lapis); }
+  .also .help { margin: 0; }
+  .xnav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-family: var(--f-ui); font-size: .85rem; margin: 6px 0 10px; }
+  .xnav :global(.xs-lab) { color: var(--muted); }
+  .xnav :global(.xs-jump) { padding: 4px 10px; border: 1px solid var(--rule); border-radius: 999px; text-decoration: none; background: var(--surface); }
+  .xnav :global(.xs-jump:hover) { background: var(--tint); }
+  .xout { max-width: 980px; }
+  .xout :global(.xs) { margin-top: 28px; scroll-margin-top: 80px; }
+  .xout :global(.xs-h) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 1.15rem; margin: 0 0 6px; padding-bottom: 6px; border-bottom: 2px solid var(--rule); }
+  .xout :global(.xs-n) { font-family: var(--f-ui); font-size: .85rem; font-weight: 400; color: var(--muted); }
+  .xout :global(.xs-note) { font-family: var(--f-ui); font-size: .75rem; font-weight: 400; color: var(--muted); font-style: italic; }
+  .xout :global(.xs-list) { list-style: none; padding: 0; margin: 0; }
+  .xout :global(.xs-list > li) { padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  .xout :global(.xs-top) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-family: var(--f-ui); }
+  .xout :global(.xs-top .ref) { font-size: .9rem; font-weight: 600; text-decoration: none; }
+  .xout :global(.xs-src) { font-size: .72rem; font-weight: 600; color: var(--rubric); cursor: help; }
+  .xout :global(.xs-kind) { font-size: .75rem; color: var(--muted); }
+  .xout :global(.xs-snip) { margin: 4px 0 0; line-height: 1.55; overflow-wrap: anywhere; }
+  .xout :global(.xs-open) { display: inline-block; margin-top: 4px; font-family: var(--f-ui); font-size: .8rem; }
+  .xout :global(.xs-more) { margin-top: 10px; }
+  .xout :global(.xs-hint) { font-family: var(--f-ui); font-size: .9rem; color: var(--muted); border-left: 3px solid var(--lapis); padding: 4px 10px; margin: 16px 0 0; }
   .sumrow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; font-family: var(--f-ui); }
   .count { font-weight: 600; margin: 0; }
   .tools { display: flex; gap: 8px; }
@@ -683,7 +734,7 @@ const cfg = {
   .results :global(.ref) { font-family: var(--f-ui); font-size: .85rem; font-weight: 600; text-decoration: none; padding-top: .2em; }
   .results :global(.vt[lang="grc"]) { font-family: var(--f-grc); }
   .results :global(.vt[lang="he"]) { font-family: var(--f-he); font-size: 1.2rem; line-height: 1.9; }
-  .results :global(mark) { background: color-mix(in srgb, var(--lapis) 24%, transparent); color: inherit; border-radius: 3px; padding: 0 2px; }
+  .results :global(mark), .xout :global(mark) { background: color-mix(in srgb, var(--lapis) 24%, transparent); color: inherit; border-radius: 3px; padding: 0 2px; }
   .results :global(.vt span[title]), .results :global(mark[title]) { cursor: help; }
   @media (max-width: 620px) {
     .results :global(li) { grid-template-columns: 1fr; gap: 2px; }

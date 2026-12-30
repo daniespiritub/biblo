@@ -431,5 +431,6 @@ export function initNotebook(box: HTMLElement, C: NbCfg, getEd: () => string) {
   return {
     refresh: () => { if (!editor) { renderSide(); renderMain(); } },
     openNote: (ref: string) => go("verses", "note:" + ref),
+    openPage: (id: string) => { const p = load().pages[id]; if (p) go(p.k === "d" ? "diary" : `nb:${p.nb}`, id); return !!p; },
   };
 }

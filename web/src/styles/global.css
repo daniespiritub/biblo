@@ -1,4 +1,6 @@
 /* Lettore a colonne; numeri di versetto in rosso "rubrica" come nei manoscritti; lapis per i collegamenti. */
+/* l'attributo hidden vince sempre: una regola display (flex, grid…) di un componente non deve mostrare ciò che è nascosto */
+[hidden] { display: none !important; }
 :root {
   --bg: #f5f6f8;
   --surface: #ffffff;
@@ -195,6 +197,7 @@ a.vref { color: var(--lapis); text-decoration: underline dotted; text-underline-
 .cd-notice summary { cursor: pointer; width: max-content; }
 .cd-notice p { margin: 4px 0 0; line-height: 1.45; }
 .cd-art { border-top: 1px solid var(--rule); padding: 10px 0 6px; }
+.cd-art.cd-found { box-shadow: inset 3px 0 0 var(--lapis); padding-left: 10px; }
 .cd-h { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; font-family: var(--f-ui); font-size: .85rem; margin-bottom: 4px; }
 .cd-date { color: var(--muted); font-size: .76rem; }
 .cd-text { font-family: var(--f-text); font-size: .95rem; line-height: 1.55; }

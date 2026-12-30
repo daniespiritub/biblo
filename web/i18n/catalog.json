@@ -436,6 +436,13 @@
     "components/BibleIndex.astro"
    ]
   },
+  "Also search in": {
+   "n": 2,
+   "where": [
+    "/en/search/",
+    "lib/search-i18n.ts"
+   ]
+  },
   "American Tract Society Bible Dictionary": {
    "n": 1,
    "where": [
@@ -616,9 +623,16 @@
    ]
   },
   "article": {
+   "n": 2,
+   "where": [
+    "lib/morph.ts",
+    "lib/search-i18n.ts"
+   ]
+  },
+  "articles": {
    "n": 1,
    "where": [
-    "lib/morph.ts"
+    "lib/search-i18n.ts"
    ]
   },
   "as reported by": {
@@ -784,7 +798,7 @@
    ]
   },
   "Bible": {
-   "n": 3142,
+   "n": 3143,
    "where": [
     "/en/",
     "/en/bible/",
@@ -795,6 +809,13 @@
    "n": 1,
    "where": [
     "lib/i18n.ts"
+   ]
+  },
+  "Bible dictionaries": {
+   "n": 2,
+   "where": [
+    "/en/search/",
+    "lib/search-i18n.ts"
    ]
   },
   "Bible dictionary": {
@@ -1208,6 +1229,12 @@
     "lib/search-i18n.ts"
    ]
   },
+  "chapter": {
+   "n": 1,
+   "where": [
+    "lib/search-i18n.ts"
+   ]
+  },
   "Chapter outline (Treasury of Scripture Knowledge, c. {n})": {
    "n": 1171,
    "where": [
@@ -1222,10 +1249,11 @@
    ]
   },
   "chapters": {
-   "n": 81,
+   "n": 82,
    "where": [
     "/en/bible/",
-    "lib/i18n.ts"
+    "lib/i18n.ts",
+    "lib/search-i18n.ts"
    ]
   },
   "Chapters found only in the library editions (Septuagint, Vulgate and others).": {
@@ -1296,9 +1324,16 @@
    ]
   },
   "Clippings": {
-   "n": 3,
+   "n": 4,
    "where": [
+    "lib/search-i18n.ts",
     "scripts/apuntes.ts"
+   ]
+  },
+  "Clippings quick note": {
+   "n": 1,
+   "where": [
+    "lib/search-i18n.ts"
    ]
   },
   "Close": {
@@ -1411,6 +1446,13 @@
    "n": 1,
    "where": [
     "lib/com-i18n.ts"
+   ]
+  },
+  "Commentaries and dictionaries are historical texts in English. In commentaries, dictionaries and your notes, case and accents do not matter; word* (at least three letters) finds the words that begin that way.": {
+   "n": 2,
+   "where": [
+    "/en/search/",
+    "lib/search-i18n.ts"
    ]
   },
   "Commentaries and dictionary": {
@@ -3350,11 +3392,11 @@
    ]
   },
   "Historical commentaries": {
-   "n": 1422,
+   "n": 1424,
    "where": [
     "/en/bible/",
-    "lib/com-i18n.ts",
-    "lib/study-i18n.ts"
+    "/en/search/",
+    "lib/com-i18n.ts"
    ]
   },
   "Historical commentary": {
@@ -3528,6 +3570,12 @@
    "n": 1419,
    "where": [
     "/en/bible/"
+   ]
+  },
+  "In other sources:": {
+   "n": 1,
+   "where": [
+    "lib/search-i18n.ts"
    ]
   },
   "In the chapter: {0}": {
@@ -3994,9 +4042,10 @@
    ]
   },
   "Journal": {
-   "n": 1420,
+   "n": 1421,
    "where": [
     "/en/bible/",
+    "lib/search-i18n.ts",
     "lib/study-i18n.ts"
    ]
   },
@@ -5545,6 +5594,18 @@
     "scripts/desk.ts"
    ]
   },
+  "No results in the Bible.": {
+   "n": 1,
+   "where": [
+    "lib/search-i18n.ts"
+   ]
+  },
+  "No results in the commentaries or dictionaries. They are in English: try the English word.": {
+   "n": 1,
+   "where": [
+    "lib/search-i18n.ts"
+   ]
+  },
   "no text": {
    "n": 991,
    "where": [
@@ -5728,16 +5789,17 @@
     "/en/bible/"
    ]
   },
+  "notes": {
+   "n": 2,
+   "where": [
+    "components/SearchPage.astro",
+    "scripts/studio.ts"
+   ]
+  },
   "Notes": {
    "n": 1,
    "where": [
     "lib/study-i18n.ts"
-   ]
-  },
-  "notes": {
-   "n": 1,
-   "where": [
-    "scripts/studio.ts"
    ]
   },
   "Notes as you read. Cite passages like “John {n}:{n}”.": {
@@ -6109,6 +6171,12 @@
     "scripts/desk.ts"
    ]
   },
+  "Open Clippings": {
+   "n": 1,
+   "where": [
+    "lib/search-i18n.ts"
+   ]
+  },
   "Open in Google Translate ↗": {
    "n": 1,
    "where": [
@@ -6122,14 +6190,22 @@
    ]
   },
   "Open in the dictionary": {
+   "n": 2,
+   "where": [
+    "lib/com-i18n.ts",
+    "lib/search-i18n.ts"
+   ]
+  },
+  "Open in the notebook": {
    "n": 1,
    "where": [
-    "lib/com-i18n.ts"
+    "lib/search-i18n.ts"
    ]
   },
   "Open in the reader": {
-   "n": 1,
+   "n": 2,
    "where": [
+    "lib/search-i18n.ts",
     "lib/study-i18n.ts"
    ]
   },
@@ -7523,6 +7599,12 @@
     "lib/search-i18n.ts"
    ]
   },
+  "Regular expressions apply only to the Bible and your notes.": {
+   "n": 1,
+   "where": [
+    "lib/search-i18n.ts"
+   ]
+  },
   "Reina-Valera {n}": {
    "n": 3,
    "where": [
@@ -7605,6 +7687,18 @@
    "n": 1419,
    "where": [
     "/en/bible/"
+   ]
+  },
+  "result": {
+   "n": 1,
+   "where": [
+    "lib/search-i18n.ts"
+   ]
+  },
+  "results": {
+   "n": 1,
+   "where": [
+    "lib/search-i18n.ts"
    ]
   },
   "Rev": {
@@ -8229,6 +8323,12 @@
     "scripts/images.ts"
    ]
   },
+  "Searching the sources…": {
+   "n": 1,
+   "where": [
+    "lib/search-i18n.ts"
+   ]
+  },
   "Searching…": {
    "n": 1,
    "where": [
@@ -8444,7 +8544,7 @@
    ]
   },
   "Show more": {
-   "n": 2,
+   "n": 3,
    "where": [
     "/en/search/",
     "lib/search-i18n.ts"
@@ -8940,6 +9040,12 @@
     "lib/lex-i18n.ts"
    ]
   },
+  "texts in English": {
+   "n": 1,
+   "where": [
+    "lib/search-i18n.ts"
+   ]
+  },
   "Textual criticism": {
    "n": 1419,
    "where": [
@@ -9029,6 +9135,12 @@
    "where": [
     "/en/bible/",
     "/en/sources/"
+   ]
+  },
+  "The index of the sources could not be loaded. Please try again.": {
+   "n": 1,
+   "where": [
+    "lib/search-i18n.ts"
    ]
   },
   "The Italian and Spanish glosses are written by people and published only after approval by a reviewer with a name, a stated area of expertise and a date. Until a gloss is approved, the Italian and Spanish pages show the short English gloss from the Tyndale House lexicon (STEPBible, CC BY {n}.{n}), always marked as a reference and never presented as an Italian or Spanish translation. On the English pages, that same STEPBible gloss is shown as the gloss, with its source.": {
@@ -9419,6 +9531,12 @@
     "/en/bible/"
    ]
   },
+  "Topical notebook": {
+   "n": 1,
+   "where": [
+    "lib/search-i18n.ts"
+   ]
+  },
   "Topical notebooks": {
    "n": 1,
    "where": [
@@ -9734,6 +9852,12 @@
     "lib/study-i18n.ts"
    ]
   },
+  "up to": {
+   "n": 2,
+   "where": [
+    "lib/search-i18n.ts"
+   ]
+  },
   "Up to verse": {
    "n": 1,
    "where": [
@@ -9807,6 +9931,12 @@
    "n": 1,
    "where": [
     "lib/mss.ts"
+   ]
+  },
+  "Verse note": {
+   "n": 1,
+   "where": [
+    "lib/search-i18n.ts"
    ]
   },
   "Verse notes": {
@@ -10399,6 +10529,13 @@
    "where": [
     "/en/study/",
     "lib/study-i18n.ts"
+   ]
+  },
+  "Your notes": {
+   "n": 2,
+   "where": [
+    "/en/search/",
+    "lib/search-i18n.ts"
    ]
   },
   "Zechariah": {
