@@ -1,5 +1,6 @@
 // Editor di testo per le note e il quaderno: formattazione essenziale, riferimenti biblici riconosciuti
 // mentre si scrive (con anteprima del versetto), HTML sempre ripulito prima di salvarlo o mostrarlo.
+import { unseal } from "../lib/protect";
 import { findRefs, refKey, type Ref } from "../lib/refs";
 
 export interface EdText {
@@ -147,7 +148,7 @@ export const bookText = (ed: string, osis: string) => (books[`${ed}/${osis}`] ??
   const slug = osis.toLowerCase();
   const core = await getJson(`/passi/${ed}/${slug}.json`);
   if (core) return core as BookText;
-  const lib = await getJson(`/biblioteca/${ed}/${slug}.json`);
+  const lib: any = await getJson(`/biblioteca/${ed}/${slug}.json`).then((d) => unseal(ed, d)).catch(() => null);
   if (!lib?.c) return null;
   const out: BookText = {};
   for (const [c, vs] of Object.entries(lib.c as Record<string, { s: string; html?: string }[]>)) {

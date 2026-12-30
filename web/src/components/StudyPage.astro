@@ -1,6 +1,6 @@
 ---
 // "Il mio studio": tutto ciò che l'utente ha salvato nel lettore (solo nel suo browser).
-import { books, bookSlug, editions, sourceById, type Lang } from "../lib/data";
+import { books, bookSlug, editions, sourceById, plans, type Lang } from "../lib/data";
 import { url } from "../lib/i18n";
 import { ST } from "../lib/study-i18n";
 
@@ -16,6 +16,8 @@ const cfg = {
   eds: [...editions().filter((e) => e.tipo === "traduzione").map((e) => [e.id, e.sigla]),
     ...(lang === "en" ? [["eng-kjv", sourceById("eng-kjv").sigla]] : [])],
   def: ({ it: "diodati", es: "rv1909", en: "eng-kjv" })[lang],
+  // piani con letture fissate dalla fonte (M'Cheyne): [osis, cap, vers, cap fine, vers fine] per lettura
+  fixed: plans(),
 };
 ---
 <div class="wrap studyp">
@@ -29,6 +31,12 @@ const cfg = {
     <button type="button" id="clr" class="gbtn danger">{T.clearAll}</button>
   </div>
   <p id="msg" class="msg" role="status"></p>
+  <details class="syncbox" id="syncbox">
+    <summary>{T.sync.title}</summary>
+    <p class="small">{T.sync.intro}</p>
+    <div class="tools" id="syncctl"></div>
+    <p class="small" id="syncst" role="status"></p>
+  </details>
   <div class="stabs" role="tablist" aria-label={T.studyTitle}>
     {(["nb", "lec", "plan"] as const).map((k, i) => (
       <button type="button" role="tab" id={`t-${k}`} data-t={k} aria-controls={`p-${k}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>{T.nb.tabs[k]}</button>
@@ -42,6 +50,8 @@ const cfg = {
 
 <script>
   import { ST, COLORS } from "../lib/study-i18n";
+  import { unseal } from "../lib/protect";
+  import { download, mergeBundle, canSyncFile, getHandle, chooseFile, syncNow, forget, lastSync } from "../scripts/sync";
   import { load, save, update, merge, allTags, type Store } from "../scripts/store";
   import { initNotebook } from "../scripts/notebook";
 
@@ -89,7 +99,7 @@ const cfg = {
 
   // testo dei versetti dall'indice di ricerca (scaricato una volta)
   const cache: Record<string, Promise<Map<string, string>>> = {};
-  const texts = (ed: string) => (cache[ed] ??= fetch(`/cerca/${ed}.json`).then((r) => r.json()).then((d) => {
+  const texts = (ed: string) => (cache[ed] ??= fetch(`/cerca/${ed}.json`).then((r) => r.json()).then((d) => unseal<any>(ed, d)).then((d) => {
     const m = new Map<string, string>();
     for (const row of d.v) { const k = `${d.books[row[0]]}.${row[1]}.${row[2]}`; m.set(k, (m.has(k) ? m.get(k) + " " : "") + row[4]); }
     return m;
@@ -108,7 +118,7 @@ const cfg = {
   async function render() {
     const s = load();
     root.replaceChildren();
-    const total = Object.keys(s.hl).length + Object.keys(s.notes).length + Object.keys(s.bm).length;
+    const total = Object.keys(s.hl).length + Object.keys(s.notes).length + Object.keys(s.bm).length + Object.keys(s.wh ?? {}).length;
     if (!total) { root.append(el("p", "empty", T.empty)); return; }
     const tx = await texts(ped.value).catch(() => new Map<string, string>());
     const item = (ref: string, extra?: (li: HTMLElement) => void) => {
@@ -119,6 +129,15 @@ const cfg = {
       extra?.(li);
       return li;
     };
+
+    // parole evidenziate nel lettore (per versetto)
+    const whRefs = [...new Set(Object.keys(s.wh ?? {}).map((k) => k.split("|")[1]).filter(Boolean))].sort(order);
+    if (whRefs.length) {
+      root.append(el("h2", undefined, `${T.wordHls} · ${T.count(whRefs.length)}`));
+      const ul = el("ul", "list");
+      whRefs.forEach((r) => ul.append(item(r)));
+      root.append(ul);
+    }
 
     // segnalibri
     const bms = Object.keys(s.bm).sort(order);
@@ -187,7 +206,10 @@ const cfg = {
   };
   const spread = (list: [string, number][], days: number) =>
     Array.from({ length: days }, (_, d) => list.slice(Math.floor((d * list.length) / days), Math.floor(((d + 1) * list.length) / days)));
-  const PLANS: Record<string, () => [string, number][][]> = {
+  type Reading = [string, number] | [string, number, number, number, number];
+  const PLANS: Record<string, () => Reading[][]> = {
+    ...(C.fixed?.mccheyne ? { mccheyne: () => C.fixed.mccheyne as Reading[][] } : {}),
+    ...(C.fixed?.townsend ? { townsend: () => C.fixed.townsend as Reading[][] } : {}),
     bibbia1: () => spread(chapters("Gen", "Rev"), 365),
     parallelo: () => { const ot = spread(chapters("Gen", "Mal"), 365), nt = spread(chapters("Matt", "Rev"), 365); return ot.map((x, i) => [...x, ...nt[i]]); },
     nt90: () => spread(chapters("Matt", "Rev"), 90),
@@ -195,8 +217,20 @@ const cfg = {
     salmi30: () => spread(chapters("Ps", "Ps"), 30),
     torah60: () => spread(chapters("Gen", "Deut"), 60),
   };
-  const fmtReading = (day: [string, number][]) => {
+  const vsep = C.lang === "en" ? ":" : ",";
+  const fmtReading = (day: Reading[]) => {
     const parts: string[] = [];
+    // letture con versetti (M'Cheyne): «Salmi 119,1-24», «Deuteronomio 27,1–28,19», «Genesi 1–2»
+    if (day.some((x) => x.length > 2)) {
+      for (const [b, c1, v1 = 0, c2 = c1, v2 = 0] of day as [string, number, number?, number?, number?][]) {
+        let s = `${C.books[b][0]} ${c1}`;
+        if (v1) s += `${vsep}${v1}`;
+        if (c2 !== c1) s += `–${c2}${v2 ? vsep + v2 : ""}`;
+        else if (v2 && v2 !== v1) s += `-${v2}`;
+        parts.push(s);
+      }
+      return parts.join("; ");
+    }
     let i = 0;
     while (i < day.length) {
       const [b, c] = day[i]; let j = i;
@@ -248,11 +282,13 @@ const cfg = {
       const lab = el("span", "dlab", d === di ? P.today : P.day(d + 1));
       const links = el("span", "dlinks");
       const first = days[d][0];
-      if (first) { const a = el("a", undefined, fmtReading(days[d])); a.href = `${C.base}${C.books[first[0]][1]}/${first[1]}/`; links.append(a); }
+      if (first) { const a = el("a", undefined, fmtReading(days[d])); a.href = `${C.base}${C.books[first[0]][1]}/${first[1]}/${first[2] ? "#v" + first[2] : ""}`; links.append(a); }
       li.append(cb, lab, links);
       list.append(li);
     }
     box.append(list);
+    if (plan.id === "mccheyne") box.append(el("p", "small", P.credit));
+    if (plan.id === "townsend") box.append(el("p", "small", P.creditT));
     const stop = el("button", "gbtn danger", P.stop); stop.type = "button";
     stop.onclick = () => { if (confirm(P.confirmStop)) { update((x) => { delete x.plan; }); renderPlans(); } };
     box.append(stop);
@@ -260,21 +296,35 @@ const cfg = {
   renderPlans();
 
   ped.onchange = () => { try { localStorage.setItem("xrpreview", ped.value); } catch {} render(); };
-  document.getElementById("exp")!.onclick = () => {
-    const blob = new Blob([JSON.stringify(load(), null, 1)], { type: "application/json" });
-    const a = el("a"); a.href = URL.createObjectURL(blob); a.download = `${C.lang === "en" ? "study" : "studio"}-${new Date().toISOString().slice(0, 10)}.json`;
-    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  };
+  // copia completa (studio + Apuntes + disposizioni) e sincronizzazione con un file: scripts/sync.ts
+  document.getElementById("exp")!.onclick = () => download(C.lang);
   (document.getElementById("imp") as HTMLInputElement).onchange = async (e) => {
     const f = (e.target as HTMLInputElement).files?.[0]; if (!f) return;
     try {
-      const data = JSON.parse(await f.text());
-      if (!data || typeof data !== "object") throw new Error();
-      const s = load(); const n = merge(s, data as Partial<Store>); save(s);
+      const n = mergeBundle(JSON.parse(await f.text()));
       msg.textContent = T.importDone(n); render(); renderPlans(); nb.refresh();
     } catch { msg.textContent = T.importErr; }
     (e.target as HTMLInputElement).value = "";
   };
+  async function renderSync() {
+    const ctl = document.getElementById("syncctl")!, st = document.getElementById("syncst")!;
+    ctl.replaceChildren();
+    if (!canSyncFile()) { st.textContent = T.sync.unsupported; return; }
+    const h = await getHandle();
+    const btn = (text: string, fn: () => void, cls = "gbtn") => { const b = el("button", cls, text); b.type = "button"; b.onclick = fn; ctl.append(b); };
+    const after = (r: { ok: boolean; n?: number; why?: string }) => {
+      st.textContent = r.ok ? T.sync.done(r.n ?? 0) : r.why === "perm" ? T.sync.perm : r.why === "io" ? T.sync.io : "";
+      if (r.ok) { render(); renderPlans(); nb.refresh(); }
+      void renderSync().then(() => { if (r.ok || r.why) st.textContent = (r.ok ? T.sync.done(r.n ?? 0) : r.why === "perm" ? T.sync.perm : T.sync.io) + (lastSync() ? " · " + T.sync.last(fmtDT(lastSync())) : ""); });
+    };
+    if (!h) { btn(T.sync.choose, async () => { if (await chooseFile()) after(await syncNow(true)); }); st.textContent = ""; return; }
+    btn(T.sync.now, async () => after(await syncNow(true)));
+    btn(T.sync.choose, async () => { if (await chooseFile()) after(await syncNow(true)); });
+    btn(T.sync.forget, async () => { await forget(); void renderSync(); }, "gbtn danger");
+    st.textContent = (h.name ? h.name + " · " : "") + (lastSync() ? T.sync.last(fmtDT(lastSync())) : "");
+  }
+  const fmtDT = (t: number) => new Date(t).toLocaleString(C.lang, { dateStyle: "medium", timeStyle: "short" });
+  void renderSync();
   document.getElementById("clr")!.onclick = () => {
     if (confirm(T.confirmClear)) { save({ v: 1, hl: {}, notes: {}, bm: {}, labels: {}, pages: {}, nbs: {} }); render(); renderPlans(); nb.refresh(); }
   };
@@ -285,6 +335,9 @@ const cfg = {
 </script>
 
 <style>
+  .syncbox { margin: 0 0 14px; font-family: var(--f-ui); }
+  .syncbox summary { cursor: pointer; font-weight: 600; color: var(--lapis); min-height: 36px; display: flex; align-items: center; }
+  .syncbox .small { font-size: .85rem; color: var(--muted); max-width: 75ch; }
   /* schede */
   .stabs { display: flex; gap: 4px; border-bottom: 1px solid var(--rule); margin: 14px 0 18px; font-family: var(--f-ui); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
   .stabs button { font: inherit; font-size: .95rem; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); padding: 10px 14px; cursor: pointer; white-space: nowrap; margin-bottom: -1px; }
@@ -402,4 +455,6 @@ const cfg = {
   :global(.studyp .dot[data-c="giallo"]) { background: #f2d43a; } :global(.studyp .dot[data-c="verde"]) { background: #6cc072; }
   :global(.studyp .dot[data-c="azzurro"]) { background: #6cb0ea; } :global(.studyp .dot[data-c="rosa"]) { background: #ee8fbd; }
   :global(.studyp .dot[data-c="arancio"]) { background: #f4ac64; } :global(.studyp .dot[data-c="viola"]) { background: #b08ee6; }
+  :global(.studyp .dot[data-c="rosso"]) { background: #e5534b; } :global(.studyp .dot[data-c="turchese"]) { background: #2bb3a6; }
+  :global(.studyp .dot[data-c="marrone"]) { background: #a9744f; } :global(.studyp .dot[data-c="grigio"]) { background: #9aa0a6; }
 </style>

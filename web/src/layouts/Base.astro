@@ -18,7 +18,7 @@ interface Props {
   description?: string;
   /** (non più usato: gli indirizzi nelle altre lingue si calcolano dal percorso) */
   alt?: string;
-  section?: "home" | "bible" | "search" | "manuscripts" | "lexicon" | "sources" | "method" | "study" | "harmony";
+  section?: "home" | "bible" | "search" | "manuscripts" | "lexicon" | "sources" | "method" | "study" | "harmony" | "dictionary" | "works";
 }
 const { lang, title, description, section } = Astro.props;
 const t = T[lang];
@@ -90,6 +90,7 @@ const FOOT = {
         <a href={url.study(lang)} aria-current={section === "study" ? "page" : undefined}>{t.nav.study}</a>
         <a href={url.lexicon(lang)} aria-current={section === "lexicon" ? "page" : undefined}>{t.nav.lexicon}</a>
         <a href={url.dictionary(lang)} aria-current={section === "dictionary" ? "page" : undefined}>{t.nav.dictionary}</a>
+        <a href={url.works(lang)} aria-current={section === "works" ? "page" : undefined}>{t.nav.works}</a>
         <a href={url.sources(lang)} aria-current={section === "sources" ? "page" : undefined}>{t.nav.sources}</a>
         <a href={url.method(lang)} aria-current={section === "method" ? "page" : undefined}>{t.nav.method}</a>
       </nav>
@@ -115,7 +116,7 @@ const FOOT = {
   <footer class="foot">
     <p>
       {FOOT.note}
-      {" "}<a href={url.sources(lang)}>{t.nav.sources}</a> · <a href={url.method(lang)}>{t.nav.method}</a>
+      {" "}<a href={url.sources(lang)}>{t.nav.sources}</a> · <a href={url.method(lang)}>{t.nav.method}</a> · <button type="button" class="keyhelp" data-keyhelp>{({ it: "Scorciatoie da tastiera", es: "Atajos de teclado", en: "Keyboard shortcuts" })[lang]}</button>
     </p>
     <p class="foot-lic">
       {FOOT.code}<a href="https://www.gnu.org/licenses/agpl-3.0.html" rel="license">GNU AGPL-3.0</a>{FOOT.lic}
@@ -157,6 +158,6 @@ const FOOT = {
       }
     })();
   </script>
-  <script>import "../scripts/xlang"; import "../scripts/apuntes";</script>
+  <script>import "../scripts/xlang"; import "../scripts/apuntes"; import "../scripts/keys"; import { autoSync } from "../scripts/sync"; autoSync();</script>
 </body>
 </html>

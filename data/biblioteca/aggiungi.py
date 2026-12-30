@@ -23,8 +23,12 @@ ESCLUSI = {
     "C:armeastern": "armeno moderno e parziale (Genesi, Esodo, Vangeli)",
     "C:vulgate_hebps": "numerazione dichiarata KJV ma in realtà greca: i salmi sarebbero spostati",
     "C:itadio": "identica al 97% alla Diodati già presente (differenze solo ortografiche)",
-    "C:spaplatense": "pubblico dominio solo dal 1° gennaio 2027",
 }
+# Biblia Platense (Straubinger, †1956): pubblico dominio dal 1° gennaio 2027. Fino a quella data resta esclusa;
+# dal 1° gennaio basta eseguire questo script, poi fetch.py e build.py (la pubblicazione resta su richiesta).
+import datetime as _dt
+if _dt.date.today() < _dt.date(2027, 1, 1):
+    ESCLUSI["C:spaplatense"] = "pubblico dominio solo dal 1° gennaio 2027"
 # ISO 639-3 (eBible) -> codice usato dal sito (ISO 639-1 dove esiste)
 ISO = {"eng": "en", "fra": "fr", "deu": "de", "nld": "nl", "rus": "ru", "arb": "ar", "pes": "fa", "hin": "hi", "ben": "bn",
        "urd": "ur", "tam": "ta", "tel": "te", "kan": "kn", "mal": "ml", "mar": "mr", "guj": "gu", "pan": "pa", "ory": "or",

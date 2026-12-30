@@ -10,13 +10,14 @@ import StudyPage from "../../components/StudyPage.astro";
 import HarmonyPage from "../../components/HarmonyPage.astro";
 import DictPage from "../../components/DictPage.astro";
 import CanonsPage from "../../components/CanonsPage.astro";
+import WorksPage from "../../components/WorksPage.astro";
 import type { Lang } from "../../lib/data";
 import { LANGS, SLUG, T } from "../../lib/i18n";
 
-type Kind = "bible" | "search" | "manuscripts" | "lexicon" | "sources" | "method" | "study" | "harmony" | "dictionary" | "canons";
+type Kind = "bible" | "search" | "manuscripts" | "lexicon" | "sources" | "method" | "study" | "harmony" | "dictionary" | "canons" | "works";
 export function getStaticPaths() {
   return LANGS.flatMap((lang) =>
-    (["bible", "search", "manuscripts", "lexicon", "sources", "method", "study", "harmony", "dictionary", "canons"] as Kind[]).map((kind) => ({
+    (["bible", "search", "manuscripts", "lexicon", "sources", "method", "study", "harmony", "dictionary", "canons", "works"] as Kind[]).map((kind) => ({
       params: { lang, page: SLUG[lang][kind] },
       props: { kind },
     }))
@@ -38,4 +39,5 @@ const t = T[lang];
   {kind === "harmony" && <HarmonyPage lang={lang} />}
   {kind === "dictionary" && <DictPage lang={lang} />}
   {kind === "canons" && <CanonsPage lang={lang} />}
+  {kind === "works" && <WorksPage lang={lang} />}
 </Base>

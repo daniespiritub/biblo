@@ -21,6 +21,12 @@ const cfg = {
   credits: { heb: ["wlc", "tbesh", "bdb"].map((s) => srcText(sourceById(s).attribuzione, lang)).join(". "), grc: ["morphgnt", "tbesg"].map((s) => srcText(sourceById(s).attribuzione, lang)).join(". ") },
   // in inglese la glossa STEPBible è la glossa del lettore
   enGloss: { title: "Reference gloss (STEPBible)", note: "Short gloss from the Tyndale House lexicon (STEPBible.org, CC BY 4.0)." },
+  // dizionario di Strong e rese della KJV (numeri Strong della voce)
+  kjv: ({
+    it: { title: "Strong e King James Version", def: "Dizionario di Strong (1890)", kjvS: "Rese KJV secondo Strong", kjv: "Nella KJV", times: "{n} volte in {v} versetti", more: "e altre {n} rese", search: "Tutti i versetti della KJV con {s}", src: "Dizionario di James Strong (1890, pubblico dominio); conteggi sulla KJV di eBible.org (numeri Strong della fonte)." },
+    es: { title: "Strong y King James Version", def: "Diccionario de Strong (1890)", kjvS: "Traducciones KJV según Strong", kjv: "En la KJV", times: "{n} veces en {v} versículos", more: "y otras {n} traducciones", search: "Todos los versículos de la KJV con {s}", src: "Diccionario de James Strong (1890, dominio público); recuentos sobre la KJV de eBible.org (números Strong de la fuente)." },
+    en: { title: "Strong and King James Version", def: "Strong's dictionary (1890)", kjvS: "KJV renderings per Strong", kjv: "In the KJV", times: "{n} times in {v} verses", more: "and {n} other renderings", search: "All KJV verses with {s}", src: "James Strong's dictionary (1890, public domain); counts on the eBible.org KJV (the source's Strong's numbers)." },
+  })[lang],
 };
 const noJs = { it: "Questa scheda si costruisce nel browser: serve JavaScript. Il lemma si può cercare anche dalla pagina di ricerca.", es: "Esta ficha se construye en el navegador: hace falta JavaScript. El lema también se puede buscar desde la página de búsqueda.", en: "This entry is built in the browser: JavaScript is required. The lemma can also be looked up from the search page." }[lang];
 const notFound = { it: "Questo lemma non esiste nel lessico.", es: "Este lema no existe en el léxico.", en: "This lemma does not exist in the lexicon." }[lang];
@@ -112,6 +118,7 @@ const notFound = { it: "Questo lemma non esiste nel lessico.", es: "Este lema no
         <div class="panel"><h2>${esc(lx.enRef)}</h2>${e.en ? `<p class="g" lang="en">${esc(e.en.join("; "))}</p>` : `<p class="pending">${esc(lx.noEn)}</p>`}
           ${e.forma_en ? `<p class="small">${esc(lx.otherSpelling(e.forma_en))}</p>` : ""}<p class="small">${esc(lx.enRefNote)}</p></div>`}
       </section>
+      <section id="lm-strong" class="kjvbox" hidden></section>
       <h2>${esc(lx.forms)}</h2>
       <div class="scroll"><table class="forms"><thead><tr><th>${esc(lx.form)}</th><th>${esc(lx.analysis)}</th><th class="num">n</th></tr></thead><tbody>
         ${forms.map((f) => `<tr><td lang="${LG}" dir="${DIR}" class="${LG}">${esc(f.form)}</td><td>${esc(decode(f.code))}</td><td class="num">${f.n}</td></tr>`).join("")}
@@ -139,6 +146,36 @@ const notFound = { it: "Questo lemma non esiste nel lessico.", es: "Este lema no
     status.remove();
     root.insertAdjacentHTML("beforeend", h);
     if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    renderStrong(e);
+  }
+
+  // Strong (1890) e rese della KJV per i numeri Strong della voce
+  async function renderStrong(e: any) {
+    const box = document.getElementById("lm-strong");
+    const ids = [...new Set(((e.strong ?? []) as string[]).map((x) => (x.match(/^[HG]\d{4}/) ?? [""])[0]).filter(Boolean))];
+    if (!box || !ids.length) return;
+    const K = C.kjv;
+    const shards = await Promise.all(ids.map((s) => fetch(`/strong-dati/${s[0]}${Math.floor(Number(s.slice(1)) / 100)}.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))));
+    // testo già in HTML dalla pipeline (entità e solo <i>): si tolgono altri marcatori per sicurezza
+    const txt = (t: string) => String(t).replace(/<(?!\/?i>)[^>]*>/g, "").replace(/\{([HG]\d{4})\}/g, (_m, r) => `<a href="${C.lexicon}${r}/">${r}</a>`);
+    let h = `<h2>${esc(K.title)}</h2>`;
+    let any = false;
+    ids.forEach((sid, i) => {
+      const s = shards[i][sid];
+      if (!s) return;
+      any = true;
+      const def = [s.o, s.d, s.e].filter(Boolean).join(" ");
+      const search = `${C.search}#${new URLSearchParams({ ed: "eng-kjv", c: JSON.stringify([{ l: sid, ll: sid, f: {} }]) })}`;
+      h += `<div class="panel"><p class="meta"><strong>${esc(sid)}</strong>${s.w ? ` <span lang="${sid[0] === "H" ? "he" : "grc"}" class="${sid[0] === "H" ? "he" : "grc"}">${esc(s.w)}</span>` : ""}${s.x ? ` <span class="tr">${esc(s.x)}</span>` : ""}${s.p ? ` · ${esc(s.p)}` : ""}</p>
+        ${def ? `<p lang="en"><span class="small">${esc(K.def)}:</span> ${txt(def)}</p>` : ""}
+        ${s.k ? `<p lang="en"><span class="small">${esc(K.kjvS)}:</span> ${txt(s.k)}</p>` : ""}
+        ${s.n ? `<p><span class="small">${esc(K.kjv)}: ${esc(K.times.replace("{n}", s.n).replace("{v}", s.v))}</span><br>${(s.r ?? []).map(([w, n]: [string, number]) => `<span class="rend" lang="en"><b>${esc(w)}</b> ${n}</span>`).join(" ")}${s.rn > (s.r ?? []).length ? ` <span class="small">${esc(K.more.replace("{n}", s.rn - s.r.length))}</span>` : ""}</p>
+          <p><a class="searchlink" href="${esc(search)}">${esc(K.search.replace("{s}", sid))} →</a></p>` : ""}</div>`;
+    });
+    if (!any) return;
+    h += `<p class="small">${esc(K.src)}</p>`;
+    box.innerHTML = h;
+    box.hidden = false;
   }
 </script>
 
@@ -177,5 +214,9 @@ const notFound = { it: "Questo lemma non esiste nel lessico.", es: "Este lema no
   .lemma .refs a { font-family: var(--f-ui); font-size: .85rem; text-decoration: none; }
   .lemma .src { margin-top: 2rem; }
   .lemma .searchlink { font-family: var(--f-ui); font-weight: 600; text-decoration: none; display: inline-flex; min-height: 40px; align-items: center; }
+  .lemma .kjvbox { margin-top: 18px; }
+  .lemma .kjvbox .panel { margin-bottom: 10px; }
+  .lemma .kjvbox .panel p { margin: 0 0 8px; line-height: 1.55; max-width: 80ch; }
+  .lemma .kjvbox .rend { display: inline-block; font-size: .9rem; padding: 1px 8px; margin: 2px 2px 0 0; border-radius: 10px; background: var(--tint); }
   @media (max-width: 520px) { .lemma .dist li { grid-template-columns: 7.5rem 1fr 2.5rem; } }
 </style>

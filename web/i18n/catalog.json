@@ -134,7 +134,7 @@
    ]
   },
   "; each text keeps the license of its source. ·": {
-   "n": 1641,
+   "n": 1642,
    "where": [
     "/en/",
     "/en/bible/",
@@ -183,7 +183,7 @@
    ]
   },
   "A+": {
-   "n": 1641,
+   "n": 1642,
    "where": [
     "/en/",
     "/en/bible/",
@@ -397,6 +397,18 @@
     "lib/com-i18n.ts"
    ]
   },
+  "All KJV verses with this Strong's number": {
+   "n": 1,
+   "where": [
+    "i18n/extra.json"
+   ]
+  },
+  "All KJV verses with {0}": {
+   "n": 1,
+   "where": [
+    "components/LemmaClient.astro"
+   ]
+  },
   "All panels are already open.": {
    "n": 1419,
    "where": [
@@ -421,6 +433,13 @@
    "where": [
     "/en/search/",
     "lib/search-i18n.ts"
+   ]
+  },
+  "All works": {
+   "n": 2,
+   "where": [
+    "/en/works/",
+    "components/WorksPage.astro"
    ]
   },
   "Also count accents, capitals and old spelling": {
@@ -541,6 +560,14 @@
     "/en/bible/"
    ]
   },
+  "Ancient works": {
+   "n": 1646,
+   "where": [
+    "/en/",
+    "/en/bible/",
+    "/en/canons/"
+   ]
+  },
   "and": {
    "n": 1,
    "where": [
@@ -557,6 +584,12 @@
    "n": 1,
    "where": [
     "lib/study-i18n.ts"
+   ]
+  },
+  "and {n} other renderings": {
+   "n": 1,
+   "where": [
+    "components/LemmaClient.astro"
    ]
   },
   "Anglican": {
@@ -604,6 +637,12 @@
     "components/MethodPage.astro"
    ]
   },
+  "Apuntes": {
+   "n": 1,
+   "where": [
+    "scripts/keys.ts"
+   ]
+  },
   "Arabic": {
    "n": 1198,
    "where": [
@@ -620,6 +659,12 @@
    "n": 1,
    "where": [
     "lib/search-i18n.ts"
+   ]
+  },
+  "archive.org scans": {
+   "n": 1,
+   "where": [
+    "lib/srctext.ts"
    ]
   },
   "article": {
@@ -679,7 +724,7 @@
    ]
   },
   "A−": {
-   "n": 1641,
+   "n": 1642,
    "where": [
     "/en/",
     "/en/bible/",
@@ -708,6 +753,12 @@
    "n": 1,
    "where": [
     "lib/lex-i18n.ts"
+   ]
+  },
+  "backup": {
+   "n": 1,
+   "where": [
+    "scripts/sync.ts"
    ]
   },
   "Bangla": {
@@ -766,6 +817,12 @@
     "scripts/diff.ts"
    ]
   },
+  "Basemap of the place maps: Natural Earth coastlines, lakes and rivers at {n}:{n} million scale, clipped to the eastern Mediterranean and Near East and simplified. The map is drawn on the site, with no external map services.": {
+   "n": 1,
+   "where": [
+    "/en/sources/"
+   ]
+  },
   "bdb": {
    "n": 1,
    "where": [
@@ -798,7 +855,7 @@
    ]
   },
   "Bible": {
-   "n": 3143,
+   "n": 3144,
    "where": [
     "/en/",
     "/en/bible/",
@@ -844,7 +901,7 @@
    ]
   },
   "biblo": {
-   "n": 1641,
+   "n": 1642,
    "where": [
     "/en/",
     "/en/bible/",
@@ -864,7 +921,7 @@
    ]
   },
   "Biblo — From the source to today": {
-   "n": 1641,
+   "n": 1642,
    "where": [
     "/en/",
     "/en/bible/",
@@ -883,6 +940,12 @@
    "where": [
     "/en/bible/",
     "/en/method/"
+   ]
+  },
+  "body of water": {
+   "n": 1,
+   "where": [
+    "pages/[lang]/[page]/[book]/[chapter].astro"
    ]
   },
   "Bold (Ctrl+B)": {
@@ -946,6 +1009,12 @@
     "components/MethodPage.astro"
    ]
   },
+  "Brown": {
+   "n": 1,
+   "where": [
+    "lib/study-i18n.ts"
+   ]
+  },
   "Brown–Driver–Briggs, Hebrew and English Lexicon ({n}, public domain), Open Scriptures transcription (CC BY {n}.{n}). Entry status:": {
    "n": 1,
    "where": [
@@ -989,6 +1058,12 @@
    "n": 1,
    "where": [
     "/en/sources/"
+   ]
+  },
+  "calendar of": {
+   "n": 1,
+   "where": [
+    "lib/srctext.ts"
    ]
   },
   "Cancel": {
@@ -1097,6 +1172,12 @@
    ]
   },
   "catalogue consulted on {n}/{n}/{n} (SHA-{n} recorded)": {
+   "n": 2,
+   "where": [
+    "/en/sources/"
+   ]
+  },
+  "Catalogue of the places named in the Bible, with the verses where they appear, the possible modern identifications and scholars' confidence in each (data gathered from over seventy sources: commentaries, dictionaries, atlases). The map shows the most likely identification and its confidence; uncertain identifications are marked as such.": {
    "n": 1,
    "where": [
     "/en/sources/"
@@ -1122,13 +1203,19 @@
    ]
   },
   "CC BY {n}.{n}": {
-   "n": 2648,
+   "n": 2649,
    "where": [
     "/en/bible/",
     "/en/sources/"
    ]
   },
   "CC BY {n}.{n} (BDB text: public domain)": {
+   "n": 1,
+   "where": [
+    "/en/sources/"
+   ]
+  },
+  "CC BY {n}.{n} (Strong's text: public domain)": {
    "n": 1,
    "where": [
     "/en/sources/"
@@ -1282,7 +1369,20 @@
     "/en/bible/"
    ]
   },
-  "Choose a plan: the chapters are spread evenly over the days. Your progress stays on this device.": {
+  "Choose a file inside your Google Drive, Dropbox or OneDrive folder on this computer: Biblo saves your notes, highlights, notebook, Apuntes and layouts in it, and reads it again when it opens. On another computer, choose the same file. No server: the file is yours.": {
+   "n": 2,
+   "where": [
+    "/en/study/",
+    "lib/study-i18n.ts"
+   ]
+  },
+  "Choose a plan. The M'Cheyne plan follows his {n} calendar (Old Testament once, New Testament and Psalms twice); in the others the chapters are spread evenly over the days. Your progress stays on this device.": {
+   "n": 1,
+   "where": [
+    "lib/study-i18n.ts"
+   ]
+  },
+  "Choose or create the file…": {
    "n": 1,
    "where": [
     "lib/study-i18n.ts"
@@ -1337,7 +1437,7 @@
    ]
   },
   "Close": {
-   "n": 1193,
+   "n": 1194,
    "where": [
     "/en/bible/",
     "/en/harmony/",
@@ -1442,6 +1542,12 @@
     "scripts/desk.ts"
    ]
   },
+  "Command palette (desk)": {
+   "n": 1,
+   "where": [
+    "scripts/keys.ts"
+   ]
+  },
   "Commentaries": {
    "n": 1,
    "where": [
@@ -1493,7 +1599,7 @@
    ]
   },
   "commit of {n}/{n}/{n} (pinned)": {
-   "n": 1,
+   "n": 3,
    "where": [
     "/en/sources/"
    ]
@@ -1571,6 +1677,12 @@
     "lib/morph.ts"
    ]
   },
+  "consulted on {n}/{n}/{n}": {
+   "n": 1,
+   "where": [
+    "/en/sources/"
+   ]
+  },
   "consulted on {n}/{n}/{n} through the public API": {
    "n": 1,
    "where": [
@@ -1578,9 +1690,10 @@
    ]
   },
   "Contents": {
-   "n": 131,
+   "n": 134,
    "where": [
     "/en/manuscripts/",
+    "/en/works/",
     "components/ManuscriptPage.astro"
    ]
   },
@@ -1838,7 +1951,7 @@
    ]
   },
   "Date": {
-   "n": 167,
+   "n": 175,
    "where": [
     "/en/sources/",
     "components/SourcesPage.astro",
@@ -2030,6 +2143,12 @@
     "lib/morph.ts"
    ]
   },
+  "Details on OpenBible.info": {
+   "n": 1,
+   "where": [
+    "pages/[lang]/[page]/[book]/[chapter].astro"
+   ]
+  },
   "determined": {
    "n": 1,
    "where": [
@@ -2087,7 +2206,7 @@
    ]
   },
   "Dictionary": {
-   "n": 3065,
+   "n": 3066,
    "where": [
     "/en/",
     "/en/bible/",
@@ -2123,6 +2242,12 @@
    "n": 1,
    "where": [
     "scripts/diff.ts"
+   ]
+  },
+  "digital edition:": {
+   "n": 1,
+   "where": [
+    "lib/srctext.ts"
    ]
   },
   "digital table": {
@@ -2231,7 +2356,7 @@
    ]
   },
   "Downloaded version": {
-   "n": 166,
+   "n": 174,
    "where": [
     "/en/sources/",
     "components/SourcesPage.astro"
@@ -2260,6 +2385,12 @@
    "where": [
     "/en/search/",
     "lib/search-i18n.ts"
+   ]
+  },
+  "E.g. John {n}:{n} · Psalm {n}": {
+   "n": 1,
+   "where": [
+    "scripts/keys.ts"
    ]
   },
   "Each condition describes one word. With several conditions the verse must contain all of them. Leave empty whatever you don't need: for example, just \"tense: aorist\" and \"voice: passive\" finds every aorist passive.": {
@@ -2326,6 +2457,12 @@
     "/en/bible/"
    ]
   },
+  "edginet.org data": {
+   "n": 1,
+   "where": [
+    "lib/srctext.ts"
+   ]
+  },
   "Edition": {
    "n": 5,
    "where": [
@@ -2388,6 +2525,12 @@
     "lib/i18n.ts"
    ]
   },
+  "electronic text:": {
+   "n": 1,
+   "where": [
+    "lib/srctext.ts"
+   ]
+  },
   "Electronic transcriptions of {n} Greek witnesses of the New Testament dated up to about the {n}th century (papyri, majuscule codices, ostraca), edited by Alan Bunning (Center for New Testament Restoration). They record visible, damaged and missing letters, words supplied by the transcriber, scribal corrections and nomina sacra. The supplied parts are reconstructions, not text legible on the manuscript.": {
    "n": 1,
    "where": [
@@ -2400,6 +2543,12 @@
     "layouts/Base.astro",
     "lib/i18n.ts",
     "pages/index.astro"
+   ]
+  },
+  "En inglés · King James Version": {
+   "n": 1,
+   "where": [
+    "pages/[lang]/[page]/[book]/[chapter].astro"
    ]
   },
   "en.wikisource.org (Book of Common Prayer, {n}) ↗": {
@@ -2544,7 +2693,7 @@
    ]
   },
   "Every text shows its source and license; nothing is generated automatically.": {
-   "n": 1642,
+   "n": 1643,
    "where": [
     "/en/",
     "/en/bible/",
@@ -2696,6 +2845,12 @@
    "n": 1,
    "where": [
     "scripts/translate.ts"
+   ]
+  },
+  "extracted on {n}/{n}/{n} from the archive.org scans": {
+   "n": 1,
+   "where": [
+    "/en/sources/"
    ]
   },
   "Ezekiel": {
@@ -3017,7 +3172,7 @@
    ]
   },
   "GNU AGPL-{n}.{n}": {
-   "n": 1641,
+   "n": 1642,
    "where": [
     "/en/",
     "/en/bible/",
@@ -3028,6 +3183,12 @@
    "n": 1,
    "where": [
     "scripts/desk.ts"
+   ]
+  },
+  "Go to a passage": {
+   "n": 1,
+   "where": [
+    "scripts/keys.ts"
    ]
   },
   "Go to… (e.g. John {n}:{n})": {
@@ -3173,6 +3334,12 @@
     "/en/bible/"
    ]
   },
+  "Grey": {
+   "n": 1,
+   "where": [
+    "lib/study-i18n.ts"
+   ]
+  },
   "Groups (main editions and library)": {
    "n": 1,
    "where": [
@@ -3230,7 +3397,7 @@
    ]
   },
   "Harmony": {
-   "n": 1643,
+   "n": 1644,
    "where": [
     "/en/",
     "/en/bible/",
@@ -3353,10 +3520,22 @@
     "scripts/desk.ts"
    ]
   },
+  "Highlight the selected words": {
+   "n": 1,
+   "where": [
+    "lib/study-i18n.ts"
+   ]
+  },
   "Highlight what changes": {
    "n": 1419,
    "where": [
     "/en/bible/"
+   ]
+  },
+  "Highlighted words": {
+   "n": 1,
+   "where": [
+    "lib/study-i18n.ts"
    ]
   },
   "Highlights": {
@@ -3572,10 +3751,30 @@
     "/en/bible/"
    ]
   },
+  "In English · King James Version": {
+   "n": 1256,
+   "where": [
+    "/en/bible/",
+    "pages/[lang]/[page]/[book]/[chapter].astro"
+   ]
+  },
+  "In inglese · King James Version": {
+   "n": 1,
+   "where": [
+    "pages/[lang]/[page]/[book]/[chapter].astro"
+   ]
+  },
   "In other sources:": {
    "n": 1,
    "where": [
     "lib/search-i18n.ts"
+   ]
+  },
+  "In Spanish · Reina-Valera": {
+   "n": 1190,
+   "where": [
+    "/en/bible/",
+    "pages/[lang]/[page]/[book]/[chapter].astro"
    ]
   },
   "In the chapter: {0}": {
@@ -3590,6 +3789,12 @@
     "/en/bible/"
    ]
   },
+  "In the KJV": {
+   "n": 1,
+   "where": [
+    "components/LemmaClient.astro"
+   ]
+  },
   "in the Leningrad Codex (WLC)": {
    "n": 1190,
    "where": [
@@ -3601,6 +3806,12 @@
    "n": 80,
    "where": [
     "/en/bible/"
+   ]
+  },
+  "In the reader": {
+   "n": 1,
+   "where": [
+    "scripts/keys.ts"
    ]
   },
   "in the SBLGNT": {
@@ -3822,6 +4033,12 @@
     "/en/bible/"
    ]
   },
+  "island": {
+   "n": 1,
+   "where": [
+    "pages/[lang]/[page]/[book]/[chapter].astro"
+   ]
+  },
   "ISV NT": {
    "n": 261,
    "where": [
@@ -3873,6 +4090,18 @@
    "where": [
     "/en/bible/",
     "/en/manuscripts/"
+   ]
+  },
+  "James Strong's dictionary ({n}, public domain) · counts on the eBible.org KJV": {
+   "n": 1,
+   "where": [
+    "i18n/extra.json"
+   ]
+  },
+  "James Strong's dictionary ({n}, public domain); counts on the eBible.org KJV (the source's Strong's numbers).": {
+   "n": 1,
+   "where": [
+    "components/LemmaClient.astro"
    ]
   },
   "James {n}": {
@@ -4134,6 +4363,14 @@
     "components/CanonsPage.astro"
    ]
   },
+  "Keyboard shortcuts": {
+   "n": 1643,
+   "where": [
+    "/en/",
+    "/en/bible/",
+    "/en/canons/"
+   ]
+  },
   "Kikuyu": {
    "n": 1198,
    "where": [
@@ -4144,6 +4381,12 @@
    "n": 2,
    "where": [
     "/en/canons/"
+   ]
+  },
+  "KJV renderings per Strong": {
+   "n": 1,
+   "where": [
+    "components/LemmaClient.astro"
    ]
   },
   "KJV·th": {
@@ -4199,7 +4442,7 @@
    ]
   },
   "Language": {
-   "n": 1644,
+   "n": 1645,
    "where": [
     "/en/",
     "/en/bible/",
@@ -4212,10 +4455,22 @@
     "lib/srctext.ts"
    ]
   },
+  "Larger / smaller text": {
+   "n": 1,
+   "where": [
+    "scripts/keys.ts"
+   ]
+  },
   "Larger text": {
    "n": 1,
    "where": [
     "scripts/desk.ts"
+   ]
+  },
+  "Last sync: {0}": {
+   "n": 1,
+   "where": [
+    "lib/study-i18n.ts"
    ]
   },
   "late": {
@@ -4383,7 +4638,7 @@
    ]
   },
   "Lexicon": {
-   "n": 1643,
+   "n": 1644,
    "where": [
     "/en/",
     "/en/bible/",
@@ -4415,9 +4670,16 @@
     "components/MethodPage.astro"
    ]
   },
-  "LibriVox recording, public domain": {
-   "n": 1,
+  "LibriVox": {
+   "n": 1254,
    "where": [
+    "/en/bible/"
+   ]
+  },
+  "LibriVox recording, public domain": {
+   "n": 2444,
+   "where": [
+    "/en/bible/",
     "pages/[lang]/[page]/[book]/[chapter].astro"
    ]
   },
@@ -4428,7 +4690,7 @@
    ]
   },
   "License": {
-   "n": 168,
+   "n": 176,
    "where": [
     "/en/sources/",
     "components/SourcesPage.astro",
@@ -4468,7 +4730,7 @@
    ]
   },
   "License verified at the source": {
-   "n": 90,
+   "n": 98,
    "where": [
     "/en/sources/",
     "lib/i18n.ts"
@@ -4478,6 +4740,12 @@
    "n": 1,
    "where": [
     "lib/study-i18n.ts"
+   ]
+  },
+  "likely": {
+   "n": 1,
+   "where": [
+    "pages/[lang]/[page]/[book]/[chapter].astro"
    ]
   },
   "line above the final letter: marks a ν omitted at the end of the line": {
@@ -4601,13 +4869,26 @@
    ]
   },
   "Listen": {
-   "n": 2,
+   "n": 1256,
    "where": [
+    "/en/bible/",
     "pages/[lang]/[page]/[book]/[chapter].astro",
     "scripts/desk.ts"
    ]
   },
+  "Listen / pause": {
+   "n": 1,
+   "where": [
+    "scripts/keys.ts"
+   ]
+  },
   "Listen to the chapter in Spanish (Reina-Valera)": {
+   "n": 1,
+   "where": [
+    "pages/[lang]/[page]/[book]/[chapter].astro"
+   ]
+  },
+  "Loading the map…": {
    "n": 1,
    "where": [
     "pages/[lang]/[page]/[book]/[chapter].astro"
@@ -4634,11 +4915,11 @@
    ]
   },
   "Loading…": {
-   "n": 3,
+   "n": 1194,
    "where": [
-    "lib/com-i18n.ts",
-    "lib/study-i18n.ts",
-    "pages/[lang]/[page]/[book]/[chapter].astro"
+    "/en/bible/",
+    "/en/works/",
+    "components/WorksPage.astro"
    ]
   },
   "Luke": {
@@ -4698,6 +4979,12 @@
     "/en/bible/",
     "/en/canons/",
     "/en/method/"
+   ]
+  },
+  "M'Cheyne ({n}): the Bible in a year, {n} readings a day": {
+   "n": 1,
+   "where": [
+    "lib/study-i18n.ts"
    ]
   },
   "M?": {
@@ -4793,7 +5080,7 @@
    ]
   },
   "Make text larger": {
-   "n": 1642,
+   "n": 1643,
    "where": [
     "/en/",
     "/en/bible/",
@@ -4801,7 +5088,7 @@
    ]
   },
   "Make text smaller": {
-   "n": 1642,
+   "n": 1643,
    "where": [
     "/en/",
     "/en/bible/",
@@ -4858,7 +5145,7 @@
    ]
   },
   "Manuscripts": {
-   "n": 3061,
+   "n": 3062,
    "where": [
     "/en/",
     "/en/bible/",
@@ -4871,10 +5158,23 @@
     "lib/i18n.ts"
    ]
   },
+  "Map": {
+   "n": 853,
+   "where": [
+    "/en/bible/",
+    "pages/[lang]/[page]/[book]/[chapter].astro"
+   ]
+  },
   "map": {
    "n": 1,
    "where": [
     "scripts/images.ts"
+   ]
+  },
+  "Map not available.": {
+   "n": 1,
+   "where": [
+    "pages/[lang]/[page]/[book]/[chapter].astro"
    ]
   },
   "Marathi": {
@@ -5071,7 +5371,7 @@
    ]
   },
   "Method": {
-   "n": 3285,
+   "n": 3287,
    "where": [
     "/en/",
     "/en/bible/",
@@ -5254,6 +5554,12 @@
     "/en/bible/"
    ]
   },
+  "mountain": {
+   "n": 1,
+   "where": [
+    "pages/[lang]/[page]/[book]/[chapter].astro"
+   ]
+  },
   "Move down": {
    "n": 1,
    "where": [
@@ -5292,7 +5598,7 @@
    ]
   },
   "My study": {
-   "n": 1646,
+   "n": 1647,
    "where": [
     "/en/",
     "/en/bible/",
@@ -5473,12 +5779,25 @@
     "/en/sources/"
    ]
   },
+  "Next / previous verse (study space)": {
+   "n": 1,
+   "where": [
+    "scripts/keys.ts"
+   ]
+  },
   "Next chapter": {
    "n": 1420,
    "where": [
     "/en/bible/",
     "lib/i18n.ts",
     "scripts/desk.ts"
+   ]
+  },
+  "Next ›": {
+   "n": 3,
+   "where": [
+    "/en/works/",
+    "components/WorksPage.astro"
    ]
   },
   "No biblical text, quotation or reference is generated automatically.": {
@@ -5516,6 +5835,12 @@
    "n": 1419,
    "where": [
     "/en/bible/"
+   ]
+  },
+  "No data for this number.": {
+   "n": 1,
+   "where": [
+    "i18n/extra.json"
    ]
   },
   "No definition: the STEPBible lexicon definitions for Hebrew derive from the Online Bible's Abridged BDB, which requires separate permission. We show only the form, transliteration and gloss, created by Tyndale House (CC BY {n}.{n}).": {
@@ -5755,6 +6080,12 @@
    "n": 1,
    "where": [
     "scripts/images.ts"
+   ]
+  },
+  "note": {
+   "n": 1,
+   "where": [
+    "components/WorksPage.astro"
    ]
   },
   "Note": {
@@ -6234,6 +6565,12 @@
     "lib/eusebio.ts"
    ]
   },
+  "Open the lexicon entry": {
+   "n": 1,
+   "where": [
+    "i18n/extra.json"
+   ]
+  },
   "Open the study desk": {
    "n": 1,
    "where": [
@@ -6253,6 +6590,18 @@
    ]
   },
   "Orange": {
+   "n": 1,
+   "where": [
+    "lib/study-i18n.ts"
+   ]
+  },
+  "Order of George Townsend": {
+   "n": 1,
+   "where": [
+    "lib/srctext.ts"
+   ]
+  },
+  "Order of George Townsend, “The Old Testament / The New Testament arranged in historical and chronological order” ({n}th edition, {n}–{n}, public domain), based on John Lightfoot's chronology; divided into {n} days by Biblo. It is the traditional chronology of that time: present-day scholarship dates some books and events differently.": {
    "n": 1,
    "where": [
     "lib/study-i18n.ts"
@@ -6381,6 +6730,12 @@
     "/en/bible/"
    ]
   },
+  "Passage not recognized": {
+   "n": 1,
+   "where": [
+    "scripts/keys.ts"
+   ]
+  },
   "passages found in only one Gospel": {
    "n": 1,
    "where": [
@@ -6415,6 +6770,12 @@
    "n": 1,
    "where": [
     "lib/study-i18n.ts"
+   ]
+  },
+  "people": {
+   "n": 1,
+   "where": [
+    "pages/[lang]/[page]/[book]/[chapter].astro"
    ]
   },
   "perfect": {
@@ -6540,6 +6901,13 @@
     "/en/bible/"
    ]
   },
+  "Places named in this chapter": {
+   "n": 1705,
+   "where": [
+    "/en/bible/",
+    "pages/[lang]/[page]/[book]/[chapter].astro"
+   ]
+  },
   "Plan": {
    "n": 1,
    "where": [
@@ -6580,6 +6948,13 @@
    "n": 1,
    "where": [
     "/en/canons/"
+   ]
+  },
+  "Positions and scholarly confidence: OpenBible.info (CC BY {n}.{n}). Basemap: Natural Earth (public domain). Names in English, as in the source.": {
+   "n": 853,
+   "where": [
+    "/en/bible/",
+    "pages/[lang]/[page]/[book]/[chapter].astro"
    ]
   },
   "Prayer of Manasseh": {
@@ -6640,6 +7015,12 @@
     "components/BibleIndex.astro"
    ]
   },
+  "Previous / next chapter": {
+   "n": 1,
+   "where": [
+    "scripts/keys.ts"
+   ]
+  },
   "Previous chapter": {
    "n": 1420,
    "where": [
@@ -6649,7 +7030,7 @@
    ]
   },
   "Principale": {
-   "n": 1641,
+   "n": 1642,
    "where": [
     "/en/",
     "/en/bible/",
@@ -6781,7 +7162,7 @@
    ]
   },
   "Public domain": {
-   "n": 1211,
+   "n": 1215,
    "where": [
     "/en/bible/",
     "/en/sources/",
@@ -6792,6 +7173,12 @@
    "n": 1,
    "where": [
     "lib/srctext.ts"
+   ]
+  },
+  "Public domain (calendar of {n}); edginet.org data: CC{n}": {
+   "n": 1,
+   "where": [
+    "/en/sources/"
    ]
   },
   "Public domain (CC{n}, eBible.org)": {
@@ -7216,8 +7603,9 @@
    ]
   },
   "Public domain (LibriVox recordings)": {
-   "n": 1,
+   "n": 1256,
    "where": [
+    "/en/bible/",
     "/en/sources/"
    ]
   },
@@ -7379,6 +7767,13 @@
     "/en/bible/"
    ]
   },
+  "Public-domain ancient texts useful for the history of the Bible, to read and search here. The texts are in English, in the translation shown.": {
+   "n": 3,
+   "where": [
+    "/en/works/",
+    "components/WorksPage.astro"
+   ]
+  },
   "publishers' statement, as reported by": {
    "n": 1,
    "where": [
@@ -7428,11 +7823,24 @@
     "/en/dictionary/"
    ]
   },
+  "R. M. M'Cheyne's calendar ({n}, public domain) · references: edginet.org (CC{n})": {
+   "n": 1,
+   "where": [
+    "lib/study-i18n.ts"
+   ]
+  },
   "read": {
    "n": 16,
    "where": [
     "/en/canons/",
     "components/CanonsPage.astro"
+   ]
+  },
+  "Read": {
+   "n": 2,
+   "where": [
+    "/en/works/",
+    "components/WorksPage.astro"
    ]
   },
   "read by": {
@@ -7516,6 +7924,12 @@
     "lib/study-i18n.ts"
    ]
   },
+  "Readings of the King James Version recorded by LibriVox volunteers and kept on the Internet Archive. LibriVox recordings are dedicated to the public domain (in the United States; elsewhere LibriVox asks you to check). Some recordings cover several chapters or a whole book in one file; where there are several readings of the same chapter, the most precise one is chosen.": {
+   "n": 1,
+   "where": [
+    "/en/sources/"
+   ]
+  },
   "Readings of the Reina-Valera recorded by LibriVox volunteers and preserved on Internet Archive. LibriVox recordings are dedicated to the public domain (in the United States; elsewhere LibriVox advises checking). The text read is declared as the Reina-Valera «Antigua» (BibleGateway RVA) or {n}: spot-checked against our RV{n}, it matches except for capitalisation. Some recordings cover several chapters or a whole book in a single file.": {
    "n": 1,
    "where": [
@@ -7548,6 +7962,12 @@
     "/en/sources/"
    ]
   },
+  "Red": {
+   "n": 1,
+   "where": [
+    "lib/study-i18n.ts"
+   ]
+  },
   "Reference": {
    "n": 1,
    "where": [
@@ -7573,6 +7993,13 @@
     "/en/scheda-lessico/"
    ]
   },
+  "Reference work": {
+   "n": 2,
+   "where": [
+    "/en/sources/",
+    "lib/i18n.ts"
+   ]
+  },
   "References follow the standard grid; where the manuscript numbers differently, its own number is in parentheses.": {
    "n": 121,
    "where": [
@@ -7590,6 +8017,12 @@
    "n": 1,
    "where": [
     "/en/canons/"
+   ]
+  },
+  "region": {
+   "n": 1,
+   "where": [
+    "pages/[lang]/[page]/[book]/[chapter].astro"
    ]
   },
   "regular expression": {
@@ -7656,6 +8089,12 @@
     "lib/study-i18n.ts"
    ]
   },
+  "Remove the highlight from the words": {
+   "n": 1,
+   "where": [
+    "lib/study-i18n.ts"
+   ]
+  },
   "Rename the notebook": {
    "n": 1,
    "where": [
@@ -7677,7 +8116,7 @@
    ]
   },
   "Required attribution": {
-   "n": 166,
+   "n": 174,
    "where": [
     "/en/sources/",
     "components/SourcesPage.astro"
@@ -7807,6 +8246,18 @@
    "n": 1,
    "where": [
     "/en/bible/"
+   ]
+  },
+  "river": {
+   "n": 1,
+   "where": [
+    "pages/[lang]/[page]/[book]/[chapter].astro"
+   ]
+  },
+  "Robert Murray M'Cheyne's yearly reading plan ({n}, public domain): four readings a day, the Old Testament once and the New Testament and Psalms twice. References from Ben Edgington's server (edginet.org), spot-checked against the {n} reprint (Bonar, “Memoir and Remains”).": {
+   "n": 1,
+   "where": [
+    "/en/sources/"
    ]
   },
   "Robinson–Pierpont ({n}), Byzantine text": {
@@ -8244,8 +8695,14 @@
     "/en/method/"
    ]
   },
+  "sea or lake": {
+   "n": 1,
+   "where": [
+    "pages/[lang]/[page]/[book]/[chapter].astro"
+   ]
+  },
   "Search": {
-   "n": 1645,
+   "n": 1647,
    "where": [
     "/en/",
     "/en/bible/",
@@ -8317,6 +8774,13 @@
     "lib/search-i18n.ts"
    ]
   },
+  "Search this work": {
+   "n": 4,
+   "where": [
+    "/en/works/",
+    "components/WorksPage.astro"
+   ]
+  },
   "Search: Jerusalem, Nazareth, Codex Sinaiticus…": {
    "n": 1,
    "where": [
@@ -8333,6 +8797,13 @@
    "n": 1,
    "where": [
     "scripts/images.ts"
+   ]
+  },
+  "Searching… ({0}%)": {
+   "n": 2,
+   "where": [
+    "/en/works/",
+    "components/WorksPage.astro"
    ]
   },
   "Secondary source": {
@@ -8445,6 +8916,12 @@
     "pages/[lang]/[page]/[book]/[chapter].astro"
    ]
   },
+  "secure identification": {
+   "n": 1,
+   "where": [
+    "pages/[lang]/[page]/[book]/[chapter].astro"
+   ]
+  },
   "see the author's license": {
    "n": 1,
    "where": [
@@ -8491,6 +8968,12 @@
    "n": 1198,
    "where": [
     "/en/bible/"
+   ]
+  },
+  "settlement": {
+   "n": 1,
+   "where": [
+    "pages/[lang]/[page]/[book]/[chapter].astro"
    ]
   },
   "Share-alike licence: data derived from the transcriptions must be redistributed under the same licence and with attribution to Alan Bunning and the CNTR.": {
@@ -8601,7 +9084,7 @@
    ]
   },
   "Site code:": {
-   "n": 1642,
+   "n": 1643,
    "where": [
     "/en/",
     "/en/bible/",
@@ -8609,7 +9092,7 @@
    ]
   },
   "Skip to content": {
-   "n": 1642,
+   "n": 1643,
    "where": [
     "/en/",
     "/en/bible/",
@@ -8689,7 +9172,7 @@
    ]
   },
   "Source code": {
-   "n": 1642,
+   "n": 1643,
    "where": [
     "/en/",
     "/en/bible/",
@@ -8697,7 +9180,7 @@
    ]
   },
   "Source website": {
-   "n": 166,
+   "n": 174,
    "where": [
     "/en/sources/",
     "components/SourcesPage.astro"
@@ -8717,7 +9200,7 @@
    ]
   },
   "Sources and licenses": {
-   "n": 3286,
+   "n": 3288,
    "where": [
     "/en/",
     "/en/bible/",
@@ -8790,6 +9273,12 @@
     "components/BibleIndex.astro"
    ]
   },
+  "Stop syncing": {
+   "n": 1,
+   "where": [
+    "lib/study-i18n.ts"
+   ]
+  },
   "Stop the plan": {
    "n": 1,
    "where": [
@@ -8809,6 +9298,24 @@
     "components/BibleIndex.astro"
    ]
   },
+  "Strong ({n})": {
+   "n": 1,
+   "where": [
+    "i18n/extra.json"
+   ]
+  },
+  "Strong and King James Version": {
+   "n": 1,
+   "where": [
+    "components/LemmaClient.astro"
+   ]
+  },
+  "Strong's dictionary ({n})": {
+   "n": 1,
+   "where": [
+    "components/LemmaClient.astro"
+   ]
+  },
   "Strong's number": {
    "n": 1190,
    "where": [
@@ -8816,17 +9323,23 @@
     "lib/lex-i18n.ts"
    ]
   },
-  "study": {
-   "n": 2,
+  "Strong's text:": {
+   "n": 1,
    "where": [
-    "components/StudyPage.astro",
+    "lib/srctext.ts"
+   ]
+  },
+  "study": {
+   "n": 1,
+   "where": [
     "lib/i18n.ts"
    ]
   },
   "Study space": {
-   "n": 1419,
+   "n": 1420,
    "where": [
-    "/en/bible/"
+    "/en/bible/",
+    "scripts/keys.ts"
    ]
   },
   "Subheading": {
@@ -8860,7 +9373,7 @@
    ]
   },
   "Supporting data": {
-   "n": 13,
+   "n": 20,
    "where": [
     "/en/sources/",
     "lib/i18n.ts"
@@ -8904,10 +9417,35 @@
     "lib/srctext.ts"
    ]
   },
+  "SWORD module version {n}.{n}": {
+   "n": 1,
+   "where": [
+    "/en/sources/"
+   ]
+  },
   "SWORD module {n}.{n} ({n}), text c. {n}": {
    "n": 1,
    "where": [
     "/en/sources/"
+   ]
+  },
+  "Sync now": {
+   "n": 1,
+   "where": [
+    "lib/study-i18n.ts"
+   ]
+  },
+  "Sync with a file": {
+   "n": 2,
+   "where": [
+    "/en/study/",
+    "lib/study-i18n.ts"
+   ]
+  },
+  "Synced ({0} items merged).": {
+   "n": 1,
+   "where": [
+    "lib/study-i18n.ts"
    ]
   },
   "Synod of Jerusalem (Confession of Dositheus), Question III": {
@@ -9001,6 +9539,13 @@
     "lib/study-i18n.ts"
    ]
   },
+  "text in English": {
+   "n": 2,
+   "where": [
+    "/en/works/",
+    "components/WorksPage.astro"
+   ]
+  },
   "Text not available in this edition: open the passage to read it.": {
    "n": 1,
    "where": [
@@ -9021,7 +9566,7 @@
    ]
   },
   "Text size": {
-   "n": 1642,
+   "n": 1643,
    "where": [
     "/en/",
     "/en/bible/",
@@ -9078,6 +9623,12 @@
     "/en/canons/"
    ]
   },
+  "The browser asks for permission: press “Sync now”.": {
+   "n": 1,
+   "where": [
+    "lib/study-i18n.ts"
+   ]
+  },
   "The browser is downloading the translation model…": {
    "n": 1,
    "where": [
@@ -9123,6 +9674,18 @@
     "pages/[lang]/[page]/[book]/[chapter].astro"
    ]
   },
+  "The file contains chapters {n}–{n}: this chapter may come later in the recording. · {n}:{n} · read by": {
+   "n": 973,
+   "where": [
+    "/en/bible/"
+   ]
+  },
+  "The file could not be read or written.": {
+   "n": 1,
+   "where": [
+    "lib/study-i18n.ts"
+   ]
+  },
   "The full transcription of this manuscript can be read chapter by chapter in the reader (the “ms” button next to each verse).": {
    "n": 11,
    "where": [
@@ -9130,10 +9693,22 @@
     "components/ManuscriptPage.astro"
    ]
   },
+  "The Greek dictionary of James Strong's concordance ({n}, public domain), in Ulrik Petersen's XML edition based on Michael Grier's electronic text, with nothing added. It explains the Strong's numbers of the King James Version.": {
+   "n": 1,
+   "where": [
+    "/en/sources/"
+   ]
+  },
   "The Greek Old Testament of the Seventy in the text circulated by the Greek Orthodox Church, digitised by Orthodox Media Network (Mount Athos). The underlying printed edition is not stated. Note from the distributor, to be reproduced as a condition of use: «We welcome anyone that would like to publicly share our work with the only condition to publish the present text as a minimum respect to our mission.» — Orthodox Media Network, «A Voice from the Heart of Mount Athos to the World».": {
    "n": 1101,
    "where": [
     "/en/bible/",
+    "/en/sources/"
+   ]
+  },
+  "The Hebrew and Aramaic dictionary of James Strong's concordance ({n}, public domain), in the corrected version of the Open Scriptures Hebrew Bible: only Strong's own fields (origin, meaning, KJV renderings). It explains the Strong's numbers of the King James Version.": {
+   "n": 1,
+   "where": [
     "/en/sources/"
    ]
   },
@@ -9244,6 +9819,13 @@
     "components/MethodPage.astro"
    ]
   },
+  "The text could not be loaded.": {
+   "n": 2,
+   "where": [
+    "/en/works/",
+    "components/WorksPage.astro"
+   ]
+  },
   "The text could not be loaded. Please try again.": {
    "n": 1,
    "where": [
@@ -9282,6 +9864,12 @@
     "components/BibleIndex.astro"
    ]
   },
+  "The works of Flavius Josephus ({n}st century AD): Antiquities of the Jews, The Jewish War, Life and Against Apion, in William Whiston's English translation ({n}, public domain), with his notes. Text of the Christian Classics Ethereal Library distributed as a SWORD module by the CrossWire Bible Society. Bible references lead to the reader.": {
+   "n": 1,
+   "where": [
+    "/en/sources/"
+   ]
+  },
   "The {n} books shared by the Jewish and Christian Bibles, in the order of the Protestant editions, followed by the books found in the Septuagint and the Vulgate.": {
    "n": 2,
    "where": [
@@ -9308,8 +9896,14 @@
     "scripts/desk.ts"
    ]
   },
+  "Theme (light, sepia, dark)": {
+   "n": 1,
+   "where": [
+    "scripts/keys.ts"
+   ]
+  },
   "Theme: light, sepia, dark": {
-   "n": 3283,
+   "n": 3285,
    "where": [
     "/en/",
     "/en/bible/",
@@ -9334,6 +9928,12 @@
     "lib/i18n.ts"
    ]
   },
+  "This browser cannot sync with a file: use “Export” and “Import” (the exported file contains everything, including Apuntes and layouts).": {
+   "n": 1,
+   "where": [
+    "lib/study-i18n.ts"
+   ]
+  },
   "This chapter appears only in some library editions (Septuagint, Vulgate and others): the site's main editions do not contain it.": {
    "n": 231,
    "where": [
@@ -9345,6 +9945,12 @@
    "n": 1,
    "where": [
     "components/LemmaClient.astro"
+   ]
+  },
+  "This help": {
+   "n": 1,
+   "where": [
+    "scripts/keys.ts"
    ]
   },
   "This is the short gloss from the Tyndale House lexicon, shown as an aid until a reviewed gloss is available.": {
@@ -9553,6 +10159,12 @@
    "n": 6,
    "where": [
     "/en/canons/"
+   ]
+  },
+  "Townsend's chronological order (ed. {n}–{n}): the Bible in a year": {
+   "n": 1,
+   "where": [
+    "lib/study-i18n.ts"
    ]
   },
   "TR · Greek New Testament, Textus Receptus": {
@@ -9784,6 +10396,12 @@
     "scripts/desk.ts"
    ]
   },
+  "Turquoise": {
+   "n": 1,
+   "where": [
+    "lib/study-i18n.ts"
+   ]
+  },
   "Type": {
    "n": 1,
    "where": [
@@ -9806,6 +10424,12 @@
    "n": 1198,
    "where": [
     "/en/bible/"
+   ]
+  },
+  "uncertain": {
+   "n": 1,
+   "where": [
+    "pages/[lang]/[page]/[book]/[chapter].astro"
    ]
   },
   "uncertain text": {
@@ -10043,6 +10667,12 @@
     "/en/sources/"
    ]
   },
+  "version {n} (pinned commit)": {
+   "n": 1,
+   "where": [
+    "/en/sources/"
+   ]
+  },
   "version {n}.{n} (pinned commit of {n}/{n}/{n})": {
    "n": 1,
    "where": [
@@ -10061,6 +10691,12 @@
     "/en/bible/",
     "/en/manuscripts/",
     "lib/mss.ts"
+   ]
+  },
+  "very uncertain": {
+   "n": 1,
+   "where": [
+    "pages/[lang]/[page]/[book]/[chapter].astro"
    ]
   },
   "Vg": {
@@ -10101,6 +10737,12 @@
    "n": 1,
    "where": [
     "scripts/desk.ts"
+   ]
+  },
+  "Visible editions": {
+   "n": 1,
+   "where": [
+    "scripts/keys.ts"
    ]
   },
   "vocative": {
@@ -10264,7 +10906,7 @@
    ]
   },
   "What it is": {
-   "n": 166,
+   "n": 174,
    "where": [
     "/en/sources/",
     "components/SourcesPage.astro"
@@ -10474,6 +11116,19 @@
     "lib/search-i18n.ts"
    ]
   },
+  "words to search": {
+   "n": 3,
+   "where": [
+    "/en/works/",
+    "components/WorksPage.astro"
+   ]
+  },
+  "works": {
+   "n": 1,
+   "where": [
+    "lib/i18n.ts"
+   ]
+  },
   "Write here. Cite passages like “John {n}:{n}” or “Rom {n}:{n}-{n}”: they become links with a preview of the text.": {
    "n": 1,
    "where": [
@@ -10491,6 +11146,12 @@
    "where": [
     "/en/canons/",
     "components/CanonsPage.astro"
+   ]
+  },
+  "XML version {n}.{n} (commit of {n}/{n}/{n}, pinned)": {
+   "n": 1,
+   "where": [
+    "/en/sources/"
    ]
   },
   "Yellow": {
@@ -10635,6 +11296,12 @@
    "n": 1,
    "where": [
     "lib/eusebio.ts"
+   ]
+  },
+  "{0} sections found": {
+   "n": 1,
+   "where": [
+    "components/WorksPage.astro"
    ]
   },
   "{0} verses": {
@@ -11014,6 +11681,12 @@
     "/en/canons/"
    ]
   },
+  "{n} sections found": {
+   "n": 1,
+   "where": [
+    "/en/works/"
+   ]
+  },
   "{n} Thessalonians": {
    "n": 24,
    "where": [
@@ -11031,6 +11704,18 @@
    "n": 1,
    "where": [
     "/en/manuscripts/"
+   ]
+  },
+  "{n} times in {0} verses": {
+   "n": 1,
+   "where": [
+    "components/LemmaClient.astro"
+   ]
+  },
+  "{n} times in {n} verses": {
+   "n": 1,
+   "where": [
+    "i18n/extra.json"
    ]
   },
   "{n} Timothy": {
@@ -11096,6 +11781,12 @@
    "where": [
     "/en/canons/",
     "components/CanonsPage.astro"
+   ]
+  },
+  "{n}:{n} · read by": {
+   "n": 1470,
+   "where": [
+    "/en/bible/"
    ]
   },
   "{n}:{n}–{n}": {
@@ -11614,6 +12305,12 @@
     "/en/harmony/"
    ]
   },
+  "· {n}": {
+   "n": 852,
+   "where": [
+    "/en/bible/"
+   ]
+  },
   "λόγος · logos · word · G{n}": {
    "n": 1,
    "where": [
@@ -11748,6 +12445,12 @@
     "/en/canons/"
    ]
   },
+  "“The Old Testament / The New Testament arranged in historical and chronological order” by George Townsend ({n}th edition, {n}–{n}, public domain), based on John Lightfoot's chronology. Biblo takes only the order of the passages (not the text), checked against the printed text: every verse is present; a few rows from pages missing in the scans come from Townsend's index. The order is divided into {n} days for the reading plan. It is the traditional chronology of that time: present-day scholarship dates some books and events differently.": {
+   "n": 1,
+   "where": [
+    "/en/sources/"
+   ]
+  },
   "“The rest of the Book of Esther”": {
    "n": 1,
    "where": [
@@ -11782,6 +12485,13 @@
    "n": 12,
    "where": [
     "/en/canons/"
+   ]
+  },
+  "‹ Previous": {
+   "n": 3,
+   "where": [
+    "/en/works/",
+    "components/WorksPage.astro"
    ]
   },
   "‹ {n} Chronicles {n}": {

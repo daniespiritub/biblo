@@ -16,7 +16,7 @@ export function GET({ params }: { params: { book: string; c: string } }) {
   const ch = chapter(b.osis, c);
   const cands = sources()
     .map((s) => ({ s, cat: histCategory(s), y: sortYear(s.data_testo?.es || s.data_testo?.it) }))
-    .filter((x) => x.cat && x.y !== null && !x.s.nessuna_copia && (x.s.biblioteca ? (b.biblioteca ?? []).includes(x.s.id) : b.edizioni.includes(x.s.id)));
+    .filter((x) => x.cat && x.y !== null && !x.s.nessuna_copia && !x.s.protetto && (x.s.biblioteca ? (b.biblioteca ?? []).includes(x.s.id) : b.edizioni.includes(x.s.id)));
   const eds: unknown[] = [];
   const v: Record<string, [number, string][]> = {};
   for (const { s, cat, y } of cands) {

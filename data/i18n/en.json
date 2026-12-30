@@ -930,6 +930,46 @@
       "titolo": "Thai KJV Bible (พระคัมภีร์ภาษาไทยฉบับ KJV)",
       "descrizione": "«พระคัมภีร์ภาษาไทยฉบับ KJV»: the Bible in Thai translated from the English King James Version by Philip Pope (© 2003), as published by eBible.org under the CC BY-NC-ND 4.0 licence: it may be shared crediting the author and the source, without selling it and without changing words or punctuation. Biblo shows it without changes and free of charge; the numbering is aligned to the site's grid, while keeping its own.",
       "data_testo": "2003 (from the KJV of 1611/1769)"
+    },
+    "strong-heb": {
+      "titolo": "Strong, Hebrew and Aramaic dictionary (1890)",
+      "descrizione": "The Hebrew and Aramaic dictionary of James Strong's concordance (1890, public domain), in the corrected version of the Open Scriptures Hebrew Bible: only Strong's own fields (origin, meaning, KJV renderings). It explains the Strong's numbers of the King James Version.",
+      "data_testo": "commit of 02/09/2019 (pinned)"
+    },
+    "strong-grc": {
+      "titolo": "Strong, Greek dictionary (1890)",
+      "descrizione": "The Greek dictionary of James Strong's concordance (1890, public domain), in Ulrik Petersen's XML edition based on Michael Grier's electronic text, with nothing added. It explains the Strong's numbers of the King James Version.",
+      "data_testo": "XML version 1.4 (commit of 15/07/2021, pinned)"
+    },
+    "librivox-kjv": {
+      "titolo": "King James Version audio (LibriVox)",
+      "descrizione": "Readings of the King James Version recorded by LibriVox volunteers and kept on the Internet Archive. LibriVox recordings are dedicated to the public domain (in the United States; elsewhere LibriVox asks you to check). Some recordings cover several chapters or a whole book in one file; where there are several readings of the same chapter, the most precise one is chosen.",
+      "data_testo": "catalogue consulted on 30/12/2026 (SHA-256 recorded)"
+    },
+    "mccheyne": {
+      "titolo": "Robert Murray M'Cheyne's reading calendar (1842)",
+      "descrizione": "Robert Murray M'Cheyne's yearly reading plan (1842, public domain): four readings a day, the Old Testament once and the New Testament and Psalms twice. References from Ben Edgington's server (edginet.org), spot-checked against the 1848 reprint (Bonar, “Memoir and Remains”).",
+      "data_testo": "consulted on 30/12/2026"
+    },
+    "openbible-geo": {
+      "titolo": "Biblical places (OpenBible.info, Bible Geocoding Data)",
+      "descrizione": "Catalogue of the places named in the Bible, with the verses where they appear, the possible modern identifications and scholars' confidence in each (data gathered from over seventy sources: commentaries, dictionaries, atlases). The map shows the most likely identification and its confidence; uncertain identifications are marked as such.",
+      "data_testo": "commit of 01/11/2021 (pinned)"
+    },
+    "naturalearth": {
+      "titolo": "Natural Earth (land, lakes and rivers of the map)",
+      "descrizione": "Basemap of the place maps: Natural Earth coastlines, lakes and rivers at 1:10 million scale, clipped to the eastern Mediterranean and Near East and simplified. The map is drawn on the site, with no external map services.",
+      "data_testo": "version 5 (pinned commit)"
+    },
+    "josephus": {
+      "titolo": "Flavius Josephus, complete works (English trans. by William Whiston, 1737)",
+      "descrizione": "The works of Flavius Josephus (1st century AD): Antiquities of the Jews, The Jewish War, Life and Against Apion, in William Whiston's English translation (1737, public domain), with his notes. Text of the Christian Classics Ethereal Library distributed as a SWORD module by the CrossWire Bible Society. Bible references lead to the reader.",
+      "data_testo": "SWORD module version 1.1"
+    },
+    "townsend": {
+      "titolo": "George Townsend's chronological order of the Bible (1836–1838)",
+      "descrizione": "“The Old Testament / The New Testament arranged in historical and chronological order” by George Townsend (4th edition, 1836–1838, public domain), based on John Lightfoot's chronology. Biblo takes only the order of the passages (not the text), checked against the printed text: every verse is present; a few rows from pages missing in the scans come from Townsend's index. The order is divided into 365 days for the reading plan. It is the traditional chronology of that time: present-day scholarship dates some books and events differently.",
+      "data_testo": "extracted on 30/12/2026 from the archive.org scans"
     }
   }
 }

@@ -7,14 +7,31 @@
 // Gli indici puntano alle tabelle lem / ids / mor; -1 = parola senza lemma o senza analisi.
 import { books, chapter, editions, library, libraryBook } from "../../lib/data";
 import { hebKey } from "../../lib/morph";
+import { seal } from "../../lib/protect";
 
 export function getStaticPaths() {
   return [...editions(), ...library().filter((e) => !e.nessuna_copia)].map((e) => ({ params: { ed: e.id } }));
 }
 
+// KJV con numeri Strong: k ha un elemento per parola (divisione della pipeline, con l'apostrofo dentro la parola);
+// la ricerca divide il testo senza apostrofo, quindi ogni parola della pipeline può valere più parole qui.
+const P_WORD = /\p{L}[\p{L}\p{M}’ʼ'᾽]*/gu, S_WORD = /[\p{L}\p{M}]+/gu;
+function strongIdx(text: string, k: string, ix: (k: string) => number): number[] {
+  const toks = k.split(" "), words = text.match(P_WORD) ?? [];
+  if (toks.length !== words.length) return [];
+  const out: number[] = [];
+  let cur = -1;
+  words.forEach((w, i) => {
+    const t = toks[i];
+    cur = t === "^" ? cur : t === "-" ? -1 : ix(t);
+    for (let n = (w.match(S_WORD) ?? []).length; n > 0; n--) out.push(cur);
+  });
+  return out;
+}
+
 const strip = (html: string) => html.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
 
-export function GET({ params }: { params: { ed: string } }) {
+export async function GET({ params }: { params: { ed: string } }) {
   const ed = params.ed;
   const bs = books().filter((b) => b.edizioni.includes(ed));
   const lem = new Map<string, number>(), mor = new Map<string, number>();
@@ -29,10 +46,13 @@ export function GET({ params }: { params: { ed: string } }) {
       for (const [c, vs] of Object.entries(d.c)) for (const x of vs) {
         const head = [bi, Number(c), x.s, x.c !== undefined ? `${x.c},${x.n}` : x.n, strip(x.html ?? "")];
         if (x.w) rows.push([...head, x.w.map(([l]) => (l ? ix(lem, l) : -1)), x.w.map(([, m]) => (m ? ix(mor, m) : -1))]);
+        else if (x.k) rows.push([...head, strongIdx(head[4] as string, x.k, (k) => ix(lem, k)), []]);
         else rows.push(head);
       }
     });
-    return new Response(JSON.stringify({ ed, books: lb.map((b) => b.osis), lem: [...lem.keys()], mor: [...mor.keys()], v: rows }), { headers: { "Content-Type": "application/json" } });
+    const json = JSON.stringify({ ed, books: lb.map((b) => b.osis), lem: [...lem.keys()], mor: [...mor.keys()], v: rows });
+    // edizioni protette: indice cifrato (la ricerca lo decifra solo in memoria)
+    return new Response(library().find((e) => e.id === ed)?.protetto ? await seal(ed, json) : json, { headers: { "Content-Type": "application/json" } });
   }
   const v: unknown[] = [];
   bs.forEach((b, bi) => {

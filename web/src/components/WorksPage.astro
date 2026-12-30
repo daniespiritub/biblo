@@ -1,0 +1,186 @@
+---
+// «Opere antiche»: opere di consultazione di pubblico dominio (per ora Flavio Giuseppe, trad. Whiston), lette nel browser.
+// Dati: /opere/<id>/indice.json (parti e sezioni) e un file per parte o libro (pipeline: genbook.py).
+import { works, type Lang } from "../lib/data";
+import { srcText } from "../lib/srctext";
+import { url } from "../lib/i18n";
+
+const { lang } = Astro.props as { lang: Lang };
+const W = works().map((s) => ({ id: s.id, titolo: s.titolo[lang] ?? s.titolo.es, descr: s.descrizione?.[lang] ?? s.descrizione?.es ?? "", lic: srcText(s.licenza, lang), att: srcText(s.attribuzione, lang), home: s.home }));
+const T = {
+  it: { title: "Opere antiche", lede: "Testi antichi di pubblico dominio utili alla storia della Bibbia, da leggere e cercare qui. I testi sono in inglese, nella traduzione indicata.", open: "Leggi", contents: "Indice", search: "Cerca in quest'opera", searchPh: "parole da cercare", searching: "Ricerca… ({p}%)", results: (n: number) => `${n} sezioni trovate`, none: "Nessun risultato.", prev: "‹ Precedente", next: "Successivo ›", note: "nota", loading: "Caricamento…", error: "Non è stato possibile caricare il testo.", back: "Tutte le opere", inEnglish: "testo in inglese" },
+  es: { title: "Obras antiguas", lede: "Textos antiguos de dominio público útiles para la historia de la Biblia, para leer y buscar aquí. Los textos están en inglés, en la traducción indicada.", open: "Leer", contents: "Índice", search: "Buscar en esta obra", searchPh: "palabras que buscar", searching: "Buscando… ({p} %)", results: (n: number) => `${n} secciones encontradas`, none: "Ningún resultado.", prev: "‹ Anterior", next: "Siguiente ›", note: "nota", loading: "Cargando…", error: "No se pudo cargar el texto.", back: "Todas las obras", inEnglish: "texto en inglés" },
+  en: { title: "Ancient works", lede: "Public-domain ancient texts useful for the history of the Bible, to read and search here. The texts are in English, in the translation shown.", open: "Read", contents: "Contents", search: "Search this work", searchPh: "words to search", searching: "Searching… ({p}%)", results: (n: number) => `${n} sections found`, none: "No results.", prev: "‹ Previous", next: "Next ›", note: "note", loading: "Loading…", error: "The text could not be loaded.", back: "All works", inEnglish: "text in English" },
+}[lang];
+const cfg = { lang, works: W, bible: url.bible(lang), t: { ...T, results: T.results(0).replace("0", "{n}") } };
+---
+<div class="wrap worksp">
+  <h1>{T.title}</h1>
+  <p class="lede">{T.lede}</p>
+  <div id="wk-list" class="wk-list">
+    {W.map((w) => (
+      <article class="wk-card">
+        <h2>{w.titolo}</h2>
+        <p>{w.descr}</p>
+        <p class="small">{w.lic} · {w.att}</p>
+        <a class="gbtn" href={`#${w.id}`}>{T.open} →</a>
+      </article>
+    ))}
+  </div>
+  <div id="wk-read" class="wk-read" hidden>
+    <p class="small"><a href="#" id="wk-back">← {T.back}</a></p>
+    <h2 id="wk-title"></h2>
+    <div class="wk-bar">
+      <label>{T.contents} <select id="wk-toc"></select></label>
+      <form id="wk-sf" class="wk-sf" role="search"><input id="wk-q" type="search" placeholder={T.searchPh} aria-label={T.search} /><button class="gbtn" type="submit">{T.search}</button></form>
+    </div>
+    <p id="wk-st" class="small" role="status"></p>
+    <ol id="wk-res" class="wk-res" hidden></ol>
+    <div id="wk-text" class="wk-text" lang="en"></div>
+    <nav class="wk-nav"><button type="button" class="gbtn" id="wk-prev">{T.prev}</button><button type="button" class="gbtn" id="wk-next">{T.next}</button></nav>
+  </div>
+  <script type="application/json" id="wkcfg" set:html={JSON.stringify(cfg).replace(/</g, "\\u003c")} />
+</div>
+
+<script>
+  import { findRefs } from "../lib/refs";
+  const C = JSON.parse(document.getElementById("wkcfg")!.textContent!);
+  const T = C.t;
+  const $ = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
+  const list = $("wk-list"), read = $("wk-read"), text = $("wk-text"), toc = $<HTMLSelectElement>("wk-toc"), st = $("wk-st"), res = $("wk-res");
+  type Part = [string, string, number, string];
+  let cur: { id: string; parts: Part[]; files: string[] } | null = null;
+  const fileCache = new Map<string, Promise<{ sezioni: [string, string, string][] }>>();
+  const loadFile = (id: string, f: string) => {
+    const k = id + "/" + f;
+    if (!fileCache.has(k)) fileCache.set(k, fetch(`/opere/${id}/${f}.json`).then((r) => { if (!r.ok) throw 0; return r.json(); }));
+    return fileCache.get(k)!;
+  };
+  const label = (p: Part) => p[0].split("/").slice(-2).join(" · ");
+
+  async function openWork(id: string, file?: string, sec?: string) {
+    if (!cur || cur.id !== id) {
+      st.textContent = T.loading;
+      const idx = await fetch(`/opere/${id}/indice.json`).then((r) => r.json()).catch(() => null);
+      if (!idx) { st.textContent = T.error; return; }
+      const files = [...new Set((idx.parti as Part[]).map((p) => p[3]))];
+      cur = { id, parts: idx.parti, files };
+      $("wk-title").textContent = C.works.find((w: any) => w.id === id)?.titolo ?? idx.titolo;
+      toc.replaceChildren(...files.map((f) => {
+        const first = (idx.parti as Part[]).find((p) => p[3] === f && p[2] <= 2)!;
+        const o = document.createElement("option"); o.value = f; o.textContent = first[0].split("/").slice(0, 2).join(" · "); return o;
+      }));
+      st.textContent = "";
+    }
+    list.hidden = true; read.hidden = false;
+    const f = file && cur.files.includes(file) ? file : cur.files[0];
+    toc.value = f;
+    text.textContent = T.loading;
+    let data;
+    try { data = await loadFile(id, f); } catch { text.textContent = T.error; return; }
+    text.replaceChildren();
+    data.sezioni.forEach(([path, name, html], i) => {
+      const sec = document.createElement("section"); sec.id = `s-${i}`; sec.className = "wk-sec";
+      const depth = path.split("/").length;
+      // titoli solo per i nodi di struttura (libro, capitolo); il testo di Whiston ha già i numeri dei paragrafi
+      if (!html) { const h = document.createElement(depth <= 2 ? "h3" : "h4"); h.textContent = path.split("/").slice(depth <= 2 ? 0 : 1).join(" · "); sec.append(h); }
+      if (html) {
+        const body = document.createElement("div"); body.innerHTML = html;
+        // sicurezza: solo i marcatori previsti dalla pipeline
+        body.querySelectorAll("*").forEach((x) => { if (!/^(P|I|B|H4|BR|SPAN|A)$/.test(x.tagName)) x.replaceWith(...x.childNodes); else [...x.attributes].forEach((a) => { if (!(a.name === "class" && x.tagName === "SPAN") && a.name !== "data-ref") x.removeAttribute(a.name); }); });
+        // note di Whiston: si aprono con un pulsante
+        body.querySelectorAll("span.nota").forEach((n) => {
+          const b = document.createElement("button"); b.type = "button"; b.className = "wk-nb"; b.textContent = T.note; b.setAttribute("aria-expanded", "false");
+          (n as HTMLElement).hidden = true;
+          b.onclick = () => { const o = (n as HTMLElement).hidden; (n as HTMLElement).hidden = !o; b.setAttribute("aria-expanded", String(o)); };
+          n.before(b);
+          linkRefs(n as HTMLElement);
+        });
+        sec.append(body);
+      }
+      text.append(sec);
+    });
+    history.replaceState(null, "", `#${id}/${f}${sec ? "/" + sec : ""}`);
+    if (sec) document.getElementById(`s-${sec}`)?.scrollIntoView(); else read.scrollIntoView();
+    const k = cur.files.indexOf(f);
+    $<HTMLButtonElement>("wk-prev").disabled = k <= 0; $<HTMLButtonElement>("wk-next").disabled = k >= cur.files.length - 1;
+  }
+
+  // riferimenti biblici nelle note («Gen 37:3»): link al lettore
+  function linkRefs(el: HTMLElement) {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const nodes: Text[] = []; let n: Node | null;
+    while ((n = walker.nextNode())) nodes.push(n as Text);
+    for (const t of nodes) {
+      const refs = findRefs(t.data);
+      if (!refs.length) continue;
+      const frag = document.createDocumentFragment(); let last = 0;
+      for (const r of refs) {
+        frag.append(t.data.slice(last, r.start));
+        const a = document.createElement("a"); a.href = `${C.bible}${r.osis.toLowerCase()}/${r.c}/${r.v ? "#v" + r.v : ""}`; a.textContent = t.data.slice(r.start, r.end);
+        frag.append(a); last = r.end;
+      }
+      frag.append(t.data.slice(last)); t.replaceWith(frag);
+    }
+  }
+
+  // ricerca in tutta l'opera (scarica i file una volta)
+  $("wk-sf").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!cur) return;
+    const words = ($<HTMLInputElement>("wk-q").value.toLowerCase().match(/[\p{L}']+/gu) ?? []);
+    if (!words.length) { res.hidden = true; st.textContent = ""; return; }
+    const hits: [string, number, string, string][] = [];
+    for (let i = 0; i < cur.files.length; i++) {
+      st.textContent = T.searching.replace("{p}", String(Math.round((i / cur.files.length) * 100)));
+      const d = await loadFile(cur.id, cur.files[i]).catch(() => null);
+      if (!d) continue;
+      d.sezioni.forEach(([path, , html], k) => {
+        const plain = html.replace(/<span class="nota">.*?<\/span>/g, " ").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ");
+        const low = plain.toLowerCase();
+        if (words.every((w) => low.includes(w))) {
+          const at = low.indexOf(words[0]);
+          hits.push([cur!.files[i], k, path, plain.slice(Math.max(0, at - 70), at + 130)]);
+        }
+      });
+    }
+    st.textContent = hits.length ? T.results.replace("{n}", String(hits.length)) : T.none;
+    res.replaceChildren(...hits.slice(0, 200).map(([f, k, path, snip]) => {
+      const li = document.createElement("li");
+      const a = document.createElement("a"); a.href = `#${cur!.id}/${f}/${k}`; a.textContent = path.split("/").join(" · ");
+      const p = document.createElement("p"); p.lang = "en"; p.textContent = "… " + snip + " …";
+      li.append(a, p); return li;
+    }));
+    res.hidden = !hits.length;
+  });
+
+  toc.addEventListener("change", () => cur && openWork(cur.id, toc.value));
+  $("wk-prev").addEventListener("click", () => { if (cur) { const k = cur.files.indexOf(toc.value); if (k > 0) openWork(cur.id, cur.files[k - 1]); } });
+  $("wk-next").addEventListener("click", () => { if (cur) { const k = cur.files.indexOf(toc.value); if (k < cur.files.length - 1) openWork(cur.id, cur.files[k + 1]); } });
+  $("wk-back").addEventListener("click", (e) => { e.preventDefault(); history.replaceState(null, "", location.pathname); read.hidden = true; list.hidden = false; });
+  const route = () => {
+    const [id, f, sec] = location.hash.slice(1).split("/");
+    if (id && C.works.some((w: any) => w.id === id)) openWork(id, f, sec); else { read.hidden = true; list.hidden = false; }
+  };
+  window.addEventListener("hashchange", route);
+  route();
+</script>
+
+<style>
+  .worksp .wk-list { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin-top: 18px; }
+  .worksp .wk-card { border: 1px solid var(--rule); border-radius: 14px; padding: 16px 18px; background: var(--surface); }
+  .worksp .wk-card h2 { font-size: 1.1rem; margin: 0 0 8px; }
+  .worksp .small { font-family: var(--f-ui); font-size: .82rem; color: var(--muted); }
+  .worksp .wk-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; font-family: var(--f-ui); margin: 8px 0; }
+  .worksp .wk-bar select, .worksp .wk-sf input { font: inherit; font-size: .9rem; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); color: var(--ink); max-width: 100%; }
+  .worksp .wk-sf { display: flex; gap: 6px; flex-wrap: wrap; }
+  .worksp .wk-text { max-width: 75ch; line-height: 1.7; font-size: calc(1.05rem * var(--scale, 1)); }
+  .worksp .wk-text :global(h3) { font-family: var(--f-ui); font-size: 1.1rem; margin: 2rem 0 .6rem; }
+  .worksp .wk-text :global(h4) { font-family: var(--f-ui); font-size: .95rem; margin: 1.2rem 0 .4rem; }
+  .worksp .wk-text :global(.wk-nb) { font: 600 .72rem/1 var(--f-ui); color: var(--lapis); background: var(--tint); border: 0; border-radius: 999px; padding: 3px 7px; margin: 0 3px; cursor: pointer; vertical-align: super; }
+  .worksp .wk-text :global(span.nota) { display: block; font-size: .9rem; line-height: 1.55; color: var(--muted); border-left: 3px solid var(--rule); padding: 4px 0 4px 12px; margin: 6px 0 10px; }
+  .worksp .wk-text :global(span.nota[hidden]) { display: none; }
+  .worksp .wk-res { font-family: var(--f-ui); font-size: .9rem; display: grid; gap: 8px; max-width: 80ch; }
+  .worksp .wk-res p { margin: 2px 0 0; color: var(--muted); }
+  .worksp .wk-nav { display: flex; justify-content: space-between; gap: 10px; margin: 2rem 0; max-width: 75ch; }
+</style>

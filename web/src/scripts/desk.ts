@@ -222,8 +222,10 @@ function init(C: SCfg, reader: HTMLElement) {
       box.append(opts);
     }, true);
     bar.append(edM.wrap, viewM.wrap);
-    const audio = document.querySelector(".audiobar");
-    if (audio) bar.append(menu(TX.audio, "♪", (box) => move(audio, box)).wrap);
+    const audios = [...document.querySelectorAll(".audiobar")];   // una registrazione per lingua (RV, KJV)
+    if (audios.length) bar.append(menu(TX.audio, "♪", (box) => audios.forEach((a) => move(a, box))).wrap);
+    const mapb = document.querySelector<HTMLElement>(".mapbox");   // mappa dei luoghi del capitolo
+    if (mapb) bar.append(menu(mapb.dataset.label || "Map", "⌖", (box) => move(mapb, box), true).wrap);
     const sgBar = document.querySelector(".sg-bar");
     bar.append(menu(TX.layout, "▦", (box) => move(sgBar, box), true).wrap);
     const notes = [...document.querySelectorAll<HTMLElement>(".wrap > p.note")];

@@ -5,7 +5,7 @@
 - Le fonti eBible non hanno versioni fisse: si registra lo SHA-256 dello zip
   in data/sources.lock.json, così ogni cambiamento a monte diventa visibile.
 """
-import hashlib, io, json, sys, urllib.parse, urllib.request, zipfile
+import hashlib, io, json, re, sys, urllib.parse, urllib.request, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -96,6 +96,21 @@ def fetch_file(src: dict, lock: dict) -> None:
     print(f"  {src['id']}: sha256 {sha[:12]}")
 
 
+def fetch_mccheyne(src: dict, lock: dict) -> None:
+    """Calendario di M'Cheyne (1842) dal server XML di edginet.org: un file per giorno (0–364), si tengono solo i riferimenti."""
+    o = src["origine"]
+    dest = RAW / src["id"]
+    dest.mkdir(parents=True, exist_ok=True)
+    digest = hashlib.sha256()
+    for d in range(365):
+        body = get(o["url"].replace("{day}", str(d)))
+        (dest / f"day{d:03d}.xml").write_bytes(body)
+        refs = re.findall(rb'<reading class="(family|secret)">.*?<reference>(.*?)</reference>', body, re.S)
+        digest.update(repr(refs).encode())
+    lock[src["id"]] = {"url": o["url"], "sha256": digest.hexdigest(), "nota": "hash dei soli riferimenti"}
+    print(f"  mccheyne: 365 giorni")
+
+
 def fetch_crosswire(src: dict, lock: dict) -> None:
     """Modulo SWORD di CrossWire (pacchetto rawzip): si conserva lo zip intero, conf compreso."""
     name = src["origine"]["modulo"]
@@ -155,8 +170,10 @@ def main(only: list[str]) -> None:
     for src in sources:
         if only and src["id"] not in only:
             continue
+        if src["origine"]["tipo"] == "manuale":      # dati ricavati a mano dalla fonte (data/piani/...): niente da scaricare
+            continue
         print(f"[{src['id']}] {src['titolo']['it']}")
-        {"github": fetch_github, "ebible": fetch_ebible, "zip": fetch_zip, "file": fetch_file, "ntvmr": fetch_ntvmr, "librivox": fetch_librivox, "crosswire": fetch_crosswire}[src["origine"]["tipo"]](src, lock)
+        {"github": fetch_github, "ebible": fetch_ebible, "zip": fetch_zip, "file": fetch_file, "ntvmr": fetch_ntvmr, "librivox": fetch_librivox, "crosswire": fetch_crosswire, "mccheyne": fetch_mccheyne}[src["origine"]["tipo"]](src, lock)
     LOCK.write_text(json.dumps(lock, indent=2, ensure_ascii=False) + "\n", "utf-8")
 
 

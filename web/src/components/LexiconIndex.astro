@@ -47,7 +47,7 @@ const totalVerses = rep.morfologia.versetti_collegati + rep.morfologia.versetti_
   </div>
 </div>
 
-<script is:inline define:vars={{ base: url.lemma(lang, ""), lang, noRes: lx.noResults, resT: lx.results(0) }}>
+<script is:inline define:vars={{ base: url.lexicon(lang), lang, noRes: lx.noResults, resT: lx.results(0) }}>
   (() => {
     const q = document.getElementById("q"), out = document.getElementById("results"),
       count = document.getElementById("count"), topsec = document.getElementById("topsec");

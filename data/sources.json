@@ -488,6 +488,78 @@
    "home": "https://github.com/openscriptures/HebrewLexicon"
   },
   {
+   "id": "strong-heb",
+   "sigla": "Strong H",
+   "lingua": "en",
+   "dir": "ltr",
+   "testamento": [
+    "AT"
+   ],
+   "tipo": "dataset",
+   "titolo": {
+    "it": "Strong, dizionario ebraico e aramaico (1890)",
+    "es": "Strong, diccionario hebreo y arameo (1890)"
+   },
+   "descrizione": {
+    "it": "Il dizionario ebraico e aramaico della concordanza di James Strong (1890, pubblico dominio), nella versione corretta della Open Scriptures Hebrew Bible: solo i campi di Strong (origine, significato, rese nella KJV). Serve a spiegare i numeri Strong della King James Version.",
+    "es": "El diccionario hebreo y arameo de la concordancia de James Strong (1890, dominio público), en la versión corregida de la Open Scriptures Hebrew Bible: solo los campos de Strong (origen, significado, traducciones en la KJV). Sirve para explicar los números Strong de la King James Version."
+   },
+   "data_testo": {
+    "it": "commit del 02/09/2019 (fissato)",
+    "es": "commit del 02/09/2019 (fijado)"
+   },
+   "licenza": "CC BY 4.0 (testo di Strong: pubblico dominio)",
+   "licenza_url": "https://github.com/openscriptures/HebrewLexicon",
+   "attribuzione": "James Strong (1890, pubblico dominio), edizione digitale: Open Scriptures Hebrew Bible Project (CC BY 4.0)",
+   "stato_licenza": "verificata",
+   "origine": {
+    "tipo": "github",
+    "repo": "openscriptures/HebrewLexicon",
+    "commit": "21c9add13bc727d3a951361778e97e3ff7afd1ce",
+    "path": "",
+    "files": [
+     "HebrewStrong.xml"
+    ]
+   },
+   "home": "https://github.com/openscriptures/HebrewLexicon"
+  },
+  {
+   "id": "strong-grc",
+   "sigla": "Strong G",
+   "lingua": "en",
+   "dir": "ltr",
+   "testamento": [
+    "NT"
+   ],
+   "tipo": "dataset",
+   "titolo": {
+    "it": "Strong, dizionario greco (1890)",
+    "es": "Strong, diccionario griego (1890)"
+   },
+   "descrizione": {
+    "it": "Il dizionario greco della concordanza di James Strong (1890, pubblico dominio), nell'edizione XML di Ulrik Petersen basata sul testo elettronico di Michael Grier, senza aggiunte. Serve a spiegare i numeri Strong della King James Version.",
+    "es": "El diccionario griego de la concordancia de James Strong (1890, dominio público), en la edición XML de Ulrik Petersen basada en el texto electrónico de Michael Grier, sin añadidos. Sirve para explicar los números Strong de la King James Version."
+   },
+   "data_testo": {
+    "it": "versione XML 1.4 (commit del 15/07/2021, fissato)",
+    "es": "versión XML 1.4 (commit del 15/07/2021, fijado)"
+   },
+   "licenza": "Pubblico dominio",
+   "licenza_url": "https://github.com/openscriptures/strongs/tree/master/greek",
+   "attribuzione": "James Strong (1890, pubblico dominio), XML: Ulrik Petersen, testo elettronico: Michael Grier",
+   "stato_licenza": "verificata",
+   "origine": {
+    "tipo": "github",
+    "repo": "openscriptures/strongs",
+    "commit": "0acd2f251c2d35ff8db2dece4e0593979d3ac223",
+    "path": "greek/StrongsGreekDictionaryXML_1.4",
+    "files": [
+     "strongsgreek.xml"
+    ]
+   },
+   "home": "https://github.com/openscriptures/strongs"
+  },
+  {
    "id": "eusebio",
    "sigla": "Eusebio",
    "lingua": "grc",
@@ -603,6 +675,214 @@
     "lingua": "Spanish"
    },
    "home": "https://librivox.org"
+  },
+  {
+   "id": "librivox-kjv",
+   "sigla": "LibriVox KJV",
+   "lingua": "en",
+   "dir": "ltr",
+   "testamento": [
+    "AT",
+    "NT"
+   ],
+   "tipo": "dataset",
+   "titolo": {
+    "it": "Audio della King James Version (LibriVox)",
+    "es": "Audio de la King James Version (LibriVox)"
+   },
+   "descrizione": {
+    "it": "Letture della King James Version registrate da volontari di LibriVox e conservate su Internet Archive. Le registrazioni LibriVox sono dedicate al pubblico dominio (negli Stati Uniti; altrove LibriVox invita a verificare). Alcune registrazioni coprono più capitoli o un libro intero in un solo file; dove esistono più letture dello stesso capitolo si sceglie quella più precisa.",
+    "es": "Lecturas de la King James Version grabadas por voluntarios de LibriVox y conservadas en Internet Archive. Las grabaciones de LibriVox están dedicadas al dominio público (en Estados Unidos; en otros países LibriVox invita a verificarlo). Algunas grabaciones cubren varios capítulos o un libro entero en un solo archivo; donde hay varias lecturas del mismo capítulo se elige la más precisa."
+   },
+   "data_testo": {
+    "it": "catalogo consultato il 30/12/2026 (SHA-256 registrato)",
+    "es": "catálogo consultado el 30/12/2026 (SHA-256 registrado)"
+   },
+   "licenza": "Pubblico dominio (registrazioni LibriVox)",
+   "licenza_url": "https://librivox.org/pages/public-domain/",
+   "attribuzione": "Audio: volontari di LibriVox (pubblico dominio), file su Internet Archive — https://librivox.org",
+   "stato_licenza": "verificata",
+   "origine": {
+    "tipo": "librivox",
+    "query": [
+     "title=^Bible (KJV)"
+    ],
+    "lingua": "English"
+   },
+   "home": "https://librivox.org"
+  },
+  {
+   "id": "mccheyne",
+   "sigla": "M'Cheyne",
+   "lingua": "en",
+   "dir": "ltr",
+   "testamento": [
+    "AT",
+    "NT"
+   ],
+   "tipo": "dataset",
+   "titolo": {
+    "it": "Calendario di letture di Robert Murray M'Cheyne (1842)",
+    "es": "Calendario de lecturas de Robert Murray M'Cheyne (1842)"
+   },
+   "descrizione": {
+    "it": "Il piano di lettura annuale di Robert Murray M'Cheyne (1842, pubblico dominio): quattro letture al giorno, l'Antico Testamento una volta e il Nuovo Testamento e i Salmi due volte. Riferimenti dal server di Ben Edgington (edginet.org), confrontati a campione con la ristampa del 1848 (Bonar, «Memoir and Remains»).",
+    "es": "El plan de lectura anual de Robert Murray M'Cheyne (1842, dominio público): cuatro lecturas al día, el Antiguo Testamento una vez y el Nuevo Testamento y los Salmos dos veces. Referencias del servidor de Ben Edgington (edginet.org), comparadas por muestreo con la reimpresión de 1848 (Bonar, «Memoir and Remains»)."
+   },
+   "data_testo": {
+    "it": "consultato il 30/12/2026",
+    "es": "consultado el 30/12/2026"
+   },
+   "licenza": "Pubblico dominio (calendario del 1842); dati edginet.org: CC0",
+   "licenza_url": "http://www.edginet.org/mcheyne/printables.html",
+   "attribuzione": "Calendario di R. M. M'Cheyne (1842); riferimenti forniti da www.edginet.org (Ben Edgington, CC0)",
+   "stato_licenza": "verificata",
+   "origine": {
+    "tipo": "mccheyne",
+    "url": "http://www.edginet.org/mcheyne/server.php?cal=classic&bible=kjv&day={day}"
+   },
+   "home": "http://www.edginet.org/mcheyne/"
+  },
+  {
+   "id": "townsend",
+   "sigla": "Townsend",
+   "lingua": "en",
+   "dir": "ltr",
+   "testamento": [
+    "AT",
+    "NT"
+   ],
+   "tipo": "dataset",
+   "titolo": {
+    "it": "Ordine cronologico della Bibbia di George Townsend (1836–1838)",
+    "es": "Orden cronológico de la Biblia de George Townsend (1836–1838)"
+   },
+   "descrizione": {
+    "it": "«The Old Testament / The New Testament arranged in historical and chronological order» di George Townsend (4ª edizione, 1836–1838, pubblico dominio), sulla cronologia di John Lightfoot. Biblo ne ricava solo l'ordine dei passi (non il testo), controllato sul testo stampato: tutti i versetti sono presenti; poche righe di pagine mancanti nelle scansioni vengono dall'indice di Townsend. L'ordine è diviso in 365 giorni per il piano di lettura. È la cronologia tradizionale di quell'epoca: gli studi di oggi datano diversamente alcuni libri e fatti.",
+    "es": "«The Old Testament / The New Testament arranged in historical and chronological order» de George Townsend (4.ª edición, 1836–1838, dominio público), según la cronología de John Lightfoot. Biblo toma solo el orden de los pasajes (no el texto), comprobado sobre el texto impreso: están todos los versículos; unas pocas filas de páginas que faltan en los escaneos vienen del índice de Townsend. El orden se divide en 365 días para el plan de lectura. Es la cronología tradicional de esa época: los estudios actuales fechan de otro modo algunos libros y hechos."
+   },
+   "data_testo": {
+    "it": "estratto il 30/12/2026 dalle scansioni di archive.org",
+    "es": "extraído el 30/12/2026 de los escaneos de archive.org"
+   },
+   "licenza": "Pubblico dominio",
+   "licenza_url": "https://archive.org/details/dli.ministry.18128",
+   "attribuzione": "Ordine di George Townsend (1836–1838, pubblico dominio), scansioni di archive.org",
+   "stato_licenza": "verificata",
+   "origine": {
+    "tipo": "manuale",
+    "file": "piani/townsend.tsv"
+   },
+   "home": "https://archive.org/details/dli.ministry.18128"
+  },
+  {
+   "id": "openbible-geo",
+   "sigla": "OpenBible Geo",
+   "lingua": "en",
+   "dir": "ltr",
+   "testamento": [
+    "AT",
+    "NT"
+   ],
+   "tipo": "dataset",
+   "titolo": {
+    "it": "Luoghi biblici (OpenBible.info, Bible Geocoding Data)",
+    "es": "Lugares bíblicos (OpenBible.info, Bible Geocoding Data)"
+   },
+   "descrizione": {
+    "it": "Catalogo dei luoghi nominati nella Bibbia, con i versetti in cui compaiono, le possibili identificazioni moderne e il grado di fiducia degli studiosi in ciascuna (dati raccolti da oltre settanta fonti: commentari, dizionari, atlanti). Sulla mappa si mostra l'identificazione più probabile e il suo grado di fiducia; le identificazioni incerte sono indicate come tali.",
+    "es": "Catálogo de los lugares nombrados en la Biblia, con los versículos en que aparecen, las posibles identificaciones modernas y el grado de confianza de los estudiosos en cada una (datos reunidos de más de setenta fuentes: comentarios, diccionarios, atlas). En el mapa se muestra la identificación más probable y su grado de confianza; las identificaciones inciertas se señalan como tales."
+   },
+   "data_testo": {
+    "it": "commit del 01/11/2021 (fissato)",
+    "es": "commit del 01/11/2021 (fijado)"
+   },
+   "licenza": "CC BY 4.0",
+   "licenza_url": "https://github.com/openbibleinfo/Bible-Geocoding-Data",
+   "attribuzione": "Dati dei luoghi: OpenBible.info (CC BY 4.0) — https://www.openbible.info/geo/",
+   "stato_licenza": "verificata",
+   "origine": {
+    "tipo": "github",
+    "repo": "openbibleinfo/Bible-Geocoding-Data",
+    "commit": "7eb18a5ee62f27b9b93bd6689ea272d76dd23b8f",
+    "path": "data",
+    "files": [
+     "ancient.jsonl",
+     "modern.jsonl"
+    ]
+   },
+   "home": "https://www.openbible.info/geo/"
+  },
+  {
+   "id": "naturalearth",
+   "sigla": "Natural Earth",
+   "lingua": "en",
+   "dir": "ltr",
+   "testamento": [
+    "AT",
+    "NT"
+   ],
+   "tipo": "dataset",
+   "titolo": {
+    "it": "Natural Earth (terre, laghi e fiumi della mappa)",
+    "es": "Natural Earth (tierras, lagos y ríos del mapa)"
+   },
+   "descrizione": {
+    "it": "Base cartografica delle mappe dei luoghi: coste, laghi e fiumi di Natural Earth alla scala 1:10 milioni, ritagliati sulla regione del Mediterraneo orientale e del Vicino Oriente e semplificati. La mappa è disegnata nel sito, senza servizi cartografici esterni.",
+    "es": "Base cartográfica de los mapas de lugares: costas, lagos y ríos de Natural Earth a escala 1:10 millones, recortados a la región del Mediterráneo oriental y del Próximo Oriente y simplificados. El mapa se dibuja en el sitio, sin servicios cartográficos externos."
+   },
+   "data_testo": {
+    "it": "versione 5 (commit fissato)",
+    "es": "versión 5 (commit fijado)"
+   },
+   "licenza": "Pubblico dominio",
+   "licenza_url": "https://www.naturalearthdata.com/about/terms-of-use/",
+   "attribuzione": "Base cartografica: Natural Earth (pubblico dominio)",
+   "stato_licenza": "verificata",
+   "origine": {
+    "tipo": "github",
+    "repo": "nvkelso/natural-earth-vector",
+    "commit": "ca96624a56bd078437bca8184e78163e5039ad19",
+    "path": "geojson",
+    "files": [
+     "ne_10m_land.geojson",
+     "ne_10m_lakes.geojson",
+     "ne_10m_rivers_lake_centerlines.geojson"
+    ]
+   },
+   "home": "https://www.naturalearthdata.com/"
+  },
+  {
+   "id": "josephus",
+   "sigla": "Josephus",
+   "lingua": "en",
+   "dir": "ltr",
+   "testamento": [
+    "AT",
+    "NT"
+   ],
+   "tipo": "opera",
+   "titolo": {
+    "it": "Flavio Giuseppe, opere complete (trad. inglese di William Whiston, 1737)",
+    "es": "Flavio Josefo, obras completas (trad. inglesa de William Whiston, 1737)"
+   },
+   "descrizione": {
+    "it": "Le opere di Flavio Giuseppe (I secolo d.C.): Antichità giudaiche, Guerra giudaica, Autobiografia e Contro Apione, nella traduzione inglese di William Whiston (1737, pubblico dominio), con le sue note. Testo del Christian Classics Ethereal Library distribuito come modulo SWORD dalla CrossWire Bible Society. I rimandi biblici portano al lettore.",
+    "es": "Las obras de Flavio Josefo (siglo I d. C.): Antigüedades judías, Guerra judía, Autobiografía y Contra Apión, en la traducción inglesa de William Whiston (1737, dominio público), con sus notas. Texto de la Christian Classics Ethereal Library distribuido como módulo SWORD por la CrossWire Bible Society. Las referencias bíblicas llevan al lector."
+   },
+   "data_testo": {
+    "it": "modulo SWORD versione 1.1",
+    "es": "módulo SWORD versión 1.1"
+   },
+   "licenza": "Pubblico dominio",
+   "licenza_url": "https://crosswire.org/sword/modules/ModInfo.jsp?modName=Josephus",
+   "attribuzione": "Flavio Giuseppe, trad. William Whiston (1737, pubblico dominio); testo CCEL, modulo SWORD della CrossWire Bible Society",
+   "stato_licenza": "verificata",
+   "origine": {
+    "tipo": "crosswire",
+    "modulo": "Josephus"
+   },
+   "home": "https://crosswire.org/sword/modules/ModInfo.jsp?modName=Josephus"
   },
   {
    "id": "lxxbrenton",
@@ -2374,6 +2654,7 @@
   {
    "id": "eng-kjv",
    "sigla": "KJVA",
+   "strong": true,
    "lingua": "en",
    "dir": "ltr",
    "testamento": [

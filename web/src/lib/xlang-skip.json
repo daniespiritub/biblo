@@ -79,5 +79,18 @@
  ".src h2",
  ".mono",
  ".xs-snip",
- ".xs-src"
+ ".xs-src",
+ ".wc-sdef",
+ ".wc-ri",
+ ".wc-snum",
+ ".kjvbox p[lang]",
+ ".kjvbox .rend",
+ ".kjvbox .meta",
+ ".mb-n",
+ ".mb-lab",
+ ".wk-text",
+ "#wk-res p",
+ "#wk-toc",
+ ".wk-card h2",
+ ".wk-card p"
 ]

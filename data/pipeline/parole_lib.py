@@ -151,3 +151,71 @@ class Linker:
             if len(m) == 1:
                 return m[0], "strong+lemma"
         return "", ""
+
+
+# ---------------------------------------------------------------- numeri Strong della KJV (eBible eng-kjv)
+# Nella KJV di eBible il numero Strong sta su una parola o su una frase:  \w in the beginning|strong="H7225"\w* .
+# Nel versetto si salva  k = "- H7225 ^ ^ ..."  con un elemento per ogni parola del testo (stessa divisione del lettore):
+#   H7225 / G0976 = prima parola della frase con quel numero;  ^ = parola successiva della stessa frase;  - = senza numero.
+from collections import Counter
+
+
+def strong_tokens(raw: str) -> list[tuple[str, str]]:
+    """[(parola, elemento)] nell'ordine del testo."""
+    raw = strip_notes(raw)
+    out, last = [], 0
+    for m in WTAG.finditer(raw):
+        plain = re.sub(re.escape(BS) + r"\+?[a-z]+\d*\*?", " ", raw[last:m.start()])
+        out += [(w, "-") for w in WORD.findall(plain)]
+        sn = dict(ATTR.findall(m.group(2))).get("strong", "").split()[:1]
+        sn = sn[0] if sn and re.fullmatch(r"[HG]\d{1,5}", sn[0]) else ""
+        for i, w in enumerate(WORD.findall(m.group(1))):
+            out.append((w, (sn if i == 0 else "^") if sn else "-"))
+        last = m.end()
+    plain = re.sub(re.escape(BS) + r"\+?[a-z]+\d*\*?", " ", raw[last:])
+    out += [(w, "-") for w in WORD.findall(plain)]
+    return out
+
+
+class StrongStats:
+    """Collega i numeri ai versetti (campo k) e conta come la KJV traduce ogni numero."""
+
+    def __init__(self):
+        self.n = 0
+        self.renders: dict = {}
+        self.verses: Counter = Counter()
+        self.skipped = 0
+        self.forms: dict = {}
+
+    def add(self, ed: str, osis: str, v: dict, toks: list) -> None:
+        if not any(t not in ("-", "^") for _w, t in toks):
+            return
+        text = re.sub(r"<[^>]+>", "", v.get("html", "")).replace("&amp;", "&")
+        if len(WORD.findall(text)) != len(toks):
+            self.skipped += 1
+            return
+        v["k"] = " ".join(t for _w, t in toks)
+        seen = set()
+        cur, words = "", []
+        for w, t in toks + [("", "-")]:
+            if t == "^" and cur:
+                words.append(w)
+                continue
+            if cur:
+                # si conta senza distinguere maiuscole (inizio di frase), si mostra la forma più frequente («God», non «god»)
+                orig = " ".join(words)
+                key = orig.lower()
+                self.renders.setdefault(cur, Counter())[key] += 1
+                self.forms.setdefault((cur, key), Counter())[orig] += 1
+                self.n += 1
+                if cur not in seen:
+                    self.verses[cur] += 1
+                    seen.add(cur)
+            cur, words = (t, [w]) if t not in ("-", "^") else ("", [])
+
+    def result(self) -> dict:
+        return {k: {"n": sum(c.values()), "v": self.verses[k], "r": [[self.forms[(k, p)].most_common(1)[0][0], n] for p, n in c.most_common(12)], "rn": len(c)}
+                for k, c in sorted(self.renders.items())}
+
+    def report(self) -> str:
+        return f"{self.n} frasi con numero, {len(self.renders)} numeri diversi, versetti non allineati {self.skipped}"

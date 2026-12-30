@@ -5,9 +5,9 @@ export const LANGS: Lang[] = ["it", "es", "en"];
 export const LANG_NAMES: Record<Lang, string> = { it: "Italiano", es: "Español", en: "English" };
 
 export const SLUG = {
-  it: { bible: "bibbia", sources: "fonti", method: "metodo", lexicon: "lessico", search: "cerca", manuscripts: "manoscritti", study: "studio", harmony: "armonia", dictionary: "dizionario", canons: "canoni" },
-  es: { bible: "biblia", sources: "fuentes", method: "metodo", lexicon: "lexico", search: "buscar", manuscripts: "manuscritos", study: "estudio", harmony: "armonia", dictionary: "diccionario", canons: "canones" },
-  en: { bible: "bible", sources: "sources", method: "method", lexicon: "lexicon", search: "search", manuscripts: "manuscripts", study: "study", harmony: "harmony", dictionary: "dictionary", canons: "canons" },
+  it: { bible: "bibbia", sources: "fonti", method: "metodo", lexicon: "lessico", search: "cerca", manuscripts: "manoscritti", study: "studio", harmony: "armonia", dictionary: "dizionario", canons: "canoni", works: "opere" },
+  es: { bible: "biblia", sources: "fuentes", method: "metodo", lexicon: "lexico", search: "buscar", manuscripts: "manuscritos", study: "estudio", harmony: "armonia", dictionary: "diccionario", canons: "canones", works: "obras" },
+  en: { bible: "bible", sources: "sources", method: "method", lexicon: "lexicon", search: "search", manuscripts: "manuscripts", study: "study", harmony: "harmony", dictionary: "dictionary", canons: "canons", works: "works" },
 } as const;
 
 /** lo stesso indirizzo in un'altra lingua: cambia il prefisso e la parola della sezione; libri, capitoli e codici restano uguali */
@@ -34,6 +34,7 @@ export const url = {
   harmony: (l: Lang) => `/${l}/${SLUG[l].harmony}/`,
   canons: (l: Lang) => `/${l}/${SLUG[l].canons}/`,
   dictionary: (l: Lang) => `/${l}/${SLUG[l].dictionary}/`,
+  works: (l: Lang) => `/${l}/${SLUG[l].works}/`,
   manuscripts: (l: Lang) => `/${l}/${SLUG[l].manuscripts}/`,
   manuscript: (l: Lang, id: string) => `/${l}/${SLUG[l].manuscripts}/${id.toLowerCase()}/`,
   lemma: (l: Lang, id: string) => `/${l}/${SLUG[l].lexicon}/${id}/`,
@@ -44,7 +45,7 @@ const it = {
   tagline: "Dalla fonte a oggi",
   devBadge: "Versione di sviluppo",
   skip: "Vai al contenuto",
-  nav: { home: "Inizio", bible: "Bibbia", search: "Cerca", manuscripts: "Manoscritti", harmony: "Armonia", study: "Il mio studio", lexicon: "Lessico", dictionary: "Dizionario", sources: "Fonti e licenze", method: "Metodo", canons: "I canoni a confronto" },
+  nav: { home: "Inizio", bible: "Bibbia", search: "Cerca", manuscripts: "Manoscritti", harmony: "Armonia", study: "Il mio studio", lexicon: "Lessico", dictionary: "Dizionario", works: "Opere antiche", sources: "Fonti e licenze", method: "Metodo", canons: "I canoni a confronto" },
   otherLang: "Lingua",
   theme: "Tema: chiaro, seppia, scuro",
   textSize: "Dimensione del testo",
@@ -64,6 +65,7 @@ const it = {
     dataset: "Dati di supporto",
     commento: "Commentario storico (in inglese)",
     dizionario: "Dizionario biblico storico (in inglese)",
+    opera: "Opera di consultazione (in inglese)",
   },
   licenseState: {
     verificata: "Licenza verificata sulla fonte",
@@ -103,7 +105,7 @@ const es: typeof it = {
   tagline: "De la fuente hasta hoy",
   devBadge: "Versión de desarrollo",
   skip: "Ir al contenido",
-  nav: { home: "Inicio", bible: "Biblia", search: "Buscar", manuscripts: "Manuscritos", harmony: "Armonía", study: "Mi estudio", lexicon: "Léxico", dictionary: "Diccionario", sources: "Fuentes y licencias", method: "Método", canons: "Los cánones comparados" },
+  nav: { home: "Inicio", bible: "Biblia", search: "Buscar", manuscripts: "Manuscritos", harmony: "Armonía", study: "Mi estudio", lexicon: "Léxico", dictionary: "Diccionario", works: "Obras antiguas", sources: "Fuentes y licencias", method: "Método", canons: "Los cánones comparados" },
   otherLang: "Idioma",
   theme: "Tema: claro, sepia, oscuro",
   textSize: "Tamaño del texto",
@@ -123,6 +125,7 @@ const es: typeof it = {
     dataset: "Datos de apoyo",
     commento: "Comentario histórico (en inglés)",
     dizionario: "Diccionario bíblico histórico (en inglés)",
+    opera: "Obra de consulta (en inglés)",
   },
   licenseState: {
     verificata: "Licencia verificada en la fuente",
@@ -162,7 +165,7 @@ const en: typeof it = {
   tagline: "From the source to today",
   devBadge: "Development version",
   skip: "Skip to content",
-  nav: { home: "Home", bible: "Bible", search: "Search", manuscripts: "Manuscripts", harmony: "Harmony", study: "My study", lexicon: "Lexicon", dictionary: "Dictionary", sources: "Sources and licenses", method: "Method", canons: "The canons compared" },
+  nav: { home: "Home", bible: "Bible", search: "Search", manuscripts: "Manuscripts", harmony: "Harmony", study: "My study", lexicon: "Lexicon", dictionary: "Dictionary", works: "Ancient works", sources: "Sources and licenses", method: "Method", canons: "The canons compared" },
   otherLang: "Language",
   theme: "Theme: light, sepia, dark",
   textSize: "Text size",
@@ -182,6 +185,7 @@ const en: typeof it = {
     dataset: "Supporting data",
     commento: "Historical commentary",
     dizionario: "Historical Bible dictionary",
+    opera: "Reference work",
   },
   licenseState: {
     verificata: "License verified at the source",

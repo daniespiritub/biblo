@@ -1,6 +1,7 @@
 // Testo di un'edizione della biblioteca per un libro intero, scaricato dal lettore solo quando l'edizione viene attivata.
 // Formato: { c: { capitolo standard: [versetti {n, s, c?, p?, html}] }, nv: [capitoli con allineamento non verificato] }
 import { books, library, libraryBook } from "../../../lib/data";
+import { seal } from "../../../lib/protect";
 
 export function getStaticPaths() {
   return library().flatMap((e) =>
@@ -8,7 +9,10 @@ export function getStaticPaths() {
   );
 }
 
-export function GET({ params }: { params: { ed: string; book: string } }) {
+export async function GET({ params }: { params: { ed: string; book: string } }) {
   const b = books().find((x) => x.osis.toLowerCase() === params.book)!;
-  return new Response(JSON.stringify(libraryBook(params.ed, b.osis)), { headers: { "Content-Type": "application/json" } });
+  const json = JSON.stringify(libraryBook(params.ed, b.osis));
+  // edizioni protette: file cifrato (decifrato solo in memoria dal lettore)
+  const body = library().find((e) => e.id === params.ed)?.protetto ? await seal(params.ed, json) : json;
+  return new Response(body, { headers: { "Content-Type": "application/json" } });
 }

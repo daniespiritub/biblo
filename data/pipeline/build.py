@@ -28,6 +28,10 @@ import titoli  # noqa: E402
 import audio  # noqa: E402
 import sword  # noqa: E402
 import parole_lib  # noqa: E402
+import strong as strongdict  # noqa: E402
+import piani  # noqa: E402
+import geo  # noqa: E402
+import genbook  # noqa: E402
 import robinson  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,6 +42,7 @@ NS = "{http://www.bibletechnologies.net/2003/OSIS/namespace}"
 chapters: dict = {}
 # edizioni con parole etichettate (lemma/Strong/analisi) da collegare al lessico
 LEMMI: set = set()
+STRONG: set = set()   # edizioni con numeri Strong su parole o frasi (KJV di eBible): campo k nel versetto
 # unverified[osis][cap] = edizioni il cui allineamento TVTMS non è stato verificato
 unverified: dict = {}
 
@@ -230,7 +235,7 @@ def build_usfm(ed: str) -> None:
         def new_verse(n: str, body: str):
             nonlocal cur, head
             cur = {"n": n, "html": to_html(clean_usfm(body))}
-            if ed in LEMMI:
+            if ed in LEMMI or ed in STRONG:
                 cur["_raw"] = body
             if head:
                 cur["h"] = head
@@ -401,12 +406,13 @@ def main() -> None:
     build_sblgnt()
     words = lessico.attach(chapters)   # prima dell'allineamento: usa la numerazione propria
     LEMMI.update(s["id"] for s in sources if s.get("lemmi"))
+    STRONG.update(s["id"] for s in sources if s.get("strong"))
     for s in sources:
         if s["origine"]["tipo"] == "ebible" and s["tipo"] != "dataset":
             build_usfm(s["id"])
             split_esdras(s["id"])
             merge_additions(s["id"])
-        elif s["origine"]["tipo"] == "crosswire" and s["tipo"] not in ("commento", "dizionario"):
+        elif s["origine"]["tipo"] == "crosswire" and s["tipo"] not in ("commento", "dizionario", "opera"):
             build_sword(s)
             merge_additions(s["id"])
         elif s["origine"].get("formato") == "robinson":
@@ -421,10 +427,13 @@ def main() -> None:
     # parole etichettate: estratte prima dell'allineamento (il campo segue il versetto)
     for caps in chapters.values():
         for eds in caps.values():
-            for e in LEMMI & set(eds):
+            for e in (LEMMI | STRONG) & set(eds):
                 for v in eds[e]:
                     if "_raw" in v:
-                        v["_w"] = parole_lib.words(v.pop("_raw"))
+                        if e in STRONG:
+                            v["_s"] = parole_lib.strong_tokens(v.pop("_raw"))
+                        else:
+                            v["_w"] = parole_lib.words(v.pop("_raw"))
     aligned, vreport = align(sources)
 
     # Biblioteca: edizioni caricate su richiesta nel lettore. Escono dai capitoli (e dal calcolo della
@@ -505,9 +514,13 @@ def main() -> None:
     print(f"titoli di sezione: it (Diodati) {n_it}, es (PDT) {rep_es['titoli']}, fuori griglia {len(rep_es['fuori_griglia'])}")
 
     # audio della Reina-Valera (LibriVox)
-    auds, arep = audio.load({osis: (max(c for c in caps if c) if caps else 0) for osis, caps in aligned.items()})
-    (OUT / "audio.json").write_text(json.dumps(arep, ensure_ascii=False, indent=1), "utf-8")
+    ncap = {osis: (max(c for c in caps if c) if caps else 0) for osis, caps in aligned.items()}
+    auds, arep = audio.load(ncap)
+    # audio della King James Version (LibriVox, inglese)
+    auds_en, arep_en = audio.load_kjv(ncap, RAW / "librivox-kjv" / "catalogo.json")
+    (OUT / "audio.json").write_text(json.dumps(arep | {"en": arep_en}, ensure_ascii=False, indent=1), "utf-8")
     print(f"audio LibriVox: {arep['capitoli_con_audio']}/{arep['capitoli_totali']} capitoli, {arep['file']} file")
+    print(f"audio LibriVox KJV: {arep_en['capitoli_con_audio']}/{arep_en['capitoli_totali']} capitoli, {arep_en['file']} file")
 
     # sezioni e canoni di Eusebio
     esecs, etables, erep = eusebio.load(valid)
@@ -546,9 +559,9 @@ def main() -> None:
             ti = {k: v for k, v in (("it", tit_it.get(osis, {}).get(c)), ("es", tit_es.get(osis, {}).get(c))) if v}
             if ti:
                 payload["tit"] = ti
-            au = auds.get(osis, {}).get(c)
+            au = {k: v for k, v in (("es", auds.get(osis, {}).get(c)), ("en", auds_en.get(osis, {}).get(c))) if v}
             if au:
-                payload["audio"] = {"es": au}
+                payload["audio"] = au
             eu = eus_by_ch.get(osis, {}).get(c)
             if eu:
                 payload["eus"] = eu
@@ -588,6 +601,7 @@ def main() -> None:
     # biblioteca: data/build/biblioteca/<ed>/<osis>.json = {"c": {cap: [versetti]}, "nv": [capitoli non verificati]}
     # (dopo il lessico: le parole etichettate vengono collegate alle sue voci)
     linker = parole_lib.Linker(json.loads((OUT / "lessico_grc.json").read_text("utf-8")))
+    strong_kjv = parole_lib.StrongStats()
     lrep: dict = {}
     for e, bks in lib.items():
         d = OUT / "biblioteca" / e
@@ -597,6 +611,10 @@ def main() -> None:
         for osis, caps in bks.items():
             for vs in caps.values():
                 for v in vs:
+                    st = v.pop("_s", None)
+                    if st is not None:
+                        strong_kjv.add(e, osis, v, st)
+                        continue
                     ws = v.pop("_w", None)
                     if ws is None:
                         continue
@@ -632,6 +650,13 @@ def main() -> None:
                   f"con analisi {wst['con_analisi']}, metodi {wst['metodi']}, versetti non allineati {wst['versetti_non_allineati']}")
         print(f"  biblioteca {e}: {len(bks)} libri, {n} versetti, non verificati {lrep[e]['capitoli_non_verificati']} capitoli")
     (OUT / "biblioteca.json").write_text(json.dumps(lrep, ensure_ascii=False, indent=1), "utf-8")
+    if strong_kjv.n:
+        (OUT / "strong_kjv.json").write_text(json.dumps(strong_kjv.result(), ensure_ascii=False, separators=(",", ":")), "utf-8")
+        print(f"  numeri Strong: {strong_kjv.report()}")
+    print(f"  dizionari di Strong: {strongdict.build(RAW, OUT)}")
+    print(f"  piani di lettura: {piani.build(OUT)}")
+    print(f"  luoghi e mappa: {geo.build(RAW, OUT)}")
+    print(f"  opere di consultazione: {genbook.build(RAW, OUT, sources)}")
     r = words["rapporto"]
     print(f"lemmi: versetti collegati {r['versetti_collegati']}, diversi dalla v1.2 {len(r['versetti_diversi'])}, "
           f"senza dati {len(r['versetti_senza_dati'])}; lemmi {lex_stats['lemmi']}, con glossa EN {lex_stats['con_glossa_en']}")

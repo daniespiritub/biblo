@@ -24,7 +24,7 @@ const cfg = {
   dictBase: url.dictionary(lang),
   studyBase: url.study(lang),
   lemmaBase: url.lemma(lang, ""),
-  eds: Object.fromEntries([...eds, ...lib].map((e) => [e.id, { sigla: e.sigla, lingua: e.lingua, dir: e.dir, warn: e.stato_licenza === "da_verificare", lib: !!e.biblioteca, lemmi: !!(e as any).lemmi }])),
+  eds: Object.fromEntries([...eds, ...lib].map((e) => [e.id, { sigla: e.sigla, lingua: e.lingua, dir: e.dir, warn: e.stato_licenza === "da_verificare", lib: !!e.biblioteca, lemmi: !!(e as any).lemmi, strong: !!(e as any).strong }])),
   groups: Object.fromEntries(groups.map(([l, ids]) => ["@" + l, ids])),
 };
 ---
@@ -124,6 +124,7 @@ const cfg = {
 </div>
 
 <script>
+  import { unseal } from "../lib/protect";
   import {
     POS, FIELDS, H_POS, H_TYPE, STEM_H, STEM_A, CONJ, PERSON, GENDER, NUMBER, STATE,
     decodeGreek, decodeHebrew, hebrewFeatures, type HFeat,
@@ -152,7 +153,7 @@ const cfg = {
   // ---------------------------------------------------------------- dati
   const cache = new Map<string, Promise<EdData>>();
   const load = (ed: string) => {
-    if (!cache.has(ed)) cache.set(ed, fetch(`/cerca/${ed}.json`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }));
+    if (!cache.has(ed)) cache.set(ed, fetch(`/cerca/${ed}.json`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then((d) => unseal<EdData>(ed, d)));
     return cache.get(ed)!;
   };
   let lexRows: Row[] | null = null;
@@ -160,7 +161,9 @@ const cfg = {
   const loadLex = async () => (lexRows ??= await (await fetch("/lessico.json")).json());
 
   // testi originali con lemmi e analisi: WLC, SBLGNT e le edizioni greche della biblioteca collegate al lessico
-  const isOrig = (ed: string) => ed === "wlc" || ed === "sblgnt" || !!C.eds[ed]?.lemmi;
+  // la KJV con numeri Strong: si cerca per voce del lessico (numero Strong), senza grammatica
+  const isStrong = (ed: string) => !!C.eds[ed]?.strong;
+  const isOrig = (ed: string) => ed === "wlc" || ed === "sblgnt" || !!C.eds[ed]?.lemmi || isStrong(ed);
   const TRANSL: string[] = Object.entries(C.eds).filter(([id, e]: [string, any]) => !isOrig(id) && !e.lib).map(([id]) => id);
   const isMulti = (v: string) => v === "*" || v.startsWith("@");
   const listOf = (v: string): string[] => (v === "*" ? TRANSL : v.startsWith("@") ? C.groups[v] ?? [] : [v]);
@@ -199,6 +202,12 @@ const cfg = {
     }
     return terms;
   }
+  // nelle traduzioni il testo si divide anche all'apostrofo (LORD’s → LORD, s; dell'uomo → dell, uomo):
+  // una parola cercata con l'apostrofo diventa la frase delle sue parti
+  const splitApos = (terms: Term[]): Term[] => terms.map((t) => {
+    const words = t.words.flatMap((w) => { const parts = w.w.split("'").filter(Boolean); return parts.map((p, i) => ({ w: p, prefix: i === parts.length - 1 && w.prefix })); });
+    return words.length === t.words.length ? t : { ...t, kind: "phrase", words };
+  });
   const wordHit = (tok: string, w: { w: string; prefix: boolean }, whole: boolean) =>
     w.prefix ? tok.startsWith(w.w) : whole ? tok === w.w : tok.includes(w.w);
 
@@ -329,7 +338,7 @@ const cfg = {
       const lw = document.createElement("div"); lw.className = "lemmafld";
       const ll = document.createElement("label"); ll.className = "fld";
       const ls = document.createElement("span"); ls.textContent = T.lemma;
-      const li = document.createElement("input"); li.type = "search"; li.placeholder = heb ? "ברא · bara · H1254a" : "λύω · luo · G3089";
+      const li = document.createElement("input"); li.type = "search"; li.placeholder = isStrong(ed) ? "H7225 · G26 · love · ἀγάπη" : heb ? "ברא · bara · H1254a" : "λύω · luo · G3089";
       li.value = c.lemmaLabel ?? ""; li.setAttribute("aria-autocomplete", "list");
       const sug = document.createElement("ul"); sug.className = "sugg"; sug.hidden = true;
       ll.append(ls, li); lw.append(ll, sug);
@@ -337,22 +346,34 @@ const cfg = {
         c.lemma = undefined; c.lemmaLabel = li.value;
         const term = fold(li.value.trim(), true).replace(/\./g, "");
         if (!term) { sug.hidden = true; return; }
-        const rows = (await loadLex()).filter((r) => !!r[8] === heb);
+        const rows = (await loadLex()).filter((r) => isStrong(ed) || !!r[8] === heb);
         const f2 = (x: string) => fold(x, true).replace(/\./g, "");
         const exact = rows.filter((r) => f2(r[1]) === term || f2(r[2]) === term || r[0].toLowerCase() === term || r[4].toLowerCase().split(" ").includes(term));
         const starts = rows.filter((r) => !exact.includes(r) && (f2(r[1]).startsWith(term) || f2(r[2]).startsWith(term) || r[3].toLowerCase().startsWith(term)));
         const list = [...exact, ...starts].slice(0, 8);
+        // KJV: un numero Strong scritto a mano vale anche se il lessico non ha quella voce
+        const sm = isStrong(ed) ? li.value.trim().match(/^([HhGg])0*(\d{1,4})$/) : null;
+        const typed = sm ? sm[1].toUpperCase() + sm[2].padStart(4, "0") : "";
         sug.replaceChildren(...list.map((r) => {
           const item = document.createElement("li");
           const b = document.createElement("button"); b.type = "button";
-          const g = document.createElement("span"); g.className = heb ? "he" : "grc"; g.lang = heb ? "he" : "grc"; g.textContent = r[1];
+          const rh = isStrong(ed) ? !!r[8] : heb;
+          const g = document.createElement("span"); g.className = rh ? "he" : "grc"; g.lang = rh ? "he" : "grc"; g.textContent = r[1];
           const meta = document.createElement("span"); meta.className = "meta"; meta.textContent = ` ${r[2]} · ${({ it: r[6], es: r[7], en: "" })[LANG] || r[3]} · ${r[0]} · ${r[5]}`;
           b.append(g, meta);
           b.onclick = () => { c.lemma = r[0]; c.lemmaLabel = `${r[1]} (${r[0]})`; li.value = c.lemmaLabel; sug.hidden = true; };
           item.append(b);
           return item;
         }));
-        sug.hidden = !list.length;
+        if (typed) {
+          c.lemma = typed; c.lemmaLabel = typed;
+          if (!list.some((r) => r[0] === typed)) {
+            const item = document.createElement("li"), b = document.createElement("button"); b.type = "button"; b.textContent = typed;
+            b.onclick = () => { c.lemma = typed; c.lemmaLabel = typed; li.value = typed; sug.hidden = true; };
+            item.append(b); sug.prepend(item);
+          }
+        }
+        sug.hidden = !list.length && !typed;
       });
       li.addEventListener("blur", () => setTimeout(() => (sug.hidden = true), 200));
       box.append(lw);
@@ -365,6 +386,7 @@ const cfg = {
       fl.append(fs, fi);
       box.append(fl);
 
+      if (isStrong(ed)) { fl.hidden = true; condsBox.append(box); return; }   // KJV: solo la voce (numero Strong)
       // grammatica
       const grid = document.createElement("div"); grid.className = "ggrid";
       const fields = heb ? hebrewFields(c.f.lang ?? "") : greekFields();
@@ -387,10 +409,11 @@ const cfg = {
 
   function syncMode() {
     const o = isOrig(edSel.value);
-    $("libnote").hidden = !((C.eds[edSel.value]?.lib && !C.eds[edSel.value]?.lemmi) || edSel.value.startsWith("@"));
+    $("libnote").hidden = !((C.eds[edSel.value]?.lib && !C.eds[edSel.value]?.lemmi && !isStrong(edSel.value)) || edSel.value.startsWith("@"));
     orig.hidden = !o;
     $("qlabel").textContent = o ? T.textOrig : T.text;
-    q.placeholder = o ? (edSel.value === "wlc" ? "בְּרֵאשִׁית" : "λόγος") : T.textPh;
+    if (isStrong(edSel.value)) $("qlabel").textContent = T.text;
+    q.placeholder = o && !isStrong(edSel.value) ? (edSel.value === "wlc" ? "בְּרֵאשִׁית" : "λόγος") : T.textPh;
     renderConds();
   }
 
@@ -439,10 +462,13 @@ const cfg = {
 
   function searchEdition(data: EdData, terms: Term[], rx: RegExp | null, active: Cond[], ia: boolean, whole: boolean, any: boolean, hits: Hit[]) {
     const ed = data.ed, isHeb = ed === "wlc";
+    if (!isHeb && wordRe(ed) === WORD_T) terms = splitApos(terms);
     // indici dei lemmi scelti
     const lemmaIdx: (Set<number> | null)[] = active.map((c) => {
       if (!c.lemma) return null;
-      const keys = isHeb ? [c.lemma] : (lexRows ?? []).filter((r) => r[0] === c.lemma).map((r) => r[1]);
+      const keys = isHeb ? [c.lemma] : isStrong(ed)
+        ? [...new Set([...(/^[HG]\d{4}$/.test(c.lemma) ? [c.lemma] : []), ...(lexRows ?? []).filter((r) => r[0] === c.lemma).flatMap((r) => String(r[4] || "").split(" ").map((x) => (x.match(/^[HG]\d{4}/) || [""])[0]).filter(Boolean))])]
+        : (lexRows ?? []).filter((r) => r[0] === c.lemma).map((r) => r[1]);
       const set = new Set<number>();
       data.lem.forEach((l, i) => { if (keys.includes(l)) set.add(i); });
       return set;

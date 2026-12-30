@@ -14,6 +14,7 @@ export interface Store {
   plan?: { id: string; start: string; done: number[] };   // piano di lettura in corso
   pages: Record<string, Page>;           // quaderno: diario e pagine tematiche
   nbs: Record<string, Notebook>;         // quaderni tematici
+  wh?: Record<string, Record<string, string>>;   // parole evidenziate: "edizione|OSIS.cap.riga|numero proprio" -> {indice parola: colore}
 }
 
 const KEY = "studio:v1";
@@ -58,6 +59,7 @@ export function merge(into: Store, other: Partial<Store>): number {
     if (p && typeof p.h === "string" && (!into.pages[id] || (p.upd ?? 0) >= into.pages[id].upd)) { into.pages[id] = { ...p, tags: p.tags ?? [] }; n++; }
   }
   for (const [r, d] of Object.entries(other.bm ?? {})) { into.bm[r] = d; n++; }
+  for (const [k, w] of Object.entries(other.wh ?? {})) { if (w && typeof w === "object") { into.wh = into.wh ?? {}; into.wh[k] = { ...(into.wh[k] ?? {}), ...w }; n++; } }
   Object.assign(into.labels, other.labels ?? {});
   if (other.plan && !into.plan) { into.plan = other.plan; n++; }
   return n;

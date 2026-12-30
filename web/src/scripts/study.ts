@@ -51,7 +51,118 @@ function init(C: Cfg, reader: HTMLElement) {
     }
   }
   paint();
-  window.addEventListener("storage", (e) => { if (e.key === "studio:v1") paint(); });
+  window.addEventListener("storage", (e) => { if (e.key === "studio:v1") { paint(); paintAllWords(); } });
+
+  // ---------------------------------------------------------------- parole evidenziate (10 colori)
+  // Si seleziona del testo in un versetto di qualsiasi edizione e si sceglie un colore. Si salvano le posizioni delle
+  // parole (stessa divisione in parole per salvare e per ridisegnare), per edizione e versetto proprio.
+  const WH_RE = /\p{L}[\p{L}\p{M}’ʼ'᾽]*/gu;
+  const whKey = (v: HTMLElement) => {
+    const cell = v.closest<HTMLElement>(".cell[data-ed]"), row = v.closest<HTMLElement>(".row[id^='v']");
+    return cell && row ? `${cell.dataset.ed}|${refOf(sOf(row))}|${v.querySelector(".vn")?.textContent?.trim() ?? ""}` : "";
+  };
+  const textNodes = (root: Node) => {
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const out: Text[] = []; let n: Node | null;
+    while ((n = w.nextNode())) out.push(n as Text);
+    return out;
+  };
+  function paintWords(v: HTMLElement, s: Store) {
+    const tx = v.querySelector<HTMLElement>(".txt"); if (!tx) return;
+    tx.querySelectorAll("mark.whl").forEach((m) => { const p = m.parentNode!; m.replaceWith(...m.childNodes); p.normalize(); });
+    const map = s.wh?.[whKey(v)]; if (!map) return;
+    let i = 0;
+    for (const t of textNodes(tx)) {
+      // parole vicine dello stesso colore: un solo segno, spazio compreso
+      const spans: [number, number, string][] = [];
+      let prevIdx = -2;
+      for (const m of t.data.matchAll(WH_RE)) {
+        const c = map[i];
+        if (c) {
+          const last = spans[spans.length - 1];
+          if (last && last[2] === c && prevIdx === i - 1) last[1] = m.index! + m[0].length;
+          else spans.push([m.index!, m.index! + m[0].length, c]);
+          prevIdx = i;
+        }
+        i++;
+      }
+      for (const [a, z, c] of spans.reverse()) {   // dalla fine: le posizioni precedenti restano valide
+        const r = document.createRange(); r.setStart(t, a); r.setEnd(t, z);
+        const mk = el("mark", "whl"); mk.dataset.c = c; r.surroundContents(mk);
+      }
+    }
+  }
+  function paintAllWords(s: Store = load(), root: ParentNode = reader) {
+    if (!s.wh || !Object.keys(s.wh).length) { root.querySelectorAll("mark.whl").forEach((m) => { const p = m.parentNode!; m.replaceWith(...m.childNodes); p.normalize(); }); return; }
+    root.querySelectorAll<HTMLElement>(".cell[data-ed] .verse").forEach((v) => paintWords(v, s));
+  }
+  paintAllWords();
+  // edizioni della biblioteca caricate dopo: si colorano quando compaiono
+  new MutationObserver((ms) => {
+    const s = load(); if (!s.wh) return;
+    for (const m of ms) m.addedNodes.forEach((n) => { if (n instanceof HTMLElement && n.matches(".cell[data-ed]")) paintAllWords(s, n); });
+  }).observe(reader, { childList: true, subtree: true });
+
+  const whBar = el("div", "whbar"); whBar.hidden = true; whBar.setAttribute("role", "toolbar"); whBar.setAttribute("aria-label", T.wordHl);
+  document.body.append(whBar);
+  // punto (n, o) rispetto al punto (n2, o2): -1 prima, 0 uguale, 1 dopo
+  const cmp = (n: Node, o: number, n2: Node, o2: number) => { const r = document.createRange(); r.setStart(n2, o2); return r.comparePoint(n, o); };
+  function selectedWords() {
+    const sel = getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return null;
+    const range = sel.getRangeAt(0);
+    const vOf = (n: Node) => (n.nodeType === 1 ? (n as Element) : n.parentElement)?.closest<HTMLElement>(".verse");
+    const v = vOf(range.startContainer);
+    if (!v || v !== vOf(range.endContainer) || !reader.contains(v) || !v.closest(".cell[data-ed]")) return null;
+    const tx = v.querySelector(".txt"); if (!tx) return null;
+    const idx: number[] = []; let i = 0;
+    for (const t of textNodes(tx)) for (const m of t.data.matchAll(WH_RE)) {
+      if (cmp(t, m.index! + m[0].length, range.startContainer, range.startOffset) === 1 && cmp(t, m.index!, range.endContainer, range.endOffset) === -1) idx.push(i);
+      i++;
+    }
+    return idx.length ? { v, idx, rect: range.getBoundingClientRect() } : null;
+  }
+  function showWhBar() {
+    const info = selectedWords();
+    if (!info) { whBar.hidden = true; return; }
+    const st = load(), key = whKey(info.v), cur = st.wh?.[key] ?? {};
+    whBar.replaceChildren(el("span", "wh-t", T.wordHl));
+    const apply = (c: string) => {
+      const now = update((x) => {
+        x.wh = x.wh ?? {};
+        const m = { ...(x.wh[key] ?? {}) };
+        info.idx.forEach((i) => { if (c) m[i] = c; else delete m[i]; });
+        if (Object.keys(m).length) x.wh[key] = m; else delete x.wh[key];
+      });
+      paintWords(info.v, now);
+      getSelection()?.removeAllRanges();
+      whBar.hidden = true;
+    };
+    for (const c of COLORS) {
+      const b = el("button", "vm-sw"); b.type = "button"; b.dataset.c = c;
+      b.title = `${T.wordHl}: ${st.labels[c] || T.colors[c]}`; b.setAttribute("aria-label", b.title);
+      b.onmousedown = (e) => e.preventDefault();   // la selezione non si perde
+      b.onclick = (e) => { e.stopPropagation(); apply(c); };
+      whBar.append(b);
+    }
+    if (info.idx.some((i) => cur[i])) {
+      const x = el("button", "vm-sw none", "×"); x.type = "button"; x.title = T.wordHlErase; x.setAttribute("aria-label", T.wordHlErase);
+      x.onmousedown = (e) => e.preventDefault();
+      x.onclick = (e) => { e.stopPropagation(); apply(""); };
+      whBar.append(x);
+    }
+    whBar.hidden = false;
+    const r = info.rect, bw = whBar.offsetWidth, bh = whBar.offsetHeight;
+    let left = r.left + window.scrollX + r.width / 2 - bw / 2;
+    left = Math.max(window.scrollX + 8, Math.min(left, window.scrollX + document.documentElement.clientWidth - bw - 8));
+    // sopra la selezione (sotto, se non c'è spazio): sul telefono il menu nativo di solito sta sopra, quindi sotto
+    const touch = matchMedia("(pointer: coarse)").matches;
+    let top = touch || r.top - bh - 10 < 64 ? r.bottom + window.scrollY + 10 : r.top + window.scrollY - bh - 10;
+    whBar.style.left = left + "px"; whBar.style.top = top + "px";
+  }
+  let whTimer = 0;
+  document.addEventListener("selectionchange", () => { clearTimeout(whTimer); whTimer = window.setTimeout(showWhBar, 350); });
+  document.addEventListener("mousedown", (e) => { if (!whBar.hidden && !e.composedPath().includes(whBar)) whBar.hidden = true; });
 
   // ---------------------------------------------------------------- testo dalle celle
   function cellVerses(row: HTMLElement, ed: string) {

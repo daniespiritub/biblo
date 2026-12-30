@@ -667,5 +667,37 @@
   "thakjv": {
     "url": "https://ebible.org/Scriptures/thaKJV_usfm.zip",
     "sha256": "8ed3e0973ce72ce643a7cc51129a3b1f3df087c73949b7ad88d58206b22239bf"
+  },
+  "strong-heb:path": {
+    "commit": "21c9add13bc727d3a951361778e97e3ff7afd1ce",
+    "sha256": "96199f9b5266c7571de2cbe93cee4ef3a5d6b2cfdef9107a035f7aa8cdfb2a11"
+  },
+  "strong-grc:path": {
+    "commit": "0acd2f251c2d35ff8db2dece4e0593979d3ac223",
+    "sha256": "abbb1235faf381fc2dde7389bb08d33ab16f4eb3f641b431a7dd1bbab2fd6efc"
+  },
+  "librivox-kjv": {
+    "query": [
+      "title=^Bible (KJV)"
+    ],
+    "audiolibri": 73,
+    "sha256": "bee87d11dcbc00da3f8edbaf8d64827f27fa6b3ab1725a5b4a62d347fcd76563"
+  },
+  "mccheyne": {
+    "url": "http://www.edginet.org/mcheyne/server.php?cal=classic&bible=kjv&day={day}",
+    "sha256": "9acae46a2e05f49c6bc39906fb9d243b299e4f297a2fa9516726551abc6b4ebe",
+    "nota": "hash dei soli riferimenti"
+  },
+  "openbible-geo:path": {
+    "commit": "7eb18a5ee62f27b9b93bd6689ea272d76dd23b8f",
+    "sha256": "b83044257259836016dfc2024b47caa259cd4765eadfd2d4d8abe29ea861b848"
+  },
+  "naturalearth:path": {
+    "commit": "ca96624a56bd078437bca8184e78163e5039ad19",
+    "sha256": "2e1bcedf315f4451c2eac7507c266494e4ea33a0df9db65cc4cbb2e9f87e7714"
+  },
+  "josephus": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Josephus.zip",
+    "sha256": "2033ee6a2316114f2272f1085a8f5af0b064feae50724bb57c11a3f9f8e33f11"
   }
 }

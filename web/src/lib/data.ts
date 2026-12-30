@@ -12,7 +12,7 @@ export interface Source {
   lingua: string;
   dir: "ltr" | "rtl";
   testamento: string[];
-  tipo: "trascrizione_manoscritto" | "edizione_critica" | "edizione_storica" | "traduzione" | "dataset" | "commento" | "dizionario";
+  tipo: "trascrizione_manoscritto" | "edizione_critica" | "edizione_storica" | "traduzione" | "dataset" | "commento" | "dizionario" | "opera";
   licenza_nota?: Record<Lang, string>;
   titolo: Record<Lang, string>;
   descrizione: Record<Lang, string>;
@@ -24,6 +24,8 @@ export interface Source {
   biblioteca?: boolean;
   /** testo concesso con permesso che vieta copie sul dispositivo: niente file di ricerca, niente Storia del passo, niente copia locale (no-store) */
   nessuna_copia?: boolean;
+  /** testo concesso solo cifrato sul dispositivo (lib/protect.ts): file del libro e indice di ricerca cifrati */
+  protetto?: boolean;
   rischio?: Record<Lang, string>;
   origine: Record<string, string>;
   home: string;
@@ -42,7 +44,7 @@ export interface Book {
 
 export interface Token { t?: string; l?: string; m?: string; k?: 1; q?: string; g?: string; p?: string }
 export interface AppEntry { lemma?: string; ed?: string[]; alts?: { r: string; ed: string[] }[]; raw: string }
-export interface Verse { n: string; s: string; c?: number; p?: 1; html?: string; text?: string; tokens?: Token[]; app?: AppEntry[]; w?: [string, string][] }
+export interface Verse { n: string; s: string; c?: number; p?: 1; html?: string; text?: string; tokens?: Token[]; app?: AppEntry[]; w?: [string, string][]; k?: string }
 export interface Chapter { book: string; chapter: number; editions: Record<string, Verse[]>; non_verificato?: string[];
   xref?: Record<string, [string, number][]>; wit?: Record<string, [string, string, string?][]> }
 export interface MsInfo { id: string; secolo: string; anni: string[]; luoghi: { ist: string; citta: string; segn: string; url: string }[]; docID: string; nome: string; versetti: number;
@@ -79,14 +81,16 @@ export const sources = (): Source[] => (_sources ??= read<{ sources: Source[] }>
   return s;
 }));
 export const sourceById = (id: string) => sources().find((s) => s.id === id)!;
-export const editions = (): Source[] => sources().filter((s) => s.tipo !== "dataset" && s.tipo !== "commento" && s.tipo !== "dizionario" && !s.biblioteca);
+export const editions = (): Source[] => sources().filter((s) => s.tipo !== "dataset" && s.tipo !== "commento" && s.tipo !== "dizionario" && s.tipo !== "opera" && !s.biblioteca);
+/** opere di consultazione (Flavio Giuseppe...): pipeline genbook.py */
+export const works = (): Source[] => sources().filter((s) => s.tipo === "opera");
 /** Commentari e dizionari storici (pubblico dominio), mostrati nei pannelli e nella pagina del dizionario. */
 export const commentaries = (): Source[] => sources().filter((s) => s.tipo === "commento");
 export const dictionaries = (): Source[] => sources().filter((s) => s.tipo === "dizionario");
 /** edizioni della biblioteca: caricate nel lettore solo quando il lettore le attiva */
 export const library = (): Source[] => sources().filter((s) => s.biblioteca);
 /** licenza che vieta di modificare il testo (ND, «senza modifiche», «senza alterare»): niente traduzioni automatiche mostrate in Biblo */
-export const noDerivs = (s: Source) => /ND|No Deriv|senza modific|senza alter/i.test(s.licenza) || /senza alterare/i.test(s.descrizione?.it ?? "");
+export const noDerivs = (s: Source) => !!s.protetto || /ND|No Deriv|senza modific|senza alter/i.test(s.licenza) || /senza alterare/i.test(s.descrizione?.it ?? "");
 export interface LibBook { c: Record<string, Verse[]>; nv: number[] }
 export const libraryBook = (ed: string, osis: string): LibBook => read<LibBook>(`biblioteca/${ed}/${osis}.json`);
 export const versification = () => read<VersReport>("versification.json");
@@ -147,3 +151,26 @@ export const dictionary = (id: string): Record<string, string> => {
   }
   return _dicts.get(id)!;
 };
+
+// ---- dizionari di Strong e rese della KJV (pipeline: strong.py)
+/** w parola, x traslitterazione, p pronuncia, o origine, d significato, e nota, k rese KJV secondo Strong;
+ *  n/v/r/rn: occorrenze, versetti e rese (frase, volte) nella KJV di eBible. Rimandi nel testo: {H0024}. */
+export interface StrongEntry { w?: string; x?: string; p?: string; lang?: string; o?: string; d?: string; e?: string; k?: string; n?: number; v?: number; r?: [string, number][]; rn?: number }
+let _strong: Record<string, StrongEntry> | undefined;
+export const strongData = () => (_strong ??= fs.existsSync(path.join(BUILD, "strong.json")) ? read<Record<string, StrongEntry>>("strong.json") : {});
+/** file di /strong-dati/: lettera + centinaia (H74 = H7400–H7499) */
+/** piani di lettura con letture fissate dalla fonte (pipeline: piani.py) */
+export const plans = (): Record<string, [string, number, number, number, number][][]> => (fs.existsSync(path.join(BUILD, "piani.json")) ? read("piani.json") : {});
+/** luoghi del capitolo (pipeline: geo.py): [nome, tipo, lon, lat, fiducia 0–1000, versetti, slug OpenBible] */
+export type GeoPlace = [string, string, number, number, number, number[], string];
+let _geo: Record<string, GeoPlace[]> | undefined;
+export const geoChapter = (osis: string, c: number): GeoPlace[] => ((_geo ??= fs.existsSync(path.join(BUILD, "geo.json")) ? read("geo.json") : {})[`${osis}.${c}`] ?? []);
+export const basemap = () => (fs.existsSync(path.join(BUILD, "mappa.json")) ? fs.readFileSync(path.join(BUILD, "mappa.json"), "utf-8") : "{}");
+/** file delle opere di consultazione (pipeline: genbook.py): data/build/opere/<id>/<file>.json */
+export const workFiles = (): [string, string][] => {
+  const dir = path.join(BUILD, "opere");
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir).flatMap((id) => fs.readdirSync(path.join(dir, id)).map((f) => [id, f.replace(/\.json$/, "")] as [string, string]));
+};
+export const workFile = (id: string, f: string) => fs.readFileSync(path.join(BUILD, "opere", id, `${f}.json`), "utf-8");
+export const strongShard = (id: string) => id[0] + Math.floor(Number(id.slice(1)) / 100);

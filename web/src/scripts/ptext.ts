@@ -1,9 +1,10 @@
 // Testo dei passi per le anteprime (canoni di Eusebio): usa i file di ricerca /cerca/<ed>.json.
+import { unseal } from "../lib/protect";
 interface EdData { ed: string; books: string[]; v: any[][] }
 const cache: Record<string, Promise<{ d: EdData; idx: Map<string, number> }>> = {};
 
 export function loadEd(ed: string) {
-  return (cache[ed] ??= fetch(`/cerca/${ed}.json`).then((r) => r.json()).then((d: EdData) => {
+  return (cache[ed] ??= fetch(`/cerca/${ed}.json`).then((r) => r.json()).then((d) => unseal<EdData>(ed, d)).then((d: EdData) => {
     const idx = new Map<string, number>();
     d.v.forEach((row, i) => { const k = `${d.books[row[0]]}.${row[1]}.${row[2]}`; if (!idx.has(k)) idx.set(k, i); });
     return { d, idx };

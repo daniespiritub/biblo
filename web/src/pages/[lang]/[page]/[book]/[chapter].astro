@@ -3,7 +3,7 @@ import Base from "../../../../layouts/Base.astro";
 import { srcText } from "../../../../lib/srctext";
 import {
   books, bookSlug, bookBySlug, chapter, sourceById, lexicon, lexiconHe, manuscripts,
-  intfMetaOk, noDerivs, type Lang, type Verse, type Token, type Source,
+  intfMetaOk, noDerivs, geoChapter, type Lang, type Verse, type Token, type Source,
 } from "../../../../lib/data";
 import { LANGS, SLUG, T, EDITIONS_GNT, url } from "../../../../lib/i18n";
 import { L } from "../../../../lib/lex-i18n";
@@ -146,11 +146,21 @@ const titT = {
   en: { toggle: "Section headings", jump: "Sections of the chapter", src: "Section heading added by the edition: an editorial choice, not part of the ancient text" },
 }[lang];
 // audio della Reina-Valera (LibriVox, pubblico dominio)
-const AU: { url: string; da: number; a: number; lettore: string; secondi: number; pagina: string } | undefined = lang === "en" ? undefined : (ch as any).audio?.es;
+// e della King James Version (LibriVox, inglese): prima la registrazione nella lingua dell'interfaccia
+type AuT = { url: string; da: number; a: number; lettore: string; secondi: number; pagina: string };
+const AUS: [string, AuT][] = (lang === "en" ? ["en", "es"] : ["es", "en"]).map((k) => [k, (ch as any).audio?.[k]] as [string, AuT]).filter(([, a]) => a);
+const AU = AUS[0]?.[1];
+// luoghi nominati nel capitolo (OpenBible.info, CC BY 4.0) e testi della mappa
+const GEO = geoChapter(b.osis, c);
+const mapT = {
+  it: { btn: "Mappa", title: "Luoghi nominati in questo capitolo", conf: ["identificazione sicura", "probabile", "incerta", "molto incerta"], v: "v.", more: "Scheda su OpenBible.info", note: "Posizioni e grado di fiducia degli studi: OpenBible.info (CC BY 4.0). Base: Natural Earth (pubblico dominio). Nomi in inglese, come nella fonte.", loading: "Caricamento della mappa…", error: "Mappa non disponibile.", type: { settlement: "città", region: "regione", river: "fiume", mountain: "monte", "body of water": "mare o lago", island: "isola", people: "popolo" } },
+  es: { btn: "Mapa", title: "Lugares nombrados en este capítulo", conf: ["identificación segura", "probable", "incierta", "muy incierta"], v: "v.", more: "Ficha en OpenBible.info", note: "Posiciones y grado de confianza de los estudios: OpenBible.info (CC BY 4.0). Base: Natural Earth (dominio público). Nombres en inglés, como en la fuente.", loading: "Cargando el mapa…", error: "Mapa no disponible.", type: { settlement: "ciudad", region: "región", river: "río", mountain: "monte", "body of water": "mar o lago", island: "isla", people: "pueblo" } },
+  en: { btn: "Map", title: "Places named in this chapter", conf: ["secure identification", "likely", "uncertain", "very uncertain"], v: "v.", more: "Details on OpenBible.info", note: "Positions and scholarly confidence: OpenBible.info (CC BY 4.0). Basemap: Natural Earth (public domain). Names in English, as in the source.", loading: "Loading the map…", error: "Map not available.", type: { settlement: "settlement", region: "region", river: "river", mountain: "mountain", "body of water": "sea or lake", island: "island", people: "people" } },
+}[lang];
 const auT = {
-  it: { label: "Ascolta il capitolo in spagnolo (Reina-Valera)", multi: (a: number, z: number) => `Il file contiene i capitoli ${a}–${z}: questo capitolo può trovarsi più avanti nella registrazione.`, by: "lettura di", pd: "registrazione LibriVox, pubblico dominio" },
-  es: { label: "Escuchar el capítulo (Reina-Valera)", multi: (a: number, z: number) => `El archivo contiene los capítulos ${a}–${z}: este capítulo puede estar más adelante en la grabación.`, by: "lectura de", pd: "grabación de LibriVox, dominio público" },
-  en: { label: "Listen to the chapter in Spanish (Reina-Valera)", multi: (a: number, z: number) => `The file contains chapters ${a}–${z}: this chapter may come later in the recording.`, by: "read by", pd: "LibriVox recording, public domain" },
+  it: { lab: { es: "In spagnolo · Reina-Valera", en: "In inglese · King James Version" }, label: "Ascolta il capitolo in spagnolo (Reina-Valera)", multi: (a: number, z: number) => `Il file contiene i capitoli ${a}–${z}: questo capitolo può trovarsi più avanti nella registrazione.`, by: "lettura di", pd: "registrazione LibriVox, pubblico dominio" },
+  es: { lab: { es: "En español · Reina-Valera", en: "En inglés · King James Version" }, label: "Escuchar el capítulo (Reina-Valera)", multi: (a: number, z: number) => `El archivo contiene los capítulos ${a}–${z}: este capítulo puede estar más adelante en la grabación.`, by: "lectura de", pd: "grabación de LibriVox, dominio público" },
+  en: { lab: { es: "In Spanish · Reina-Valera", en: "In English · King James Version" }, label: "Listen to the chapter in Spanish (Reina-Valera)", multi: (a: number, z: number) => `The file contains chapters ${a}–${z}: this chapter may come later in the recording.`, by: "read by", pd: "LibriVox recording, public domain" },
 }[lang];
 // barra compatta sopra il testo: edizioni, ascolto, sezioni, differenze, spazio di studio
 const rbT = {
@@ -245,15 +255,30 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
         <details class="rb" data-rb="audio">
           <summary class="rb-btn"><span class="rb-ico" aria-hidden="true">♪</span> <span>{rbT.listen}</span></summary>
           <div class="rb-pop">
-            <div class="audiobar" lang={lang}>
-              <span class="ab-l">{auT.label}</span>
-              <audio controls preload="none" src={AU.url}></audio>
-              <span class="ab-m">
-                {AU.da !== AU.a && <>{auT.multi(AU.da, AU.a)} · </>}
-                {mmss(AU.secondi)} · {auT.by} {AU.lettore} · <a href={AU.pagina} rel="noopener" target="_blank">{auT.pd}</a>
-              </span>
-            </div>
+            {AUS.map(([k, A]) => (
+              <div class="audiobar" lang={lang}>
+                <span class="ab-l">{(auT as any).lab[k]}</span>
+                <audio controls preload="none" src={A.url} lang={k}></audio>
+                <span class="ab-m">
+                  {A.da !== A.a && <>{auT.multi(A.da, A.a)} · </>}
+                  {mmss(A.secondi)} · {auT.by} <span translate="no">{A.lettore}</span> · <a href={A.pagina} rel="noopener" target="_blank">{auT.pd}</a>
+                </span>
               </div>
+            ))}
+              </div>
+        </details>
+      )}
+      {GEO.length > 0 && (
+        <details class="rb" data-rb="map">
+          <summary class="rb-btn"><span class="rb-ico" aria-hidden="true">⌖</span> <span>{mapT.btn}</span> · {GEO.length}</summary>
+          <div class="rb-pop rb-wide">
+            <div class="mapbox" data-label={mapT.btn} data-geo={JSON.stringify(GEO)} data-t={JSON.stringify(mapT)}>
+              <p class="mb-title">{mapT.title}</p>
+              <div class="mb-svg" role="img" aria-label={mapT.title}></div>
+              <ol class="mb-list"></ol>
+              <p class="mb-note">{mapT.note}</p>
+            </div>
+          </div>
         </details>
       )}
       {(Object.keys(TIT).length > 0 || TSKO.length > 0) && (
@@ -305,7 +330,7 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
         ))}
         {libEds.map((e) => <span hidden data-libmeta={e.id} data-l={e.lingua} data-d={e.dir} />)}
         {libEds.map((e) => (
-          <div class="cell colhead lib" data-ed={e.id} data-libhead={e.id} data-libgrc={(e as any).lemmi ? "1" : undefined}>
+          <div class="cell colhead lib" data-ed={e.id} data-libhead={e.id} data-libgrc={(e as any).lemmi ? "1" : undefined} data-libstrong={(e as any).strong ? "1" : undefined}>
             <span class="sigla">{e.sigla}</span>
             <span class="tag">{t.type[e.tipo]}</span>
             <a class="tag srcl" href={e.home} rel="noopener" target="_blank" title={`${srcText(e.licenza, lang)} · ${srcText(e.attribuzione, lang)}`}>{libT.src}</a>
@@ -391,13 +416,20 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
                     rv ? [rv.g, lx.reviewedBy(rv.rev, rv.data)] : null, e?.forma_en ?? "", heb ? 1 : 0];
           }),
           m: [...codeIdx.keys()].map((c) => (c.startsWith("heb:") ? decodeHebrew(c.slice(4), lang) : decodeGreek(c, lang))),
-          base: url.lemma(lang, ""),
+          base: url.lexicon(lang),
           // tabelle per decodificare l'analisi delle parole delle edizioni della biblioteca (Tischendorf, TR, RP)
           gm: { pos: Object.fromEntries(Object.entries(G_POS).map(([k, v]) => [k, (v as readonly string[])[gi] ?? v[0]])), f: G_FIELDS.map((t) => Object.fromEntries(Object.entries(t).map(([k, v]) => [k, (v as readonly string[])[gi] ?? v[0]]))) },
           isEn: lang === "en",   // in inglese la glossa di riferimento è già nella lingua del lettore: niente «in attesa di revisione»
           libEd: ({ it: "Edizione della biblioteca · collegata al lessico", es: "Edición de la biblioteca · enlazada al léxico", en: "Library edition · linked to the lexicon" })[lang],
           libNoLemma: ({ it: "Parola non collegata a una voce del lessico (manca il lemma o il numero Strong è ambiguo).", es: "Palabra no enlazada a una entrada del léxico (falta el lema o el número Strong es ambiguo).", en: "Word not linked to a lexicon entry (the lemma is missing or the Strong's number is ambiguous)." })[lang],
           libNoMorph: ({ it: "senza analisi nella fonte", es: "sin análisis en la fuente", en: "no parsing in the source" })[lang],
+          // numeri Strong della KJV
+          st: ({
+            it: { num: "Numero Strong", orig: "Parola originale", def: "Strong (1890)", kjvS: "Rese KJV secondo Strong", kjv: "Nella KJV", times: "{n} volte in {v} versetti", as: "tradotto", more: "e altre {n} rese", search: "Tutti i versetti della KJV con questo numero Strong", lex: "Apri la voce del lessico", none: "Dati non disponibili per questo numero.", loading: "Caricamento…", src: "Dizionario di James Strong (1890, pubblico dominio) · conteggi sulla KJV di eBible.org", back: "Indietro" },
+            es: { num: "Número Strong", orig: "Palabra original", def: "Strong (1890)", kjvS: "Traducciones KJV según Strong", kjv: "En la KJV", times: "{n} veces en {v} versículos", as: "traducido", more: "y otras {n} traducciones", search: "Todos los versículos de la KJV con este número Strong", lex: "Abrir la entrada del léxico", none: "No hay datos para este número.", loading: "Cargando…", src: "Diccionario de James Strong (1890, dominio público) · recuentos sobre la KJV de eBible.org", back: "Atrás" },
+            en: { num: "Strong's number", orig: "Original word", def: "Strong (1890)", kjvS: "KJV renderings per Strong", kjv: "In the KJV", times: "{n} times in {v} verses", as: "rendered", more: "and {n} other renderings", search: "All KJV verses with this Strong's number", lex: "Open the lexicon entry", none: "No data for this number.", loading: "Loading…", src: "James Strong's dictionary (1890, public domain) · counts on the eBible.org KJV", back: "Back" },
+          })[lang],
+          searchUrl: url.search(lang),
           t: { close: lx.close, analysis: lx.analysis, strong: lx.strong, gloss: lx.gloss, pending: lx.glossPending,
                pendingWhy: lx.glossPendingWhy, enRef: lx.enRef, enRefNote: lx.enRefNote, open: lx.openEntry,
                occ: lx.occurrences(0).replace("0", "{n}"), occ1: lx.occurrences(1), inSBLGNT: lx.inSBLGNT, inWLC: lx.inWLC, noLemma: lx.noLemma,
@@ -634,11 +666,46 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
     const LT = JSON.parse(reader.dataset.libT || "{}");
     const loaded = new Map();
     const keyOf = (s) => (s === "tit" ? -1 : parseFloat(s) + (/\D/.test(s) ? 0.5 : 0));
+    // KJV con numeri Strong: k ha un elemento per parola ("H7225" inizio di frase, "^" stessa frase, "-" nessun numero).
+    // Le parole si avvolgono senza toccare il resto dell'HTML (corsivi delle parole aggiunte); se il conto non torna, solo testo.
+    const SW_RE = /\p{L}[\p{L}\p{M}’ʼ'᾽]*/gu;
+    let swGroup = 0;
+    function strongWrap(tx, k, vid) {
+      const toks = k.split(" ");
+      const walker = document.createTreeWalker(tx, NodeFilter.SHOW_TEXT);
+      const nodes = []; let n;
+      while ((n = walker.nextNode())) nodes.push(n);
+      if (nodes.reduce((a, t) => a + (t.data.match(SW_RE) || []).length, 0) !== toks.length) return;
+      let i = 0, cur = "", grp = 0;
+      for (const t of nodes) {
+        const frag = document.createDocumentFragment(); let last = 0;
+        for (const m of t.data.matchAll(SW_RE)) {
+          const tk = toks[i++];
+          if (tk === "-") { cur = ""; continue; }
+          if (tk !== "^") { cur = tk; grp = ++swGroup; }
+          if (!cur) continue;
+          frag.append(t.data.slice(last, m.index));
+          const sp = document.createElement("span"); sp.className = "gw sw"; sp.tabIndex = 0; sp.textContent = m[0];
+          sp.dataset.s = cur; sp.dataset.g = String(grp); sp.dataset.v = vid;
+          frag.append(sp); last = m.index + m[0].length;
+        }
+        if (last) { frag.append(t.data.slice(last)); t.replaceWith(frag); }
+      }
+    }
+
+    // edizioni protette (lib/protect.ts): file cifrato con AES-GCM, decifrato solo in memoria
+    async function unsealLib(ed, d) {
+      if (!d || typeof d.enc !== "string") return d;
+      const te = new TextEncoder();
+      const key = await crypto.subtle.importKey("raw", await crypto.subtle.digest("SHA-256", te.encode("biblo-protetto-v1:" + ed)), "AES-GCM", false, ["decrypt"]);
+      const all = Uint8Array.from(atob(d.enc), (c) => c.charCodeAt(0));
+      return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: all.slice(0, 12) }, key, all.slice(12))));
+    }
     async function loadLib(ed) {
       if (loaded.has(ed)) return loaded.get(ed);
       const head = reader.querySelector('[data-libhead="' + ed + '"]');
       const msg = document.createElement("span"); msg.className = "tag"; msg.textContent = LT.loading; head?.append(msg);
-      const p = fetch(reader.dataset.libUrl.replace("{ed}", ed)).then((r) => { if (!r.ok) throw 0; return r.json(); }).then((d) => {
+      const p = fetch(reader.dataset.libUrl.replace("{ed}", ed)).then((r) => { if (!r.ok) throw 0; return r.json(); }).then((d) => unsealLib(ed, d)).then((d) => {
         msg.remove();
         const c = reader.dataset.chapter, vs = d.c[c] || [];
         if (d.nv.includes(Number(c))) { const w = document.createElement("span"); w.className = "tag warn"; w.textContent = LT.nv; head?.append(w); }
@@ -679,7 +746,10 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
                 });
                 tx.append(text.slice(last));
               } else tx.innerHTML = v.html || "";
-            } else tx.innerHTML = v.html || "";
+            } else {
+              tx.innerHTML = v.html || "";
+              if (v.k && head?.dataset.libstrong) strongWrap(tx, v.k, id);
+            }
             sp.append(a, " ");
             if (v.p) { const pp = document.createElement("span"); pp.className = "part"; pp.textContent = "½"; sp.append(pp); }
             sp.append(tx);
@@ -718,6 +788,72 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
       try { localStorage.setItem(KEY, JSON.stringify(boxes.filter((x) => x.checked).map((x) => x.dataset.toggle))); } catch {}
     }));
     apply();
+  })();
+</script>
+
+<script is:inline>
+  // mappa dei luoghi del capitolo: disegnata nel sito (base Natural Earth + punti OpenBible), alla prima apertura
+  (() => {
+    const box = document.querySelector(".mapbox");
+    if (!box) return;
+    const G = JSON.parse(box.dataset.geo), T = JSON.parse(box.dataset.t);
+    const NS = "http://www.w3.org/2000/svg";
+    const svgBox = box.querySelector(".mb-svg"), list = box.querySelector(".mb-list");
+    const lvl = (c) => (c >= 800 ? 0 : c >= 500 ? 1 : c >= 300 ? 2 : 3);
+    let dots = [];
+    const mark = (i) => {
+      dots.forEach((d, k) => d.classList.toggle("on", k === i));
+      list.querySelectorAll("li").forEach((l, k) => l.classList.toggle("on", k === i));
+    };
+    G.forEach(([name, type, , , conf, vs, slug], i) => {
+      const li = document.createElement("li"); li.className = "mb-c" + lvl(conf);
+      const n = document.createElement("span"); n.className = "mb-n"; n.lang = "en"; n.setAttribute("translate", "no"); n.textContent = name;
+      const meta = document.createElement("span"); meta.className = "mb-m";
+      meta.textContent = " · " + (T.type[type] || type) + " · " + T.conf[lvl(conf)] + (conf < 1000 ? " (" + Math.round(conf / 10) + "%)" : "") + " · " + T.v + " ";
+      li.append(n, meta);
+      vs.forEach((v, k) => { const a = document.createElement("a"); a.href = "#v" + v; a.textContent = v; li.append(a); if (k < vs.length - 1) li.append(", "); });
+      const o = document.createElement("a"); o.className = "mb-o"; o.href = "https://www.openbible.info/geo/ancient/" + slug; o.target = "_blank"; o.rel = "noopener"; o.textContent = T.more;
+      li.append(" · ", o);
+      li.addEventListener("mouseenter", () => mark(i));
+      list.append(li);
+    });
+    let drawn = false;
+    async function draw() {
+      if (drawn) return; drawn = true;
+      svgBox.textContent = T.loading;
+      let M;
+      try { M = await (await fetch("/mappa.json")).json(); } catch { svgBox.textContent = T.error; return; }
+      const lon0 = M.box[0], lat1 = M.box[3], k = M.k, cos = M.cos;
+      const P = (lon, lat) => [(lon - lon0) * cos * k, (lat1 - lat) * k];
+      const pts = G.map((g) => P(g[2], g[3]));
+      const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+      const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+      let w = Math.max((Math.max(...xs) - Math.min(...xs)) * 1.3, 2.2 * k), h = Math.max((Math.max(...ys) - Math.min(...ys)) * 1.3, 1.65 * k);
+      if (w / h < 4 / 3) w = h * 4 / 3; else h = w * 3 / 4;
+      const el = (tag, attrs) => { const x = document.createElementNS(NS, tag); for (const [a, v] of Object.entries(attrs)) x.setAttribute(a, v); return x; };
+      const svg = el("svg", { viewBox: [cx - w / 2, cy - h / 2, w, h].join(" "), class: "mb-map" });
+      svg.append(el("rect", { x: cx - w / 2, y: cy - h / 2, width: w, height: h, class: "mb-sea" }));
+      if (M.land) svg.append(el("path", { d: M.land, class: "mb-land" }));
+      if (M.lakes) svg.append(el("path", { d: M.lakes, class: "mb-lake" }));
+      if (M.rivers) svg.append(el("path", { d: M.rivers, class: "mb-river" }));
+      const r = h * 0.013, fs = h * 0.034;
+      dots = G.map((g, i) => {
+        const [x, y] = pts[i];
+        const gEl = el("g", { class: "mb-pt mb-c" + lvl(g[4]), tabindex: "0" });
+        const c = el("circle", { cx: x, cy: y, r });
+        const t = el("text", { x: x + r * 1.5, y: y + fs * 0.35, "font-size": fs, class: "mb-lab", lang: "en", translate: "no" }); t.textContent = g[0];
+        const ti = el("title", {}); ti.textContent = g[0] + " — " + T.conf[lvl(g[4])];
+        gEl.append(ti, c, t);
+        const go = () => { mark(i); list.children[i]?.scrollIntoView({ block: "nearest" }); };
+        gEl.addEventListener("click", go);
+        gEl.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+        svg.append(gEl);
+        return gEl;
+      });
+      svgBox.replaceChildren(svg);
+    }
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); draw(); } });
+    io.observe(svgBox);
   })();
 </script>
 
@@ -783,7 +919,95 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
         gloss: g ? [g, ""] : null, formaEn: "", heb: 0, morph: decodeG(code) || D.libNoMorph, same, lib: true, noLemma: !lemKey });
     }
 
+    // ---- KJV: numero Strong (dizionario di Strong + rese della KJV, file /strong-dati/ scaricato al primo uso)
+    const SD = {};
+    const loadStrong = (sid) => { const sh = sid[0] + Math.floor(Number(sid.slice(1)) / 100); return (SD[sh] ??= fetch("/strong-dati/" + sh + ".json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}))); };
+    let LEXS = null;
+    const loadLexS = () => (LEXS ??= fetch("/lessico.json").then((r) => r.json()).then((rows) => {
+      const m = new Map();
+      for (const r of rows) for (const x of String(r[4] || "").split(" ")) { const k = (x.match(/^[HG]\d{4}/) || [])[0]; if (k && !m.has(k)) m.set(k, r); }
+      return m;
+    }).catch(() => new Map()));
+    const ST = D.st;
+    // testo di Strong: {H0024} diventa un pulsante che apre quella voce nella stessa scheda
+    function strongText(txt, onRef) {
+      const box = el("span", "wc-sdef");
+      const tmp = document.createElement("span"); tmp.innerHTML = txt.replace(/\{([HG]\d{4})\}/g, '<button type="button" class="wc-sref" data-ref="$1">$1</button>');
+      tmp.querySelectorAll("*").forEach((x) => { if (!/^(I|BUTTON)$/.test(x.tagName)) x.replaceWith(...x.childNodes); });
+      tmp.querySelectorAll(".wc-sref").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); onRef(b.dataset.ref); }));
+      box.append(...tmp.childNodes);
+      return box;
+    }
+    async function openStrong(w, sidIn, trail) {
+      const sid = sidIn || w.dataset.s;
+      document.querySelectorAll(".gw.same, .gw.on").forEach((x) => x.classList.remove("same", "on"));
+      if (!sidIn) {
+        document.querySelectorAll('.sw[data-s="' + sid + '"]').forEach((x) => x.classList.add("same"));
+        document.querySelectorAll('.sw[data-g="' + w.dataset.g + '"]').forEach((x) => x.classList.add("on"));
+      }
+      current = w;
+      const phrase = [...document.querySelectorAll('.sw[data-g="' + w.dataset.g + '"]')].map((x) => x.textContent).join(" ") || w.textContent;
+      card.replaceChildren();
+      const head = el("div", "wc-head");
+      const form = el("span", "wc-form", sidIn ? sid : phrase); form.id = "wc-form"; form.lang = "en";
+      const x = el("button", "wc-close", "×"); x.type = "button"; x.setAttribute("aria-label", T.close); x.onclick = close;
+      head.append(form, x); card.append(head);
+      const wait = el("p", "wc-note", ST.loading); card.append(wait);
+      card.hidden = false;
+      if (!docked()) place(w);
+      const [data, lex] = await Promise.all([loadStrong(sid), loadLexS()]);
+      if (current !== w) return;
+      wait.remove();
+      const e = data[sid], r = lex.get(sid);
+      const heb = sid[0] === "H";
+      const lemWrap = el("div", "wc-lemrow");
+      const word = e?.w || (r ? r[1] : "");
+      if (word) {
+        const lem = el(r ? "a" : "span", "wc-lemma", word); lem.lang = heb ? "he" : "grc"; if (heb) lem.dir = "rtl";
+        if (r) lem.href = D.base + r[0] + "/";
+        lemWrap.append(lem);
+      }
+      if (e?.x || r?.[2]) lemWrap.append(el("span", "wc-tr", e?.x || r[2]));
+      lemWrap.append(el("span", "wc-snum", sid));
+      card.append(lemWrap);
+      if (trail?.length) {
+        const b = el("button", "wc-sback", "← " + ST.back + " (" + trail[trail.length - 1] + ")"); b.type = "button";
+        b.onclick = (ev) => { ev.stopPropagation(); const t = trail.slice(0, -1); openStrong(w, t.length ? trail[trail.length - 1] : undefined, t.length ? t : undefined); };
+        card.append(b);
+      }
+      if (!e) { card.append(el("p", "wc-note", ST.none)); }
+      else {
+        const go = (ref) => openStrong(w, ref, [...(trail || []), sid]);
+        const defTxt = [e.o, e.d, e.e].filter(Boolean).join(" ");
+        if (defTxt) card.append(row(ST.def, strongText(defTxt, go)));
+        if (e.k) card.append(row(ST.kjvS, strongText(e.k, go)));
+        if (e.n) {
+          const box = el("span", "wc-kjv");
+          // testi separati dai numeri, perché la traduzione sul dispositivo (xlang) li riconosca
+          const sub = el("span", "wc-sub"); sub.append(el("span", null, ST.times.replace("{n}", e.n).replace("{v}", e.v)), " · ", el("span", null, ST.as + ":"));
+          box.append(sub);
+          const ul = el("span", "wc-rend");
+          (e.r || []).forEach(([p, n]) => { const it = el("span", "wc-ri"); it.append(el("b", null, p), " " + n); ul.append(it); });
+          box.append(ul);
+          if (e.rn > (e.r || []).length) box.append(el("span", "wc-sub", ST.more.replace("{n}", e.rn - e.r.length)));
+          card.append(row(ST.kjv, box));
+        }
+      }
+      if (r && r[3]) { const v = el("span", "wc-en"); v.lang = "en"; v.textContent = r[3]; v.title = T.enRefNote; card.append(row(T.enRef, v, "wc-ref")); }
+      const acts = el("div", "wc-acts");
+      const sa = el("a", "wc-open"); sa.append(el("span", null, ST.search), " →");
+      sa.href = D.searchUrl + "#ed=eng-kjv&c=" + encodeURIComponent(JSON.stringify([{ l: sid, ll: sid, f: {} }]));
+      acts.append(sa);
+      if (r) { const a = el("a", "wc-open"); a.append(el("span", null, ST.lex), " →"); a.href = D.base + r[0] + "/"; acts.append(a); }
+      card.append(acts);
+      card.append(el("p", "wc-note wc-src", ST.src));
+      if (docked()) { card.style.left = card.style.top = ""; return; }
+      place(w);
+      x.focus({ preventScroll: true });
+    }
+
     function open(w) {
+      if (w.dataset.s !== undefined) { openStrong(w); return; }
       if (w.dataset.lw !== undefined) { openLib(w); return; }
       const [li, mi] = w.dataset.w.split(".").map(Number);
       const [lemma, id, tr, en, strong, n, gloss, formaEn, heb] = D.l[li];
@@ -1173,6 +1397,28 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
     .sg-tab { cursor: pointer; min-height: 40px; }
     .sg-tools .sg-savebox { display: none; }
   }
+  /* mappa dei luoghi */
+  .mapbox { font-family: var(--f-ui); display: grid; gap: 8px; }
+  .mapbox .mb-title { margin: 0; font-weight: 600; font-size: .92rem; }
+  .mapbox .mb-svg { min-height: 120px; font-size: .85rem; color: var(--muted); }
+  .mapbox .mb-map { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--rule); }
+  .mb-sea { fill: #dce9f2; } .mb-lake { fill: #dce9f2; stroke: #9fbfd6; stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .mb-land { fill: #f3eedf; stroke: #b9b09a; stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .mb-river { fill: none; stroke: #8db4d3; stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+  .mb-pt { cursor: pointer; outline: none; }
+  .mb-pt circle { fill: var(--lapis); stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .mb-pt.mb-c1 circle { fill-opacity: .8; } .mb-pt.mb-c2 circle { fill-opacity: .45; stroke-dasharray: 3 2; stroke: var(--lapis); }
+  .mb-pt.mb-c3 circle { fill: #fff; stroke: var(--lapis); stroke-dasharray: 2 2; }
+  .mb-pt.on circle, .mb-pt:focus-visible circle { fill: #e0559a; fill-opacity: 1; }
+  .mb-lab { fill: #2a2a2a; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; vector-effect: non-scaling-stroke; font-family: var(--f-ui); }
+  [data-theme="dark"] .mb-sea, [data-theme="dark"] .mb-lake { fill: #1c2b38; } [data-theme="dark"] .mb-land { fill: #2b2d2f; stroke: #4a4d50; }
+  [data-theme="dark"] .mb-lab { fill: #eee; stroke: #111; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme]) .mb-sea, :root:not([data-theme]) .mb-lake { fill: #1c2b38; } :root:not([data-theme]) .mb-land { fill: #2b2d2f; stroke: #4a4d50; } :root:not([data-theme]) .mb-lab { fill: #eee; stroke: #111; } }
+  .mb-list { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; font-size: .86rem; max-height: 220px; overflow: auto; }
+  .mb-list li.on { background: var(--tint); border-radius: 6px; }
+  .mb-list .mb-n { font-weight: 600; } .mb-list .mb-m { color: var(--muted); }
+  .mb-list .mb-c2 .mb-n, .mb-list .mb-c3 .mb-n { font-style: italic; }
+  .mb-note { margin: 0; font-size: .75rem; color: var(--muted); }
   /* audio */
   .rbar { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 14px 0 10px; padding: 6px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); font-family: var(--f-ui); font-size: .88rem; }
   .rb { position: static; }
@@ -1188,6 +1434,7 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
   .rb-pop .picker { margin: 0 0 10px; border: 0; padding: 0; background: none; }
   .rb-pop .picker:last-child { margin-bottom: 0; }
   .rb-pop .audiobar { margin: 0; border: 0; padding: 0; background: none; }
+  .rb-pop .audiobar + .audiobar { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--rule); border-radius: 0; }
   .rb-pop .secbar { margin: 0 0 6px; }
   .rb-pop .tsko { margin: 6px 0 0; }
   .rb-slot { display: contents; }
@@ -1219,6 +1466,19 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
   .row[data-hl="rosa"] { --hl: color-mix(in srgb, #e0559a 18%, transparent); }
   .row[data-hl="arancio"] { --hl: color-mix(in srgb, #ee8a2b 22%, transparent); }
   .row[data-hl="viola"] { --hl: color-mix(in srgb, #8d5fd3 20%, transparent); }
+  .row[data-hl="rosso"] { --hl: color-mix(in srgb, #e5534b 18%, transparent); }
+  .row[data-hl="turchese"] { --hl: color-mix(in srgb, #2bb3a6 20%, transparent); }
+  .row[data-hl="marrone"] { --hl: color-mix(in srgb, #a9744f 20%, transparent); }
+  .row[data-hl="grigio"] { --hl: color-mix(in srgb, #9aa0a6 24%, transparent); }
+  /* parole evidenziate (selezione nel testo): colore più deciso di quello del versetto */
+  mark.whl { color: inherit; border-radius: 3px; padding: 0 1px; background: var(--wh); }
+  mark.whl[data-c="giallo"] { --wh: color-mix(in srgb, #f2d43a 55%, transparent); } mark.whl[data-c="verde"] { --wh: color-mix(in srgb, #6cc072 45%, transparent); }
+  mark.whl[data-c="azzurro"] { --wh: color-mix(in srgb, #6cb0ea 45%, transparent); } mark.whl[data-c="rosa"] { --wh: color-mix(in srgb, #ee8fbd 45%, transparent); }
+  mark.whl[data-c="arancio"] { --wh: color-mix(in srgb, #f4ac64 50%, transparent); } mark.whl[data-c="viola"] { --wh: color-mix(in srgb, #b08ee6 45%, transparent); }
+  mark.whl[data-c="rosso"] { --wh: color-mix(in srgb, #e5534b 40%, transparent); } mark.whl[data-c="turchese"] { --wh: color-mix(in srgb, #2bb3a6 40%, transparent); }
+  mark.whl[data-c="marrone"] { --wh: color-mix(in srgb, #a9744f 40%, transparent); } mark.whl[data-c="grigio"] { --wh: color-mix(in srgb, #9aa0a6 45%, transparent); }
+  .whbar { position: absolute; z-index: 60; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; max-width: 300px; padding: 8px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); box-shadow: 0 8px 24px rgb(0 0 0 / .16); }
+  .whbar .wh-t { flex-basis: 100%; font-family: var(--f-ui); font-size: .78rem; color: var(--muted); }
   .row.vsel { outline: 2px solid var(--lapis); outline-offset: -2px; }
   .vn { cursor: pointer; }
   .smarks { display: inline-flex; gap: 2px; margin-inline-end: .35em; vertical-align: super; line-height: 0; }
@@ -1233,6 +1493,7 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
   .vm-sw { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; }
   .vm-sw[data-c="giallo"] { background: #f2d43a; } .vm-sw[data-c="verde"] { background: #6cc072; } .vm-sw[data-c="azzurro"] { background: #6cb0ea; }
   .vm-sw[data-c="rosa"] { background: #ee8fbd; } .vm-sw[data-c="arancio"] { background: #f4ac64; } .vm-sw[data-c="viola"] { background: #b08ee6; }
+  .vm-sw[data-c="rosso"] { background: #e5534b; } .vm-sw[data-c="turchese"] { background: #2bb3a6; } .vm-sw[data-c="marrone"] { background: #a9744f; } .vm-sw[data-c="grigio"] { background: #9aa0a6; }
   .vm-sw.on { border-color: var(--ink); box-shadow: 0 0 0 2px var(--surface) inset; }
   .vm-sw.none { background: var(--tint); color: var(--muted); font-size: 1rem; line-height: 1; }
   .vm-item { text-align: left; border: 0; background: none; color: var(--ink); font: inherit; padding: 8px 10px; min-height: 38px; border-radius: 8px; cursor: pointer; }
@@ -1334,6 +1595,16 @@ const hideRules = [...eds, ...libEds].map((e) => `.reader.off-${e.id} [data-ed="
   .gw:focus-visible { outline: 2px solid var(--lapis); outline-offset: 1px; }
   .gw.same { background: color-mix(in srgb, var(--lapis) 14%, transparent); }
   .gw.on { background: color-mix(in srgb, var(--lapis) 30%, transparent); }
+  .wc-snum { font: 600 .78rem/1 var(--f-ui, inherit); padding: 3px 6px; border-radius: 4px; background: var(--tint); color: var(--muted, inherit); margin-left: auto; }
+  .wc-sdef { line-height: 1.5; }
+  .wc-sref { font: inherit; font-size: .85em; padding: 0 4px; margin: 0 1px; border: 1px solid var(--line, #ccc); border-radius: 4px; background: none; color: var(--lapis); cursor: pointer; }
+  .wc-sref:hover { background: var(--tint); }
+  .wc-sback { font: inherit; font-size: .85rem; background: none; border: 0; color: var(--lapis); cursor: pointer; padding: 2px 0; margin: 2px 0 4px; }
+  .wc-kjv { display: flex; flex-direction: column; gap: 4px; }
+  .wc-rend { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+  .wc-ri { font-size: .9rem; padding: 1px 6px; border-radius: 10px; background: var(--tint); }
+  .wc-acts { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+  .wc-src { font-size: .75rem; opacity: .8; }
   .txt.nolink { text-decoration: underline dotted var(--rule); text-underline-offset: 5px; }
   .wordcard {
     position: absolute; z-index: 20; width: min(390px, calc(100vw - 24px)); background: var(--surface); color: var(--ink);
