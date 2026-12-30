@@ -32,6 +32,8 @@ import strong as strongdict  # noqa: E402
 import piani  # noqa: E402
 import geo  # noqa: E402
 import genbook  # noqa: E402
+import lsj  # noqa: E402
+import padri  # noqa: E402
 import robinson  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -654,9 +656,11 @@ def main() -> None:
         (OUT / "strong_kjv.json").write_text(json.dumps(strong_kjv.result(), ensure_ascii=False, separators=(",", ":")), "utf-8")
         print(f"  numeri Strong: {strong_kjv.report()}")
     print(f"  dizionari di Strong: {strongdict.build(RAW, OUT)}")
+    print(f"  LSJ (STEPBible): {lsj.build(OUT)}")
     print(f"  piani di lettura: {piani.build(OUT)}")
     print(f"  luoghi e mappa: {geo.build(RAW, OUT)}")
     print(f"  opere di consultazione: {genbook.build(RAW, OUT, sources)}")
+    print(f"  Padri della Chiesa: {padri.build(RAW, OUT, sources)}")
     r = words["rapporto"]
     print(f"lemmi: versetti collegati {r['versetti_collegati']}, diversi dalla v1.2 {len(r['versetti_diversi'])}, "
           f"senza dati {len(r['versetti_senza_dati'])}; lemmi {lex_stats['lemmi']}, con glossa EN {lex_stats['con_glossa_en']}")

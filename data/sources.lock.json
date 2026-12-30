@@ -699,5 +699,29 @@
   "josephus": {
     "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Josephus.zip",
     "sha256": "2033ee6a2316114f2272f1085a8f5af0b064feae50724bb57c11a3f9f8e33f11"
+  },
+  "lsj:path": {
+    "commit": "5de0a47f35f0fc13dfe1430d104e5db8a4285f9c",
+    "sha256": "e5e067975d3133e96db3020e39def9ecac7ba6af02e0050ea0eba8e76de5acaf"
+  },
+  "padri": {
+    "url": "https://www.tertullian.org/fathers2/",
+    "volumi": 37,
+    "pagine": 5970,
+    "assenti_sul_sito": [
+      "ANF-10/footnote/fn75.htm",
+      "ANF-10/footnote/fn76.htm",
+      "ANF-10/footnote/fn77.htm",
+      "NPNF1-01/footnote/fn21.htm",
+      "NPNF1-01/footnote/fn39.htm",
+      "NPNF1-01/footnote/fn40.htm",
+      "NPNF1-01/footnote/fn41.htm",
+      "NPNF1-01/footnote/fn42.htm",
+      "NPNF1-01/footnote/fn43.htm",
+      "NPNF1-01/footnote/fn44.htm",
+      "NPNF1-01/footnote/fn45.htm",
+      "NPNF1-01/footnote/fn46.htm"
+    ],
+    "sha256": "db26c59985f62f67015a3e164c97c07461a9f4d60b1dd37ce2fb697fff447912"
   }
 }

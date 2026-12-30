@@ -885,6 +885,72 @@
    "home": "https://crosswire.org/sword/modules/ModInfo.jsp?modName=Josephus"
   },
   {
+   "id": "padri",
+   "sigla": "ANF/NPNF",
+   "lingua": "en",
+   "dir": "ltr",
+   "testamento": [
+    "AT",
+    "NT"
+   ],
+   "tipo": "opera",
+   "titolo": {
+    "it": "Padri della Chiesa — Ante-Nicene e Nicene and Post-Nicene Fathers (trad. inglese, 1885–1900)",
+    "es": "Padres de la Iglesia — Ante-Nicene y Nicene and Post-Nicene Fathers (trad. inglesa, 1885–1900)"
+   },
+   "descrizione": {
+    "it": "Le due grandi collane in inglese dei Padri della Chiesa curate da Alexander Roberts, James Donaldson, Philip Schaff e Henry Wace (1885–1900, pubblico dominio): 37 volumi, dai Padri apostolici e Giustino fino ad Agostino, Giovanni Crisostomo, Girolamo e i concili. Testo trascritto e messo a disposizione da Roger Pearse (tertullian.org, «Early Church Fathers v2.0»), che lo dichiara di pubblico dominio. Le note dei curatori sono conservate (circa 480 delle 108.000 mancano già nel sito di origine, che ha alcuni file di note assenti o troncati); i rimandi biblici portano al lettore.",
+    "es": "Las dos grandes colecciones en inglés de los Padres de la Iglesia editadas por Alexander Roberts, James Donaldson, Philip Schaff y Henry Wace (1885–1900, dominio público): 37 volúmenes, desde los Padres apostólicos y Justino hasta Agustín, Juan Crisóstomo, Jerónimo y los concilios. Texto transcrito y puesto a disposición por Roger Pearse (tertullian.org, «Early Church Fathers v2.0»), que lo declara de dominio público. Se conservan las notas de los editores (unas 480 de las 108.000 ya faltan en el sitio de origen, que tiene algunos archivos de notas ausentes o truncados); las referencias bíblicas llevan al lector."
+   },
+   "data_testo": {
+    "it": "Early Church Fathers v2.0, scaricato il 30/12/2026",
+    "es": "Early Church Fathers v2.0, descargado el 30/12/2026"
+   },
+   "licenza": "Pubblico dominio",
+   "licenza_url": "https://www.tertullian.org/fathers2/",
+   "attribuzione": "Ante-Nicene Fathers e Nicene and Post-Nicene Fathers (1885–1900, pubblico dominio); trascrizione di Roger Pearse, tertullian.org («All of the files here are in the public domain. Copy freely»)",
+   "stato_licenza": "verificata",
+   "origine": {
+    "tipo": "tertullian",
+    "url": "https://www.tertullian.org/fathers2/"
+   },
+   "home": "https://www.tertullian.org/fathers2/"
+  },
+  {
+   "id": "lsj",
+   "sigla": "LSJ",
+   "lingua": "en",
+   "dir": "ltr",
+   "testamento": [
+    "NT"
+   ],
+   "tipo": "dataset",
+   "titolo": {
+    "it": "LSJ — Liddell–Scott–Jones, lessico greco completo per le parole della Bibbia (STEPBible)",
+    "es": "LSJ — Liddell–Scott–Jones, léxico griego completo para las palabras de la Biblia (STEPBible)"
+   },
+   "descrizione": {
+    "it": "Il grande lessico greco di Liddell, Scott e Jones (9ª ed., 1940, dal Perseus Digital Library) per le parole del Nuovo Testamento, ordinato per numeri Strong e rivisto da Tyndale House (Cambridge): abbreviazioni sciolte e date degli autori citati. Le voci che l'LSJ non ha (soprattutto nomi propri) non si ripetono: la definizione dell'Abbott-Smith è già nella scheda del lemma. Testo inglese, mostrato com'è.",
+    "es": "El gran léxico griego de Liddell, Scott y Jones (9.ª ed., 1940, de la Perseus Digital Library) para las palabras del Nuevo Testamento, ordenado por números Strong y revisado por Tyndale House (Cambridge): abreviaturas desarrolladas y fechas de los autores citados. Las entradas que el LSJ no tiene (sobre todo nombres propios) no se repiten: la definición del Abbott-Smith ya está en la ficha del lema. Texto inglés, mostrado tal cual."
+   },
+   "data_testo": {
+    "it": "versione del 2 novembre 2026 (commit fissato)",
+    "es": "versión del 2 de noviembre de 2026 (commit fijado)"
+   },
+   "licenza": "CC BY 4.0",
+   "licenza_url": "https://github.com/STEPBible/STEPBible-Data",
+   "attribuzione": "LSJ formattato da Tyndale House, Cambridge e STEPBible.org (CC BY 4.0) — https://STEPBible.github.io/STEPBible-Data",
+   "stato_licenza": "verificata",
+   "origine": {
+    "tipo": "github",
+    "repo": "STEPBible/STEPBible-Data",
+    "commit": "5de0a47f35f0fc13dfe1430d104e5db8a4285f9c",
+    "path": "Lexicons",
+    "filtro": "TFLSJ  0"
+   },
+   "home": "https://STEPBible.github.io/STEPBible-Data"
+  },
+  {
    "id": "lxxbrenton",
    "sigla": "LXX",
    "lingua": "grc",

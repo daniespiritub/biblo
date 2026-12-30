@@ -1,6 +1,7 @@
 ---
-// «Opere antiche»: opere di consultazione di pubblico dominio (per ora Flavio Giuseppe, trad. Whiston), lette nel browser.
-// Dati: /opere/<id>/indice.json (parti e sezioni) e un file per parte o libro (pipeline: genbook.py).
+// «Opere antiche»: opere di consultazione di pubblico dominio (Flavio Giuseppe, Padri della Chiesa), lette nel browser.
+// Dati: /opere/<id>/indice.json (parti e sezioni) e un file per parte, libro o pagina (pipeline: genbook.py, padri.py).
+// Le opere in più volumi (parti di livello 1) hanno un selettore del volume e la ricerca nel volume aperto.
 import { works, type Lang } from "../lib/data";
 import { srcText } from "../lib/srctext";
 import { url } from "../lib/i18n";
@@ -8,9 +9,9 @@ import { url } from "../lib/i18n";
 const { lang } = Astro.props as { lang: Lang };
 const W = works().map((s) => ({ id: s.id, titolo: s.titolo[lang] ?? s.titolo.es, descr: s.descrizione?.[lang] ?? s.descrizione?.es ?? "", lic: srcText(s.licenza, lang), att: srcText(s.attribuzione, lang), home: s.home }));
 const T = {
-  it: { title: "Opere antiche", lede: "Testi antichi di pubblico dominio utili alla storia della Bibbia, da leggere e cercare qui. I testi sono in inglese, nella traduzione indicata.", open: "Leggi", contents: "Indice", search: "Cerca in quest'opera", searchPh: "parole da cercare", searching: "Ricerca… ({p}%)", results: (n: number) => `${n} sezioni trovate`, none: "Nessun risultato.", prev: "‹ Precedente", next: "Successivo ›", note: "nota", loading: "Caricamento…", error: "Non è stato possibile caricare il testo.", back: "Tutte le opere", inEnglish: "testo in inglese" },
-  es: { title: "Obras antiguas", lede: "Textos antiguos de dominio público útiles para la historia de la Biblia, para leer y buscar aquí. Los textos están en inglés, en la traducción indicada.", open: "Leer", contents: "Índice", search: "Buscar en esta obra", searchPh: "palabras que buscar", searching: "Buscando… ({p} %)", results: (n: number) => `${n} secciones encontradas`, none: "Ningún resultado.", prev: "‹ Anterior", next: "Siguiente ›", note: "nota", loading: "Cargando…", error: "No se pudo cargar el texto.", back: "Todas las obras", inEnglish: "texto en inglés" },
-  en: { title: "Ancient works", lede: "Public-domain ancient texts useful for the history of the Bible, to read and search here. The texts are in English, in the translation shown.", open: "Read", contents: "Contents", search: "Search this work", searchPh: "words to search", searching: "Searching… ({p}%)", results: (n: number) => `${n} sections found`, none: "No results.", prev: "‹ Previous", next: "Next ›", note: "note", loading: "Loading…", error: "The text could not be loaded.", back: "All works", inEnglish: "text in English" },
+  it: { title: "Opere antiche", lede: "Testi antichi di pubblico dominio utili alla storia della Bibbia, da leggere e cercare qui. I testi sono in inglese, nella traduzione indicata.", open: "Leggi", contents: "Indice", search: "Cerca in quest'opera", searchPh: "parole da cercare", searching: "Ricerca… ({p}%)", results: (n: number) => `${n} sezioni trovate`, none: "Nessun risultato.", prev: "‹ Precedente", next: "Successivo ›", note: "nota", loading: "Caricamento…", error: "Non è stato possibile caricare il testo.", back: "Tutte le opere", inEnglish: "testo in inglese", volume: "Volume", searchVol: "Cerca in questo volume" },
+  es: { title: "Obras antiguas", lede: "Textos antiguos de dominio público útiles para la historia de la Biblia, para leer y buscar aquí. Los textos están en inglés, en la traducción indicada.", open: "Leer", contents: "Índice", search: "Buscar en esta obra", searchPh: "palabras que buscar", searching: "Buscando… ({p} %)", results: (n: number) => `${n} secciones encontradas`, none: "Ningún resultado.", prev: "‹ Anterior", next: "Siguiente ›", note: "nota", loading: "Cargando…", error: "No se pudo cargar el texto.", back: "Todas las obras", inEnglish: "texto en inglés", volume: "Volumen", searchVol: "Buscar en este volumen" },
+  en: { title: "Ancient works", lede: "Public-domain ancient texts useful for the history of the Bible, to read and search here. The texts are in English, in the translation shown.", open: "Read", contents: "Contents", search: "Search this work", searchPh: "words to search", searching: "Searching… ({p}%)", results: (n: number) => `${n} sections found`, none: "No results.", prev: "‹ Previous", next: "Next ›", note: "note", loading: "Loading…", error: "The text could not be loaded.", back: "All works", inEnglish: "text in English", volume: "Volume", searchVol: "Search this volume" },
 }[lang];
 const cfg = { lang, works: W, bible: url.bible(lang), t: { ...T, results: T.results(0).replace("0", "{n}") } };
 ---
@@ -31,6 +32,7 @@ const cfg = { lang, works: W, bible: url.bible(lang), t: { ...T, results: T.resu
     <p class="small"><a href="#" id="wk-back">← {T.back}</a></p>
     <h2 id="wk-title"></h2>
     <div class="wk-bar">
+      <label id="wk-voll" hidden>{T.volume} <select id="wk-vol"></select></label>
       <label>{T.contents} <select id="wk-toc"></select></label>
       <form id="wk-sf" class="wk-sf" role="search"><input id="wk-q" type="search" placeholder={T.searchPh} aria-label={T.search} /><button class="gbtn" type="submit">{T.search}</button></form>
     </div>
@@ -49,12 +51,24 @@ const cfg = { lang, works: W, bible: url.bible(lang), t: { ...T, results: T.resu
   const $ = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
   const list = $("wk-list"), read = $("wk-read"), text = $("wk-text"), toc = $<HTMLSelectElement>("wk-toc"), st = $("wk-st"), res = $("wk-res");
   type Part = [string, string, number, string];
-  let cur: { id: string; parts: Part[]; files: string[] } | null = null;
-  const fileCache = new Map<string, Promise<{ sezioni: [string, string, string][] }>>();
-  const loadFile = (id: string, f: string) => {
-    const k = id + "/" + f;
-    if (!fileCache.has(k)) fileCache.set(k, fetch(`/opere/${id}/${f}.json`).then((r) => { if (!r.ok) throw 0; return r.json(); }));
-    return fileCache.get(k)!;
+  // vol: per ogni file, il volume (primo segmento del percorso); multi = opera in più volumi
+  let cur: { id: string; parts: Part[]; files: string[]; vol: Map<string, string>; multi: boolean } | null = null;
+  const volSel = $<HTMLSelectElement>("wk-vol");
+  // pacchi: opere grandi (Padri) con più pagine per file; indice.pacchi = { pagina: pacco }
+  let packs: Record<string, string> = {};
+  const fileCache = new Map<string, Promise<any>>();
+  const loadFile = async (id: string, f: string): Promise<{ sezioni: [string, string, string][] }> => {
+    const name = packs[f] ?? f;
+    const k = id + "/" + name;
+    if (!fileCache.has(k)) {
+      const p = fetch(`/opere/${id}/${name}.json`).then((r) => { if (!r.ok) throw 0; return r.json(); });
+      p.catch(() => fileCache.delete(k));
+      fileCache.set(k, p);
+    }
+    const d = await fileCache.get(k)!;
+    if (name === f) return d;
+    if (!d.pagine?.[f]) throw 0;
+    return d.pagine[f];
   };
   const label = (p: Part) => p[0].split("/").slice(-2).join(" · ");
 
@@ -64,16 +78,30 @@ const cfg = { lang, works: W, bible: url.bible(lang), t: { ...T, results: T.resu
       const idx = await fetch(`/opere/${id}/indice.json`).then((r) => r.json()).catch(() => null);
       if (!idx) { st.textContent = T.error; return; }
       const files = [...new Set((idx.parti as Part[]).map((p) => p[3]))];
-      cur = { id, parts: idx.parti, files };
+      const vols = (idx.parti as Part[]).filter((p) => p[2] === 1);
+      const multi = vols.length > 1 && files.length > 60;
+      const vol = new Map<string, string>();
+      for (const p of idx.parti as Part[]) if (!vol.has(p[3])) vol.set(p[3], p[0].split("/")[0]);
+      packs = idx.pacchi ?? {};
+      cur = { id, parts: idx.parti, files, vol, multi };
       $("wk-title").textContent = C.works.find((w: any) => w.id === id)?.titolo ?? idx.titolo;
-      toc.replaceChildren(...files.map((f) => {
-        const first = (idx.parti as Part[]).find((p) => p[3] === f && p[2] <= 2)!;
-        const o = document.createElement("option"); o.value = f; o.textContent = first[0].split("/").slice(0, 2).join(" · "); return o;
-      }));
+      $("wk-voll").hidden = !multi;
+      $<HTMLButtonElement>("wk-sf").querySelector("button")!.textContent = multi ? T.searchVol : T.search;
+      if (multi) volSel.replaceChildren(...vols.map((v) => { const o = document.createElement("option"); o.value = v[3]; o.textContent = v[0]; return o; }));
       st.textContent = "";
     }
     list.hidden = true; read.hidden = false;
     const f = file && cur.files.includes(file) ? file : cur.files[0];
+    // indice: in un'opera in più volumi, solo le pagine del volume aperto
+    const c = cur;
+    const shown = c.multi ? c.files.filter((x) => c.vol.get(x) === c.vol.get(f)) : c.files;
+    toc.replaceChildren(...shown.map((x) => {
+      const first = c.parts.find((p) => p[3] === x && p[2] === 2) ?? c.parts.find((p) => p[3] === x)!;
+      const o = document.createElement("option"); o.value = x;
+      o.textContent = c.multi ? first[0].split("/").slice(1).join(" · ") || first[0] : first[0].split("/").slice(0, 2).join(" · ");
+      return o;
+    }));
+    if (c.multi) volSel.value = c.files.find((x) => c.vol.get(x) === c.vol.get(f))!;
     toc.value = f;
     text.textContent = T.loading;
     let data;
@@ -96,6 +124,11 @@ const cfg = { lang, works: W, bible: url.bible(lang), t: { ...T, results: T.resu
           n.before(b);
           linkRefs(n as HTMLElement);
         });
+        // rimandi biblici già riconosciuti dalla pipeline
+        body.querySelectorAll<HTMLAnchorElement>("a[data-ref]").forEach((a) => {
+          const [b, c, v] = (a.dataset.ref ?? "").split(".");
+          if (b && c) a.href = `${C.bible}${b.toLowerCase()}/${c}/${v ? "#v" + v : ""}`;
+        });
         sec.append(body);
       }
       text.append(sec);
@@ -112,6 +145,7 @@ const cfg = { lang, works: W, bible: url.bible(lang), t: { ...T, results: T.resu
     const nodes: Text[] = []; let n: Node | null;
     while ((n = walker.nextNode())) nodes.push(n as Text);
     for (const t of nodes) {
+      if (t.parentElement?.closest("a")) continue;
       const refs = findRefs(t.data);
       if (!refs.length) continue;
       const frag = document.createDocumentFragment(); let last = 0;
@@ -131,16 +165,18 @@ const cfg = { lang, works: W, bible: url.bible(lang), t: { ...T, results: T.resu
     const words = ($<HTMLInputElement>("wk-q").value.toLowerCase().match(/[\p{L}']+/gu) ?? []);
     if (!words.length) { res.hidden = true; st.textContent = ""; return; }
     const hits: [string, number, string, string][] = [];
-    for (let i = 0; i < cur.files.length; i++) {
-      st.textContent = T.searching.replace("{p}", String(Math.round((i / cur.files.length) * 100)));
-      const d = await loadFile(cur.id, cur.files[i]).catch(() => null);
+    const c = cur;
+    const scope = c.multi ? c.files.filter((x) => c.vol.get(x) === c.vol.get(toc.value)) : c.files;
+    for (let i = 0; i < scope.length; i++) {
+      st.textContent = T.searching.replace("{p}", String(Math.round((i / scope.length) * 100)));
+      const d = await loadFile(c.id, scope[i]).catch(() => null);
       if (!d) continue;
       d.sezioni.forEach(([path, , html], k) => {
         const plain = html.replace(/<span class="nota">.*?<\/span>/g, " ").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ");
         const low = plain.toLowerCase();
         if (words.every((w) => low.includes(w))) {
           const at = low.indexOf(words[0]);
-          hits.push([cur!.files[i], k, path, plain.slice(Math.max(0, at - 70), at + 130)]);
+          hits.push([scope[i], k, path, plain.slice(Math.max(0, at - 70), at + 130)]);
         }
       });
     }
@@ -155,6 +191,7 @@ const cfg = { lang, works: W, bible: url.bible(lang), t: { ...T, results: T.resu
   });
 
   toc.addEventListener("change", () => cur && openWork(cur.id, toc.value));
+  volSel.addEventListener("change", () => cur && openWork(cur.id, volSel.value));
   $("wk-prev").addEventListener("click", () => { if (cur) { const k = cur.files.indexOf(toc.value); if (k > 0) openWork(cur.id, cur.files[k - 1]); } });
   $("wk-next").addEventListener("click", () => { if (cur) { const k = cur.files.indexOf(toc.value); if (k < cur.files.length - 1) openWork(cur.id, cur.files[k + 1]); } });
   $("wk-back").addEventListener("click", (e) => { e.preventDefault(); history.replaceState(null, "", location.pathname); read.hidden = true; list.hidden = false; });

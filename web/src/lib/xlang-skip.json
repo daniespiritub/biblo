@@ -92,5 +92,8 @@
  "#wk-res p",
  "#wk-toc",
  ".wk-card h2",
- ".wk-card p"
+ ".wk-card p",
+ "#wk-vol",
+ ".lsj .lsr-t",
+ ".lsj .defbody"
 ]

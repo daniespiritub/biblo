@@ -970,6 +970,16 @@
       "titolo": "George Townsend's chronological order of the Bible (1836–1838)",
       "descrizione": "“The Old Testament / The New Testament arranged in historical and chronological order” by George Townsend (4th edition, 1836–1838, public domain), based on John Lightfoot's chronology. Biblo takes only the order of the passages (not the text), checked against the printed text: every verse is present; a few rows from pages missing in the scans come from Townsend's index. The order is divided into 365 days for the reading plan. It is the traditional chronology of that time: present-day scholarship dates some books and events differently.",
       "data_testo": "extracted on 30/12/2026 from the archive.org scans"
+    },
+    "padri": {
+      "titolo": "Church Fathers — Ante-Nicene and Nicene and Post-Nicene Fathers (English trans., 1885–1900)",
+      "descrizione": "The two great English series of the Church Fathers edited by Alexander Roberts, James Donaldson, Philip Schaff and Henry Wace (1885–1900, public domain): 37 volumes, from the Apostolic Fathers and Justin to Augustine, John Chrysostom, Jerome and the councils. Text transcribed and made available by Roger Pearse (tertullian.org, “Early Church Fathers v2.0”), who declares it public domain. The editors' notes are kept (about 480 of the 108,000 are already missing on the source site, which has a few absent or truncated note files); Bible references lead to the reader.",
+      "data_testo": "Early Church Fathers v2.0, downloaded on 30/12/2026"
+    },
+    "lsj": {
+      "titolo": "LSJ — Liddell–Scott–Jones, full Greek lexicon for the words of the Bible (STEPBible)",
+      "descrizione": "The great Greek lexicon of Liddell, Scott and Jones (9th ed., 1940, from the Perseus Digital Library) for the words of the New Testament, ordered by Strong's numbers and revised by Tyndale House (Cambridge): abbreviations expanded and dates of the authors cited. Entries LSJ lacks (mostly proper names) are not repeated: the Abbott-Smith definition is already in the lemma entry. English text, shown as is.",
+      "data_testo": "version of 2 November 2026 (pinned commit)"
     }
   }
 }

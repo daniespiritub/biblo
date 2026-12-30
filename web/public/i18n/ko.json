@@ -2388,6 +2388,15 @@
 "extracted on {n}/{n}/{n} from the archive.org scans": "{n}/{n}/{n}에 archive.org 스캔에서 추출",
 "Order of George Townsend ({n}–{n}, public domain), archive.org scans": "조지 타운센드의 순서({n}–{n}, 퍼블릭 도메인), archive.org 스캔",
 "Order of George Townsend": "조지 타운센드의 순서",
-"archive.org scans": "archive.org 스캔"
+"archive.org scans": "archive.org 스캔",
+"Volume": "권",
+"Search this volume": "이 권에서 검색",
+"Show the reference": "출처 보기",
+"LSJ formatted by": "LSJ 서식 정리:",
+"Liddell–Scott–Jones (LSJ), full Greek lexicon": "Liddell–Scott–Jones(LSJ), 완전판 그리스어 사전",
+"Early Church Fathers v{n}.{n}, downloaded on {n}/{n}/{n}": "Early Church Fathers v{n1}.{n2}, {n5}년 {n4}월 {n3}일 다운로드",
+"Tap the dates (e.g. “Refs {n}th c.BC+”) to see the authors and passages cited.": "연대 표시(예: “Refs {n}th c.BC+”)를 누르면 인용된 저자와 구절을 볼 수 있습니다.",
+"The great Greek lexicon of Liddell, Scott and Jones ({n}th ed., {n}, from the Perseus Digital Library) for the words of the New Testament, ordered by Strong's numbers and revised by Tyndale House (Cambridge): abbreviations expanded and dates of the authors cited. Entries LSJ lacks (mostly proper names) are not repeated: the Abbott-Smith definition is already in the lemma entry. English text, shown as is.": "Liddell, Scott, Jones의 그리스어 대사전({n}판, {n}년, Perseus Digital Library 수록)을 신약성경 단어에 맞추어 Strong 번호순으로 정리하고 Tyndale House(케임브리지)가 개정한 것입니다. 약어를 풀어 쓰고 인용된 저자의 연대를 덧붙였습니다. LSJ에 없는 항목(주로 고유명사)은 반복하지 않습니다. Abbott-Smith의 정의가 이미 표제어 항목에 있습니다. 영어 원문을 그대로 보여 줍니다.",
+"The two great English series of the Church Fathers edited by Alexander Roberts, James Donaldson, Philip Schaff and Henry Wace ({n}–{n}, public domain): {n} volumes, from the Apostolic Fathers and Justin to Augustine, John Chrysostom, Jerome and the councils. Text transcribed and made available by Roger Pearse (tertullian.org, “Early Church Fathers v{n}.{n}”), who declares it public domain. The editors' notes are kept (about {n} of the {n},{n} are already missing on the source site, which has a few absent or truncated note files); Bible references lead to the reader.": "Alexander Roberts, James Donaldson, Philip Schaff, Henry Wace가 편집한 영어판 교부 문헌 2대 총서({n}–{n}년, 퍼블릭 도메인): 사도 교부와 유스티노스부터 아우구스티누스, 요한 크리소스토모스, 히에로니무스, 공의회까지 {n}권입니다. Roger Pearse(tertullian.org, “Early Church Fathers v{n}.{n}”)가 전사하여 공개했으며 퍼블릭 도메인이라고 밝히고 있습니다. 편집자 주는 보존되어 있습니다(약 {n}개는 전체 {n},{n}개 가운데 원본 사이트에서 이미 빠져 있습니다. 일부 주석 파일이 없거나 잘려 있기 때문입니다). 성경 참조는 본문 보기로 연결됩니다."
 }
 }

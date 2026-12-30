@@ -2,7 +2,7 @@
 // libri interi o tutta la Bibbia (scripts/offline.ts) nella stessa cache.
 const CACHE = "biblo-v3";
 // dati che cambiano a ogni pubblicazione: prima la rete, la copia locale solo senza connessione
-const DATA = /^\/(cerca|biblioteca|lessico-dati|strong-dati|opere)\/|^\/(lessico|mappa)\.json$/;
+const DATA = /^\/(cerca|biblioteca|lessico-dati|strong-dati|lsj-dati|opere)\/|^\/(lessico|mappa)\.json$/;
 // testi concessi senza copia sul dispositivo: il server li manda con Cache-Control no-store e qui non si salvano
 const storable = (res) => res.ok && !/no-store/i.test(res.headers.get("Cache-Control") || "");
 // un file (css, js, json, font…) che arriva come pagina HTML è un errore del server (es. pagina iniziale al posto di

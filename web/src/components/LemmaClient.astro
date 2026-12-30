@@ -27,6 +27,13 @@ const cfg = {
     es: { title: "Strong y King James Version", def: "Diccionario de Strong (1890)", kjvS: "Traducciones KJV según Strong", kjv: "En la KJV", times: "{n} veces en {v} versículos", more: "y otras {n} traducciones", search: "Todos los versículos de la KJV con {s}", src: "Diccionario de James Strong (1890, dominio público); recuentos sobre la KJV de eBible.org (números Strong de la fuente)." },
     en: { title: "Strong and King James Version", def: "Strong's dictionary (1890)", kjvS: "KJV renderings per Strong", kjv: "In the KJV", times: "{n} times in {v} verses", more: "and {n} other renderings", search: "All KJV verses with {s}", src: "James Strong's dictionary (1890, public domain); counts on the eBible.org KJV (the source's Strong's numbers)." },
   })[lang],
+  // LSJ completo (STEPBible) per i lemmi greci
+  lsj: ({
+    it: { title: "Liddell–Scott–Jones (LSJ), lessico greco completo", open: "Mostra il riferimento", hint: "Tocca le date (es. «Refs 5th c.BC+») per vedere gli autori e i passi citati. Testo inglese, com'è." },
+    es: { title: "Liddell–Scott–Jones (LSJ), léxico griego completo", open: "Mostrar la referencia", hint: "Toca las fechas (p. ej. «Refs 5th c.BC+») para ver los autores y pasajes citados. Texto inglés, tal cual." },
+    en: { title: "Liddell–Scott–Jones (LSJ), full Greek lexicon", open: "Show the reference", hint: "Tap the dates (e.g. “Refs 5th c.BC+”) to see the authors and passages cited." },
+  })[lang],
+  lsjSrc: srcText(sourceById("lsj").attribuzione, lang),
 };
 const noJs = { it: "Questa scheda si costruisce nel browser: serve JavaScript. Il lemma si può cercare anche dalla pagina di ricerca.", es: "Esta ficha se construye en el navegador: hace falta JavaScript. El lema también se puede buscar desde la página de búsqueda.", en: "This entry is built in the browser: JavaScript is required. The lemma can also be looked up from the search page." }[lang];
 const notFound = { it: "Questo lemma non esiste nel lessico.", es: "Este lema no existe en el léxico.", en: "This lemma does not exist in the lexicon." }[lang];
@@ -129,6 +136,7 @@ const notFound = { it: "Questo lemma non esiste nel lessico.", es: "Este lema no
       h += `<details class="def"${e.def.length === 1 && e.def[0][1].length < 4000 ? " open" : ""}><summary><h2>${esc(heb ? lx.definitionHe : lx.definition)}</h2></summary>
         ${e.def.map(([st, d]: [string, string]) => `<div class="defbody" lang="en">${e.def.length > 1 ? `<p class="small">${esc(st)}</p>` : ""}${defHtml(d)}<p class="small">${esc(defSrc(d, st))}</p></div>`).join("")}</details>`;
     } else if (heb) h += `<p class="small">${esc(lx.noHebDefNow)}</p>`;
+    if (!heb) h += `<details class="def" id="lm-lsj" hidden></details>`;
     h += `<h2>${esc(lx.concordance)}</h2>${MODE === "compact" ? `<p class="small">${esc(lx.concordanceCompact)}</p>` : ""}`;
     for (const { b } of dist) {
       const occ = (e.occ as Occ[]).filter((o) => o[0] === b);
@@ -147,6 +155,41 @@ const notFound = { it: "Questo lemma non esiste nel lessico.", es: "Este lema no
     root.insertAdjacentHTML("beforeend", h);
     if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
     renderStrong(e);
+    if (!heb) renderLSJ(e, defHtml, B, chapterUrl);
+  }
+
+  // LSJ (STEPBible): voci per i numeri Strong del lemma; i rimandi agli autori si aprono al tocco
+  const LSJB: Record<string, string> = { Matt: "Matt", Mark: "Mark", Luke: "Luke", John: "John", Act: "Acts", Acts: "Acts", Rom: "Rom", "1Cor": "1Cor", "2Cor": "2Cor", Gal: "Gal", Eph: "Eph", Phil: "Phil", Col: "Col", "1Thes": "1Thess", "2Thes": "2Thess", "1Tim": "1Tim", "2Tim": "2Tim", Tit: "Titus", Phlm: "Phlm", Heb: "Heb", Jas: "Jas", "1Pet": "1Pet", "2Pet": "2Pet", "1John": "1John", "2John": "2John", "3John": "3John", Jude: "Jude", Rev: "Rev", Gen: "Gen", Exod: "Exod", Lev: "Lev", Num: "Num", Deut: "Deut", Josh: "Josh", Judg: "Judg", Ruth: "Ruth", "1Sam": "1Sam", "2Sam": "2Sam", "1Kgs": "1Kgs", "2Kgs": "2Kgs", Job: "Job", Ps: "Ps", Psa: "Ps", Prov: "Prov", Eccl: "Eccl", Cant: "Song", Song: "Song", Isa: "Isa", Jer: "Jer", Lam: "Lam", Ezek: "Ezek", Dan: "Dan", Hos: "Hos", Joel: "Joel", Amos: "Amos", Mic: "Mic", Hab: "Hab", Zech: "Zech", Mal: "Mal" };
+  async function renderLSJ(e: any, defHtml: (h: string) => string, B: Record<string, [string, string, number]>, chapterUrl: (b: string, c: number) => string) {
+    const box = document.getElementById("lm-lsj");
+    const ids = [...new Set(((e.strong ?? []) as string[]).map((x) => (x.match(/^G\d{4}/) ?? [""])[0]).filter(Boolean))];
+    if (!box || !ids.length) return;
+    const shards = await Promise.all(ids.map((s) => fetch(`/lsj-dati/G${Math.floor(Number(s.slice(1)) / 100)}.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))));
+    const rows: [string, string, string, string][] = [];
+    ids.forEach((sid, i) => (shards[i][sid] ?? []).forEach((x: [string, string, string]) => rows.push([sid, ...x])));
+    if (!rows.length) return;
+    const L = C.lsj;
+    // l'HTML viene dalla pipeline (solo b, i, br, a[data-ref], span.lsr): i versetti diventano collegamenti
+    box.innerHTML = `<summary><h2>${esc(L.title)}</h2></summary><p class="small">${esc(L.hint)}</p>` +
+      rows.map(([sid, gr, gl, html]) => `<div class="defbody lsj" lang="en">${rows.length > 1 ? `<p class="small">${esc(sid)} · <span lang="grc" class="grc">${esc(gr)}</span>${gl ? ` · ${esc(gl)}` : ""}</p>` : ""}${defHtml(html)}</div>`).join("") +
+      `<p class="small">${esc(C.lsjSrc)}</p>`;
+    box.hidden = false;
+    box.addEventListener("click", (ev) => {
+      const sp = (ev.target as HTMLElement).closest(".lsr") as HTMLElement | null;
+      if (!sp) return;
+      const next = sp.nextElementSibling;
+      if (next?.classList.contains("lsr-t")) { next.remove(); sp.setAttribute("aria-expanded", "false"); return; }
+      const t = document.createElement("span");
+      t.className = "lsr-t";
+      t.innerHTML = esc(sp.dataset.t ?? "").replace(/\b(NT|LXX)\.([1-3]?[A-Z][a-z]+)\.(\d+)\.(\d+)/g, (m, _c, b, c, v) => {
+        const o = LSJB[b];
+        return o && B[o] && Number(c) <= B[o][2] ? `<a href="${chapterUrl(o, Number(c))}#v${v}">${m}</a>` : m;
+      });
+      sp.after(t);
+      sp.setAttribute("aria-expanded", "true");
+    });
+    box.querySelectorAll<HTMLElement>(".lsr").forEach((sp) => { sp.tabIndex = 0; sp.setAttribute("role", "button"); sp.setAttribute("aria-expanded", "false"); sp.title = L.open; });
+    box.addEventListener("keydown", (ev) => { if ((ev.key === "Enter" || ev.key === " ") && (ev.target as HTMLElement).classList.contains("lsr")) { ev.preventDefault(); (ev.target as HTMLElement).click(); } });
   }
 
   // Strong (1890) e rese della KJV per i numeri Strong della voce
@@ -206,6 +249,9 @@ const notFound = { it: "Questo lemma non esiste nel lessico.", es: "Este lema no
   .lemma .defbody { max-width: 80ch; line-height: 1.6; margin-top: 8px; }
   .lemma .defbody [lang="he"] { font-family: var(--f-he); font-size: 1.15em; }
   .lemma .defbody .sense { display: block; margin-left: 1rem; }
+  .lemma .lsj .lsr { font-family: var(--f-ui); font-size: .78em; color: var(--lapis); border-bottom: 1px dotted currentColor; cursor: pointer; white-space: nowrap; }
+  .lemma .lsj .lsr:focus-visible { outline: 2px solid var(--lapis); outline-offset: 2px; border-radius: 2px; }
+  .lemma .lsj .lsr-t { display: block; margin: 4px 0 6px 1rem; padding: 6px 10px; border-left: 3px solid var(--tint); font-family: var(--f-ui); font-size: .82rem; color: var(--muted); }
   .lemma .cbook h3 { font-family: var(--f-ui); font-size: 1rem; margin: 1.2rem 0 .4rem; }
   .lemma .kwic { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; max-width: 90ch; }
   .lemma .kwic a { font-family: var(--f-ui); font-size: .82rem; font-weight: 600; text-decoration: none; margin-right: .4em; }

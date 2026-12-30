@@ -2388,6 +2388,15 @@
 "extracted on {n}/{n}/{n} from the archive.org scans": "{n}/{n}/{n} 从 archive.org 扫描件中提取",
 "Order of George Townsend ({n}–{n}, public domain), archive.org scans": "乔治·汤森德的顺序（{n}–{n}，公有领域），archive.org 扫描件",
 "Order of George Townsend": "乔治·汤森德的顺序",
-"archive.org scans": "archive.org 扫描件"
+"archive.org scans": "archive.org 扫描件",
+"Volume": "卷",
+"Search this volume": "在本卷中检索",
+"Show the reference": "显示出处",
+"LSJ formatted by": "LSJ 排版整理：",
+"Liddell–Scott–Jones (LSJ), full Greek lexicon": "Liddell–Scott–Jones（LSJ），完整版希腊文词典",
+"Early Church Fathers v{n}.{n}, downloaded on {n}/{n}/{n}": "Early Church Fathers v{n1}.{n2}，下载于 {n5}年{n4}月{n3}日",
+"Tap the dates (e.g. “Refs {n}th c.BC+”) to see the authors and passages cited.": "点按年代标记（如“Refs {n}th c.BC+”）即可查看所引作者与段落。",
+"The great Greek lexicon of Liddell, Scott and Jones ({n}th ed., {n}, from the Perseus Digital Library) for the words of the New Testament, ordered by Strong's numbers and revised by Tyndale House (Cambridge): abbreviations expanded and dates of the authors cited. Entries LSJ lacks (mostly proper names) are not repeated: the Abbott-Smith definition is already in the lemma entry. English text, shown as is.": "Liddell、Scott 与 Jones 的希腊文大词典（第 {n} 版，{n} 年，取自 Perseus Digital Library），收录新约词汇，按 Strong 编号排列，经 Tyndale House（剑桥）修订：展开缩写，并标出所引作者的年代。LSJ 未收的词条（多为专有名词）不再重复：Abbott-Smith 的释义已列在词目条目中。英文原文，按原样显示。",
+"The two great English series of the Church Fathers edited by Alexander Roberts, James Donaldson, Philip Schaff and Henry Wace ({n}–{n}, public domain): {n} volumes, from the Apostolic Fathers and Justin to Augustine, John Chrysostom, Jerome and the councils. Text transcribed and made available by Roger Pearse (tertullian.org, “Early Church Fathers v{n}.{n}”), who declares it public domain. The editors' notes are kept (about {n} of the {n},{n} are already missing on the source site, which has a few absent or truncated note files); Bible references lead to the reader.": "由 Alexander Roberts、James Donaldson、Philip Schaff 与 Henry Wace 主编的两大英文教父文献丛书（{n1}–{n2} 年，公有领域）：共 {n3} 卷，从使徒教父和游斯丁到奥古斯丁、金口约翰、耶柔米以及历届公会议。文本由 Roger Pearse 录入并公开（tertullian.org，“Early Church Fathers v{n4}.{n5}”），他声明其属公有领域。保留了编者注释（{n7},{n8} 条中约有 {n6} 条在源网站上即已缺失，因该站有少数注释文件缺失或被截断）；圣经引用会链接到阅读器。"
 }
 }

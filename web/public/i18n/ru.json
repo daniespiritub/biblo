@@ -2348,6 +2348,15 @@
 "extracted on {n}/{n}/{n} from the archive.org scans": "извлечено {n}/{n}/{n} из сканов archive.org",
 "Order of George Townsend ({n}–{n}, public domain), archive.org scans": "Порядок Джорджа Таунсенда ({n}–{n}, общественное достояние), сканы archive.org",
 "Order of George Townsend": "Порядок Джорджа Таунсенда",
-"archive.org scans": "сканы archive.org"
+"archive.org scans": "сканы archive.org",
+"Volume": "Том",
+"Search this volume": "Искать в этом томе",
+"Show the reference": "Показать ссылку",
+"LSJ formatted by": "LSJ в оформлении",
+"Liddell–Scott–Jones (LSJ), full Greek lexicon": "Liddell–Scott–Jones (LSJ), полный греческий словарь",
+"Early Church Fathers v{n}.{n}, downloaded on {n}/{n}/{n}": "Early Church Fathers v{n}.{n}, загружено {n}.{n}.{n}",
+"Tap the dates (e.g. “Refs {n}th c.BC+”) to see the authors and passages cited.": "Нажмите на датировки (например, «Refs {n}th c.BC+»), чтобы увидеть цитируемых авторов и места.",
+"The great Greek lexicon of Liddell, Scott and Jones ({n}th ed., {n}, from the Perseus Digital Library) for the words of the New Testament, ordered by Strong's numbers and revised by Tyndale House (Cambridge): abbreviations expanded and dates of the authors cited. Entries LSJ lacks (mostly proper names) are not repeated: the Abbott-Smith definition is already in the lemma entry. English text, shown as is.": "Большой греческий словарь Лидделла, Скотта и Джонса ({n}-е изд., {n}, по Perseus Digital Library) для слов Нового Завета, упорядоченный по номерам Стронга и переработанный Tyndale House (Кембридж): сокращения раскрыты, указаны датировки цитируемых авторов. Статьи, которых нет в LSJ (в основном имена собственные), не повторяются: определение Абботта-Смита уже есть в статье леммы. Текст на английском, приводится без изменений.",
+"The two great English series of the Church Fathers edited by Alexander Roberts, James Donaldson, Philip Schaff and Henry Wace ({n}–{n}, public domain): {n} volumes, from the Apostolic Fathers and Justin to Augustine, John Chrysostom, Jerome and the councils. Text transcribed and made available by Roger Pearse (tertullian.org, “Early Church Fathers v{n}.{n}”), who declares it public domain. The editors' notes are kept (about {n} of the {n},{n} are already missing on the source site, which has a few absent or truncated note files); Bible references lead to the reader.": "Две большие английские серии творений Отцов Церкви под редакцией Александра Робертса, Джеймса Дональдсона, Филипа Шаффа и Генри Уэйса ({n}–{n}, общественное достояние): {n} томов, от мужей апостольских и Иустина до Августина, Иоанна Златоуста, Иеронима и соборов. Текст расшифрован и выложен Роджером Пирсом (tertullian.org, «Early Church Fathers v{n}.{n}»), который объявляет его общественным достоянием. Примечания редакторов сохранены (около {n} из {n} {n} уже отсутствуют на исходном сайте, где некоторые файлы примечаний пропущены или обрезаны); библейские ссылки ведут в читалку."
 }
 }

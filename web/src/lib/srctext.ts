@@ -32,6 +32,7 @@ const PHRASES: [string, string, string][] = [
   ["testo di Strong: ", "texto de Strong: ", "Strong's text: "],
   ["calendario del ", "calendario de ", "calendar of "],
   ["Ordine di George Townsend", "Orden de George Townsend", "Order of George Townsend"],
+  ["LSJ formattato da ", "LSJ formateado por ", "LSJ formatted by "],
   ["scansioni di archive.org", "escaneos de archive.org", "archive.org scans"],
   ["dati edginet.org", "datos de edginet.org", "edginet.org data"],
   ["edizione digitale: ", "edición digital: ", "digital edition: "],

@@ -2348,6 +2348,15 @@
 "extracted on {n}/{n}/{n} from the archive.org scans": "extraído em {n}/{n}/{n} dos escaneamentos do archive.org",
 "Order of George Townsend ({n}–{n}, public domain), archive.org scans": "Ordem de George Townsend ({n}–{n}, domínio público), escaneamentos do archive.org",
 "Order of George Townsend": "Ordem de George Townsend",
-"archive.org scans": "escaneamentos do archive.org"
+"archive.org scans": "escaneamentos do archive.org",
+"Volume": "Volume",
+"Search this volume": "Pesquisar neste volume",
+"Show the reference": "Mostrar a referência",
+"LSJ formatted by": "LSJ formatado por",
+"Liddell–Scott–Jones (LSJ), full Greek lexicon": "Liddell–Scott–Jones (LSJ), léxico grego completo",
+"Early Church Fathers v{n}.{n}, downloaded on {n}/{n}/{n}": "Early Church Fathers v{n}.{n}, baixado em {n}/{n}/{n}",
+"Tap the dates (e.g. “Refs {n}th c.BC+”) to see the authors and passages cited.": "Toque nas datas (p. ex. “Refs {n}th c.BC+”) para ver os autores e as passagens citados.",
+"The great Greek lexicon of Liddell, Scott and Jones ({n}th ed., {n}, from the Perseus Digital Library) for the words of the New Testament, ordered by Strong's numbers and revised by Tyndale House (Cambridge): abbreviations expanded and dates of the authors cited. Entries LSJ lacks (mostly proper names) are not repeated: the Abbott-Smith definition is already in the lemma entry. English text, shown as is.": "O grande léxico grego de Liddell, Scott e Jones ({n}.ª ed., {n}, da Perseus Digital Library) para as palavras do Novo Testamento, ordenado pelos números de Strong e revisado pela Tyndale House (Cambridge): abreviaturas desenvolvidas e datas dos autores citados. As entradas que faltam no LSJ (sobretudo nomes próprios) não se repetem: a definição de Abbott-Smith já está na ficha do lema. Texto em inglês, mostrado tal como está.",
+"The two great English series of the Church Fathers edited by Alexander Roberts, James Donaldson, Philip Schaff and Henry Wace ({n}–{n}, public domain): {n} volumes, from the Apostolic Fathers and Justin to Augustine, John Chrysostom, Jerome and the councils. Text transcribed and made available by Roger Pearse (tertullian.org, “Early Church Fathers v{n}.{n}”), who declares it public domain. The editors' notes are kept (about {n} of the {n},{n} are already missing on the source site, which has a few absent or truncated note files); Bible references lead to the reader.": "As duas grandes coleções em inglês dos Padres da Igreja editadas por Alexander Roberts, James Donaldson, Philip Schaff e Henry Wace ({n}–{n}, domínio público): {n} volumes, dos Padres apostólicos e Justino até Agostinho, João Crisóstomo, Jerônimo e os concílios. Texto transcrito e disponibilizado por Roger Pearse (tertullian.org, “Early Church Fathers v{n}.{n}”), que o declara de domínio público. As notas dos editores são conservadas (cerca de {n} das {n}.{n} já faltam no site de origem, que tem alguns arquivos de notas ausentes ou truncados); as referências bíblicas levam ao leitor."
 }
 }

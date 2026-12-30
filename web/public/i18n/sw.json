@@ -2348,6 +2348,15 @@
 "extracted on {n}/{n}/{n} from the archive.org scans": "imetolewa {n}/{n}/{n} kutoka skani za archive.org",
 "Order of George Townsend ({n}–{n}, public domain), archive.org scans": "Mpangilio wa George Townsend ({n}–{n}, kikoa cha umma), skani za archive.org",
 "Order of George Townsend": "Mpangilio wa George Townsend",
-"archive.org scans": "skani za archive.org"
+"archive.org scans": "skani za archive.org",
+"Volume": "Juzuu",
+"Search this volume": "Tafuta katika juzuu hii",
+"Show the reference": "Onyesha rejea",
+"LSJ formatted by": "LSJ imepangwa na",
+"Liddell–Scott–Jones (LSJ), full Greek lexicon": "Liddell–Scott–Jones (LSJ), kamusi kamili ya Kigiriki",
+"Early Church Fathers v{n}.{n}, downloaded on {n}/{n}/{n}": "Early Church Fathers v{n}.{n}, ilipakuliwa tarehe {n}/{n}/{n}",
+"Tap the dates (e.g. “Refs {n}th c.BC+”) to see the authors and passages cited.": "Gusa tarehe (k.m. “Refs {n}th c.BC+”) ili kuona waandishi na vifungu vilivyonukuliwa.",
+"The great Greek lexicon of Liddell, Scott and Jones ({n}th ed., {n}, from the Perseus Digital Library) for the words of the New Testament, ordered by Strong's numbers and revised by Tyndale House (Cambridge): abbreviations expanded and dates of the authors cited. Entries LSJ lacks (mostly proper names) are not repeated: the Abbott-Smith definition is already in the lemma entry. English text, shown as is.": "Kamusi kubwa ya Kigiriki ya Liddell, Scott na Jones (toleo la {n}, {n}, kutoka Perseus Digital Library) kwa maneno ya Agano Jipya, iliyopangwa kwa namba za Strong na kurekebishwa na Tyndale House (Cambridge): vifupisho vimefafanuliwa na tarehe za waandishi wanaonukuliwa zimeongezwa. Maingizo yasiyo katika LSJ (hasa majina halisi) hayarudiwi: fasili ya Abbott-Smith tayari iko katika kipengele cha neno. Maandishi ya Kiingereza, yanaonyeshwa kama yalivyo.",
+"The two great English series of the Church Fathers edited by Alexander Roberts, James Donaldson, Philip Schaff and Henry Wace ({n}–{n}, public domain): {n} volumes, from the Apostolic Fathers and Justin to Augustine, John Chrysostom, Jerome and the councils. Text transcribed and made available by Roger Pearse (tertullian.org, “Early Church Fathers v{n}.{n}”), who declares it public domain. The editors' notes are kept (about {n} of the {n},{n} are already missing on the source site, which has a few absent or truncated note files); Bible references lead to the reader.": "Mfululizo miwili mikubwa ya Kiingereza ya Mababa wa Kanisa uliohaririwa na Alexander Roberts, James Donaldson, Philip Schaff na Henry Wace ({n}–{n}, kikoa cha umma): juzuu {n}, kuanzia Mababa wa Kitume na Justino hadi Augustino, Yohane Krisostomo, Yeronimo na mitaguso. Maandishi yamenakiliwa na kutolewa na Roger Pearse (tertullian.org, “Early Church Fathers v{n}.{n}”), anayeyatangaza kuwa kikoa cha umma. Maelezo ya wahariri yamehifadhiwa (takriban {n} kati ya {n},{n} tayari hayapo kwenye tovuti ya chanzo, ambayo ina faili chache za maelezo zisizokuwepo au zilizokatika); marejeo ya Biblia yanaelekeza kwenye kisomaji."
 }
 }

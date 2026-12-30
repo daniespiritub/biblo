@@ -1203,7 +1203,7 @@
    ]
   },
   "CC BY {n}.{n}": {
-   "n": 2649,
+   "n": 2650,
    "where": [
     "/en/bible/",
     "/en/sources/"
@@ -1951,7 +1951,7 @@
    ]
   },
   "Date": {
-   "n": 175,
+   "n": 177,
    "where": [
     "/en/sources/",
     "components/SourcesPage.astro",
@@ -2356,7 +2356,7 @@
    ]
   },
   "Downloaded version": {
-   "n": 174,
+   "n": 176,
    "where": [
     "/en/sources/",
     "components/SourcesPage.astro"
@@ -2417,6 +2417,12 @@
    "n": 1,
    "where": [
     "lib/mss.ts"
+   ]
+  },
+  "Early Church Fathers v{n}.{n}, downloaded on {n}/{n}/{n}": {
+   "n": 1,
+   "where": [
+    "/en/sources/"
    ]
   },
   "Easton's Bible Dictionary": {
@@ -4690,7 +4696,7 @@
    ]
   },
   "License": {
-   "n": 176,
+   "n": 178,
    "where": [
     "/en/sources/",
     "components/SourcesPage.astro",
@@ -4730,10 +4736,16 @@
    ]
   },
   "License verified at the source": {
-   "n": 98,
+   "n": 100,
    "where": [
     "/en/sources/",
     "lib/i18n.ts"
+   ]
+  },
+  "Liddell–Scott–Jones (LSJ), full Greek lexicon": {
+   "n": 1,
+   "where": [
+    "components/LemmaClient.astro"
    ]
   },
   "Light blue": {
@@ -4920,6 +4932,12 @@
     "/en/bible/",
     "/en/works/",
     "components/WorksPage.astro"
+   ]
+  },
+  "LSJ formatted by": {
+   "n": 1,
+   "where": [
+    "lib/srctext.ts"
    ]
   },
   "Luke": {
@@ -7162,7 +7180,7 @@
    ]
   },
   "Public domain": {
-   "n": 1215,
+   "n": 1216,
    "where": [
     "/en/bible/",
     "/en/sources/",
@@ -7994,7 +8012,7 @@
    ]
   },
   "Reference work": {
-   "n": 2,
+   "n": 3,
    "where": [
     "/en/sources/",
     "lib/i18n.ts"
@@ -8116,7 +8134,7 @@
    ]
   },
   "Required attribution": {
-   "n": 174,
+   "n": 176,
    "where": [
     "/en/sources/",
     "components/SourcesPage.astro"
@@ -8774,6 +8792,13 @@
     "lib/search-i18n.ts"
    ]
   },
+  "Search this volume": {
+   "n": 2,
+   "where": [
+    "/en/works/",
+    "components/WorksPage.astro"
+   ]
+  },
   "Search this work": {
    "n": 4,
    "where": [
@@ -9039,6 +9064,13 @@
     "scripts/desk.ts"
    ]
   },
+  "Show the reference": {
+   "n": 2,
+   "where": [
+    "/en/scheda-lessico/",
+    "components/LemmaClient.astro"
+   ]
+  },
   "Show {0} more ({1} left)": {
    "n": 1,
    "where": [
@@ -9180,7 +9212,7 @@
    ]
   },
   "Source website": {
-   "n": 174,
+   "n": 176,
    "where": [
     "/en/sources/",
     "components/SourcesPage.astro"
@@ -9373,7 +9405,7 @@
    ]
   },
   "Supporting data": {
-   "n": 20,
+   "n": 21,
    "where": [
     "/en/sources/",
     "lib/i18n.ts"
@@ -9497,6 +9529,12 @@
    "n": 1419,
    "where": [
     "/en/bible/"
+   ]
+  },
+  "Tap the dates (e.g. “Refs {n}th c.BC+”) to see the authors and passages cited.": {
+   "n": 1,
+   "where": [
+    "components/LemmaClient.astro"
    ]
   },
   "Telugu": {
@@ -9693,6 +9731,12 @@
     "components/ManuscriptPage.astro"
    ]
   },
+  "The great Greek lexicon of Liddell, Scott and Jones ({n}th ed., {n}, from the Perseus Digital Library) for the words of the New Testament, ordered by Strong's numbers and revised by Tyndale House (Cambridge): abbreviations expanded and dates of the authors cited. Entries LSJ lacks (mostly proper names) are not repeated: the Abbott-Smith definition is already in the lemma entry. English text, shown as is.": {
+   "n": 1,
+   "where": [
+    "/en/sources/"
+   ]
+  },
   "The Greek dictionary of James Strong's concordance ({n}, public domain), in Ulrik Petersen's XML edition based on Michael Grier's electronic text, with nothing added. It explains the Strong's numbers of the King James Version.": {
    "n": 1,
    "where": [
@@ -9843,6 +9887,12 @@
    "n": 1,
    "where": [
     "/en/canons/"
+   ]
+  },
+  "The two great English series of the Church Fathers edited by Alexander Roberts, James Donaldson, Philip Schaff and Henry Wace ({n}–{n}, public domain): {n} volumes, from the Apostolic Fathers and Justin to Augustine, John Chrysostom, Jerome and the councils. Text transcribed and made available by Roger Pearse (tertullian.org, “Early Church Fathers v{n}.{n}”), who declares it public domain. The editors' notes are kept (about {n} of the {n},{n} are already missing on the source site, which has a few absent or truncated note files); Bible references lead to the reader.": {
+   "n": 1,
+   "where": [
+    "/en/sources/"
    ]
   },
   "The whole Bible (books included in this edition)": {
@@ -10656,7 +10706,7 @@
    ]
   },
   "version of {n} November {n} (pinned commit)": {
-   "n": 3,
+   "n": 4,
    "where": [
     "/en/sources/"
    ]
@@ -10755,6 +10805,13 @@
    "n": 1,
    "where": [
     "lib/search-i18n.ts"
+   ]
+  },
+  "Volume": {
+   "n": 3,
+   "where": [
+    "/en/works/",
+    "components/WorksPage.astro"
    ]
   },
   "votes": {
@@ -10906,7 +10963,7 @@
    ]
   },
   "What it is": {
-   "n": 174,
+   "n": 176,
    "where": [
     "/en/sources/",
     "components/SourcesPage.astro"

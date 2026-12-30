@@ -43,7 +43,7 @@ def fetch_github(src: dict, lock: dict) -> None:
             body = get(url)
             digest.update(name.encode() + body)
             # i file STEPBible hanno nomi lunghi con spazi: si salvano con il nome dell'id
-            local = f"{src['id']}.txt" if src["id"] in ("tvtms", "tbesg", "tbesh") else name
+            local = f"{src['id']}.txt" if src["id"] in ("tvtms", "tbesg", "tbesh", "lsj") else name
             (dest / local).write_bytes(body)
             print(f"  {src['id']}/{key}/{name}")
         lock[f"{src['id']}:{key}"] = {"commit": o["commit"], "sha256": digest.hexdigest()}
@@ -164,6 +164,69 @@ def fetch_librivox(src: dict, lock: dict) -> None:
     print(f"  librivox: {len(books)} audiolibri")
 
 
+def fetch_tertullian(src: dict, lock: dict) -> None:
+    """Padri della Chiesa (ANF/NPNF) dal sito di Roger Pearse (tertullian.org/fathers2, «All of the files here are in the
+    public domain. Copy freely»): l'indice, l'indice di ogni volume e le sue pagine. Richieste distanziate di 1 s; i file
+    già scaricati non si richiedono di nuovo, così si può riprendere."""
+    import time
+    o = src["origine"]
+    base = o["url"].rstrip("/") + "/"
+    dest = RAW / src["id"]
+    dest.mkdir(parents=True, exist_ok=True)
+
+    import urllib.error
+    missing: list = []
+
+    def page(rel: str) -> bytes:
+        f = dest / rel
+        if f.exists() and f.stat().st_size > 0:
+            return f.read_bytes()
+        f.parent.mkdir(parents=True, exist_ok=True)
+        for tent in range(3):
+            try:
+                body = get(base + rel)
+                break
+            except urllib.error.HTTPError as e:
+                if e.code == 404:        # file citato ma assente sul sito: si annota e si va avanti
+                    missing.append(rel)
+                    time.sleep(1.0)
+                    return b""
+                if tent == 2:
+                    raise
+                time.sleep(5)
+            except Exception:            # rete instabile: si riprova
+                if tent == 2:
+                    raise
+                time.sleep(5)
+        f.write_bytes(body)
+        time.sleep(1.0)
+        return body
+
+    index = page("index.htm").decode("latin-1")
+    vols = list(dict.fromkeys(re.findall(r'href="([A-Z0-9-]+)/TOC\.htm"', index, re.I)))
+    digest = hashlib.sha256()
+    n = 0
+    for v in vols:
+        toc = page(f"{v}/TOC.htm").decode("latin-1")
+        files = list(dict.fromkeys(h for h in re.findall(r'href="([^"#:/]+\.htm)', toc, re.I) if h.lower() != "toc.htm"))
+        notes: list = []
+        for f in files:
+            body = page(f"{v}/{f}")
+            digest.update(f"{v}/{f}".encode() + body)
+            n += 1
+            # le note dei curatori stanno in file a parte: footnote/fnN.htm
+            for fn in re.findall(r'href="(footnote/fn\d+\.htm)', body.decode("latin-1"), re.I):
+                if fn not in notes:
+                    notes.append(fn)
+        for fn in notes:
+            body = page(f"{v}/{fn}")
+            digest.update(f"{v}/{fn}".encode() + body)
+            n += 1
+        print(f"  {v}: {len(files)} pagine, {len(notes)} file di note")
+    lock[src["id"]] = {"url": base, "volumi": len(vols), "pagine": n, "assenti_sul_sito": missing, "sha256": digest.hexdigest()}
+    print(f"  padri: {len(vols)} volumi, {n} pagine, {len(missing)} assenti sul sito: {missing}")
+
+
 def main(only: list[str]) -> None:
     sources = json.loads((ROOT / "sources.json").read_text("utf-8"))["sources"]
     lock = json.loads(LOCK.read_text("utf-8")) if LOCK.exists() else {}
@@ -173,7 +236,7 @@ def main(only: list[str]) -> None:
         if src["origine"]["tipo"] == "manuale":      # dati ricavati a mano dalla fonte (data/piani/...): niente da scaricare
             continue
         print(f"[{src['id']}] {src['titolo']['it']}")
-        {"github": fetch_github, "ebible": fetch_ebible, "zip": fetch_zip, "file": fetch_file, "ntvmr": fetch_ntvmr, "librivox": fetch_librivox, "crosswire": fetch_crosswire, "mccheyne": fetch_mccheyne}[src["origine"]["tipo"]](src, lock)
+        {"github": fetch_github, "ebible": fetch_ebible, "zip": fetch_zip, "file": fetch_file, "ntvmr": fetch_ntvmr, "librivox": fetch_librivox, "crosswire": fetch_crosswire, "mccheyne": fetch_mccheyne, "tertullian": fetch_tertullian}[src["origine"]["tipo"]](src, lock)
     LOCK.write_text(json.dumps(lock, indent=2, ensure_ascii=False) + "\n", "utf-8")
 
 

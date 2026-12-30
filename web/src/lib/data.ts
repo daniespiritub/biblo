@@ -174,3 +174,6 @@ export const workFiles = (): [string, string][] => {
 };
 export const workFile = (id: string, f: string) => fs.readFileSync(path.join(BUILD, "opere", id, `${f}.json`), "utf-8");
 export const strongShard = (id: string) => id[0] + Math.floor(Number(id.slice(1)) / 100);
+/** LSJ di STEPBible per numero Strong greco (pipeline: lsj.py): [greco, glossa, html] */
+let _lsj: Record<string, [string, string, string][]> | undefined;
+export const lsjData = () => (_lsj ??= fs.existsSync(path.join(BUILD, "lsj.json")) ? read<Record<string, [string, string, string][]>>("lsj.json") : {});

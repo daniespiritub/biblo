@@ -2348,6 +2348,15 @@
 "extracted on {n}/{n}/{n} from the archive.org scans": "diekstrak pada {n}/{n}/{n} dari pindaian archive.org",
 "Order of George Townsend ({n}–{n}, public domain), archive.org scans": "Urutan George Townsend ({n}–{n}, domain publik), pindaian archive.org",
 "Order of George Townsend": "Urutan George Townsend",
-"archive.org scans": "pindaian archive.org"
+"archive.org scans": "pindaian archive.org",
+"Volume": "Jilid",
+"Search this volume": "Cari dalam jilid ini",
+"Show the reference": "Tampilkan rujukan",
+"LSJ formatted by": "LSJ diformat oleh",
+"Liddell–Scott–Jones (LSJ), full Greek lexicon": "Liddell–Scott–Jones (LSJ), leksikon Yunani lengkap",
+"Early Church Fathers v{n}.{n}, downloaded on {n}/{n}/{n}": "Early Church Fathers v{n}.{n}, diunduh pada {n}/{n}/{n}",
+"Tap the dates (e.g. “Refs {n}th c.BC+”) to see the authors and passages cited.": "Ketuk penanda tanggal (mis. “Refs {n}th c.BC+”) untuk melihat pengarang dan bagian yang dikutip.",
+"The great Greek lexicon of Liddell, Scott and Jones ({n}th ed., {n}, from the Perseus Digital Library) for the words of the New Testament, ordered by Strong's numbers and revised by Tyndale House (Cambridge): abbreviations expanded and dates of the authors cited. Entries LSJ lacks (mostly proper names) are not repeated: the Abbott-Smith definition is already in the lemma entry. English text, shown as is.": "Leksikon Yunani besar karya Liddell, Scott, dan Jones (ed. ke-{n}, {n}, dari Perseus Digital Library) untuk kata-kata Perjanjian Baru, diurutkan menurut nomor Strong dan direvisi oleh Tyndale House (Cambridge): singkatan diuraikan dan tanggal para pengarang yang dikutip dicantumkan. Entri yang tidak ada dalam LSJ (kebanyakan nama diri) tidak diulang: definisi Abbott-Smith sudah ada pada entri lema. Teks bahasa Inggris, ditampilkan apa adanya.",
+"The two great English series of the Church Fathers edited by Alexander Roberts, James Donaldson, Philip Schaff and Henry Wace ({n}–{n}, public domain): {n} volumes, from the Apostolic Fathers and Justin to Augustine, John Chrysostom, Jerome and the councils. Text transcribed and made available by Roger Pearse (tertullian.org, “Early Church Fathers v{n}.{n}”), who declares it public domain. The editors' notes are kept (about {n} of the {n},{n} are already missing on the source site, which has a few absent or truncated note files); Bible references lead to the reader.": "Dua seri besar berbahasa Inggris tentang Bapa-Bapa Gereja yang disunting oleh Alexander Roberts, James Donaldson, Philip Schaff, dan Henry Wace ({n}–{n}, domain publik): {n} jilid, dari Bapa-Bapa Apostolik dan Yustinus hingga Agustinus, Yohanes Krisostomus, Hieronimus, dan konsili-konsili. Teks ditranskripsi dan disediakan oleh Roger Pearse (tertullian.org, “Early Church Fathers v{n}.{n}”), yang menyatakannya sebagai domain publik. Catatan para penyunting dipertahankan (sekitar {n} dari {n}.{n} sudah hilang di situs sumber, yang memiliki beberapa berkas catatan yang tidak ada atau terpotong); rujukan Alkitab mengarah ke pembaca."
 }
 }
