@@ -7,6 +7,12 @@ import "@fontsource/instrument-sans/500.css";
 import "@fontsource/instrument-sans/600.css";
 import "@fontsource/noto-serif-hebrew/400.css";
 import "@fontsource/gentium-book-plus/400.css";
+// caratteri alternativi (opzioni di lettura): il browser scarica i file solo se si sceglie il carattere
+import "@fontsource/frank-ruhl-libre/hebrew-400.css";
+import "@fontsource/gfs-didot/400.css";
+import "@fontsource/noto-serif/greek-400.css";
+import "@fontsource/noto-serif/greek-ext-400.css";
+import "@fontsource/eb-garamond/400.css";
 import "../styles/global.css";
 import type { Lang } from "../lib/data";
 import { T, url, LANGS, LANG_NAMES, altPath } from "../lib/i18n";
@@ -53,6 +59,22 @@ const FOOT = {
       const fs = localStorage.getItem("fontScale");
       if (fs) document.documentElement.style.setProperty("--scale", fs);
     } catch {}
+    // opzioni di lettura: caratteri e dimensioni per ebraico, greco e latino; parole di Gesù in rosso
+    window.__RO_FONTS = {
+      he: { noto: '"Noto Serif Hebrew", serif', frank: '"Frank Ruhl Libre", "Noto Serif Hebrew", serif', sbl: '"SBL Hebrew", "Noto Serif Hebrew", serif', ezra: '"Ezra SIL", "Noto Serif Hebrew", serif', system: '"Times New Roman", serif' },
+      grc: { gentium: '"Gentium Book Plus", "Gentium Plus", serif', didot: '"GFS Didot", "Gentium Book Plus", serif', noto: '"Noto Serif", "Gentium Book Plus", serif', sbl: '"SBL Greek", "Gentium Book Plus", serif', system: '"Times New Roman", serif' },
+      la: { literata: '"Literata", Georgia, serif', garamond: '"EB Garamond", Georgia, serif', system: 'Georgia, "Times New Roman", serif' },
+    };
+    window.__RO_APPLY = (o) => {
+      const r = document.documentElement, F = window.__RO_FONTS;
+      if (o && o.wj) r.dataset.wj = "1"; else delete r.dataset.wj;
+      for (const k of ["he", "grc", "la"]) {
+        const f = o && o[k + "F"] && F[k][o[k + "F"]], z = o && o[k + "S"];
+        f ? r.style.setProperty("--f-" + k, f) : r.style.removeProperty("--f-" + k);
+        z ? r.style.setProperty("--s-" + k, String(z)) : r.style.removeProperty("--s-" + k);
+      }
+    };
+    try { window.__RO_APPLY(JSON.parse(localStorage.getItem("readopt") || "null")); } catch {}
   </script>
   {lang === "en" && XL.length > 0 && <script is:inline define:vars={{ XL: XL.map((x) => x.code) }}>
     // lingua dell'interfaccia diversa da it/es/en: scelta salvata, altrimenti la lingua del browser
@@ -100,6 +122,23 @@ const FOOT = {
           <button type="button" data-size="1" aria-label={t.larger}>A+</button>
         </div>
         <button type="button" class="theme" aria-label={t.theme} title={t.theme}>◐</button>
+        <details class="readopt">
+          <summary aria-label={t.ro.open} title={t.ro.open}>Aa</summary>
+          <div class="ro-panel">
+            <h3>{t.ro.title}</h3>
+            <label class="ro-wj"><input type="checkbox" data-ro="wj" /><span>{t.ro.wj}<p class="ro-note">{t.ro.wjNote}</p></span></label>
+            {([["he", "אָדָם", [["noto", "Noto Serif Hebrew"], ["frank", "Frank Ruhl Libre"], ["sbl", `SBL Hebrew (${t.ro.device})`], ["ezra", `Ezra SIL (${t.ro.device})`], ["system", t.ro.system]]],
+               ["grc", "λόγος", [["gentium", "Gentium Book Plus"], ["didot", "GFS Didot"], ["noto", "Noto Serif"], ["sbl", `SBL Greek (${t.ro.device})`], ["system", t.ro.system]]],
+               ["la", "Verbum", [["literata", "Literata"], ["garamond", "EB Garamond"], ["system", t.ro.system]]]] as [string, string, [string, string][]][]).map(([k, sample, fonts]) => (
+              <div class="ro-row">
+                <span>{(t.ro as any)[k]} <span class="ro-sample" lang={k} translate="no">{sample}</span></span>
+                <select data-ro={k + "F"} aria-label={`${(t.ro as any)[k]} · ${t.ro.font}`}>{fonts.map(([v, n]) => <option value={v}>{n}</option>)}</select>
+                <select data-ro={k + "S"} aria-label={`${(t.ro as any)[k]} · ${t.ro.size}`}>{[0.85, 1, 1.15, 1.3, 1.5].map((z) => <option value={String(z)} selected={z === 1}>{Math.round(z * 100)}%</option>)}</select>
+              </div>
+            ))}
+            <button type="button" class="ro-reset">{t.ro.reset}</button>
+          </div>
+        </details>
         <details class="langsel">
           <summary aria-label={t.otherLang}>{lang.toUpperCase()}</summary>
           <ul>
@@ -135,6 +174,33 @@ const FOOT = {
         root.dataset.theme = cur === "light" ? "sepia" : cur === "sepia" ? "dark" : "light";
         save("theme", root.dataset.theme);
       });
+      // opzioni di lettura (Aa): salvate nel browser, applicate da __RO_APPLY anche all'apertura della pagina
+      const ro = document.querySelector(".readopt");
+      if (ro) {
+        const read = () => { try { return JSON.parse(localStorage.getItem("readopt") || "null") || {}; } catch { return {}; } };
+        const fill = () => {
+          const o = read();
+          ro.querySelectorAll("[data-ro]").forEach((x) => {
+            const k = x.dataset.ro;
+            if (x.type === "checkbox") x.checked = !!o[k];
+            else x.value = o[k] != null ? String(o[k]) : (k.endsWith("S") ? "1" : x.options[0].value);
+          });
+        };
+        fill();
+        ro.addEventListener("change", (e) => {
+          const x = e.target; if (!x.dataset || !x.dataset.ro) return;
+          const o = read(), k = x.dataset.ro;
+          if (x.type === "checkbox") { if (x.checked) o[k] = 1; else delete o[k]; }
+          else if (k.endsWith("S") ? x.value === "1" : x.value === x.options[0].value) delete o[k];
+          else o[k] = k.endsWith("S") ? +x.value : x.value;
+          save("readopt", JSON.stringify(o));
+          window.__RO_APPLY(o);
+        });
+        ro.querySelector(".ro-reset").addEventListener("click", () => { try { localStorage.removeItem("readopt"); } catch {} window.__RO_APPLY(null); fill(); });
+        // si chiude cliccando fuori o con Esc
+        document.addEventListener("click", (e) => { if (ro.open && !ro.contains(e.target)) ro.open = false; });
+        document.addEventListener("keydown", (e) => { if (e.key === "Escape" && ro.open) { ro.open = false; ro.querySelector("summary").focus(); } });
+      }
       document.querySelectorAll("[data-size]").forEach((b) =>
         b.addEventListener("click", () => {
           const cur = parseFloat(getComputedStyle(root).getPropertyValue("--scale")) || 1;

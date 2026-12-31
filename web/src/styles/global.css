@@ -19,25 +19,27 @@
   --f-text: "Literata", Georgia, "Times New Roman", serif;
   --f-he: "Noto Serif Hebrew", "SBL Hebrew", "Ezra SIL", "Times New Roman", serif;
   --f-grc: "Gentium Book Plus", "Gentium Plus", "Times New Roman", serif;
+  --f-la: var(--f-text);
+  --wj: #b0201a;
 
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #14171e; --surface: #1b1f28; --ink: #e5e8ef; --muted: #9ca3b5; --rule: #2d3341;
-    --tint: #212736; --lapis: #92adf0; --water: #5dcaa5; --rubric: #ef8f84; --warn-bg: #33290f; --warn-ink: #f0d48f;
+    --tint: #212736; --lapis: #92adf0; --water: #5dcaa5; --rubric: #ef8f84; --warn-bg: #33290f; --warn-ink: #f0d48f; --wj: #ff8f85;
     color-scheme: dark;
   }
 }
 /* lettura prolungata: carta calda, contrasto più morbido */
 :root[data-theme="sepia"] {
   --bg: #f3ead6; --surface: #faf4e5; --ink: #33291d; --muted: #6b5b46; --rule: #e0d3b8;
-  --tint: #ece0c4; --lapis: #2f4e8c; --water: #1d8a6a; --rubric: #9a2d1b; --warn-bg: #f3e2bd; --warn-ink: #5e430b;
+  --tint: #ece0c4; --lapis: #2f4e8c; --water: #1d8a6a; --rubric: #9a2d1b; --warn-bg: #f3e2bd; --warn-ink: #5e430b; --wj: #9c2214;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
   --bg: #14171e; --surface: #1b1f28; --ink: #e5e8ef; --muted: #9ca3b5; --rule: #2d3341;
-  --tint: #212736; --lapis: #92adf0; --water: #5dcaa5; --rubric: #ef8f84; --warn-bg: #33290f; --warn-ink: #f0d48f;
+  --tint: #212736; --lapis: #92adf0; --water: #5dcaa5; --rubric: #ef8f84; --warn-bg: #33290f; --warn-ink: #f0d48f; --wj: #ff8f85;
   color-scheme: dark;
 }
 
@@ -116,8 +118,11 @@ th { background: var(--tint); font-weight: 600; }
 tbody tr:last-child td { border-bottom: 0; }
 
 /* lingue originali */
-[lang="he"] { font-family: var(--f-he); font-size: 1.35em; line-height: 1.9; }
-[lang="grc"] { font-family: var(--f-grc); font-size: 1.12em; }
+[lang="he"] { font-family: var(--f-he); font-size: calc(1.35em * var(--s-he, 1)); line-height: 1.9; }
+[lang="grc"] { font-family: var(--f-grc); font-size: calc(1.12em * var(--s-grc, 1)); }
+[lang="la"] { font-family: var(--f-la); font-size: calc(1em * var(--s-la, 1)); }
+/* parole di Gesù in rosso (opzioni di lettura): solo dove l'edizione le segna nella fonte */
+:root[data-wj="1"] .wj { color: var(--wj); }
 
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
 
@@ -166,6 +171,14 @@ tbody tr:last-child td { border-bottom: 0; }
 .rich h3, .rte-area h3 { font-size: 1.05rem; margin: .8em 0 .3em; }
 .rich ul, .rich ol, .rte-area ul, .rte-area ol { margin: 0 0 .5em; padding-left: 1.4em; }
 .rich blockquote, .rte-area blockquote { margin: 0 0 .5em; padding-left: 10px; border-left: 3px solid var(--water); color: var(--muted); }
+.rich h2, .rte-area h2 { font-size: 1.22rem; margin: .9em 0 .35em; }
+.rich hr, .rte-area hr { border: 0; border-top: 1px solid var(--rule); margin: .9em 0; }
+.rich table, .rte-area table { border-collapse: collapse; margin: 0 0 .7em; max-width: 100%; font-size: .95em; }
+.rich td, .rich th, .rte-area td, .rte-area th { border: 1px solid var(--rule); padding: 4px 8px; vertical-align: top; text-align: left; min-width: 3.5em; }
+.rich th, .rte-area th { background: var(--tint); font-weight: 600; }
+.rich { overflow-x: auto; }
+.rte-tgroup { display: inline-flex; gap: 2px; margin-left: 6px; padding-left: 6px; border-left: 1px solid var(--rule); }
+.rte-t { font-size: .8rem; letter-spacing: -.02em; }
 a.vref { color: var(--lapis); text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
 .rte-area a.vref { cursor: text; }
 .refpop { position: absolute; z-index: 80; background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 10px;
@@ -393,6 +406,20 @@ html.desk .reader.withxr .rowtools { position: static; padding-top: 2px; align-i
 html.xl-wait body { visibility: hidden; }
 .langsel ul { max-height: min(70vh, 460px); overflow-y: auto; }
 .langsel li a[aria-current] { color: var(--muted); }
+/* opzioni di lettura (Aa) */
+.readopt { position: relative; font-family: var(--f-ui); }
+.readopt summary { list-style: none; cursor: pointer; font-size: .85rem; font-weight: 600; border: 1px solid var(--rule); border-radius: 8px; min-height: 36px; min-width: 36px; padding: 4px 10px; display: inline-flex; align-items: center; justify-content: center; background: var(--bg); }
+.readopt summary::-webkit-details-marker { display: none; }
+.ro-panel { position: absolute; right: 0; top: calc(100% + 4px); z-index: 50; width: min(330px, calc(100vw - 32px)); padding: 12px 14px; display: grid; gap: 10px;
+  background: var(--bg); border: 1px solid var(--rule); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.15); font-size: .86rem; color: var(--ink); }
+.ro-panel h3 { margin: 0; font-size: .9rem; }
+.ro-panel .ro-wj { display: flex; gap: 8px; align-items: flex-start; }
+.ro-panel .ro-wj input { margin-top: 3px; }
+.ro-panel .ro-note { margin: 2px 0 0; font-size: .78rem; color: var(--muted); }
+.ro-row { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr) 5rem; gap: 6px; align-items: center; }
+.ro-row select { font: inherit; font-size: .82rem; min-width: 0; padding: 4px 6px; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.ro-sample { font-size: 1rem; color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ro-panel .ro-reset { justify-self: start; font: inherit; font-size: .8rem; color: var(--lapis); background: none; border: 0; padding: 2px 0; cursor: pointer; min-height: 0; min-width: 0; }
 .xl-note { max-width: var(--wrap, 72rem); margin: 10px auto 0; padding: 8px 14px; font-family: var(--f-ui); font-size: .84rem; color: var(--muted); border: 1px dashed var(--rule); border-radius: 8px; }
 .xl-note a { margin-left: .2em; }
 
@@ -410,3 +437,6 @@ html.xl-wait body { visibility: hidden; }
 .kdlg .kd-go input { font: inherit; font-size: 1rem; width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 10px; background: var(--bg, var(--surface)); color: var(--ink); }
 .kdlg .kd-msg { min-height: 1.2em; margin: 6px 0 0; font-size: .85rem; color: var(--warn, #b3261e); }
 .foot .keyhelp { font: inherit; color: var(--lapis); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+/* nell'escritorio le opzioni di lettura si aprono dentro il menu «Vista», non sopra */
+.dk-tools .readopt[open] { flex-basis: 100%; }
+.dk-tools .ro-panel { position: static; width: auto; margin-top: 8px; box-shadow: none; background: var(--surface); }

@@ -216,6 +216,26 @@ const cfg = {
     vangeli30: () => spread(chapters("Matt", "John"), 30),
     salmi30: () => spread(chapters("Ps", "Ps"), 30),
     torah60: () => spread(chapters("Gen", "Deut"), 60),
+    // ogni giorno: Antico Testamento (senza Salmi e Proverbi), Salmi o Proverbi, Nuovo Testamento
+    equilibrato: () => {
+      const ot = spread(chapters("Gen", "Mal").filter(([b]) => b !== "Ps" && b !== "Prov"), 365);
+      const poet = spread([...chapters("Ps", "Ps"), ...chapters("Prov", "Prov")], 365), nt = spread(chapters("Matt", "Rev"), 365);
+      return ot.map((x, i) => [...x, ...poet[i], ...nt[i]]);
+    },
+    // dieci elenchi, un capitolo al giorno da ciascuno; ogni elenco ricomincia da capo quando finisce
+    dieci: () => {
+      const lists = [chapters("Matt", "John"), chapters("Gen", "Deut"), [...chapters("Rom", "Col"), ...chapters("Heb", "Heb")],
+        [...chapters("1Thess", "Phlm"), ...chapters("Jas", "Rev")], [...chapters("Job", "Job"), ...chapters("Eccl", "Song")],
+        chapters("Ps", "Ps"), chapters("Prov", "Prov"), chapters("Josh", "Esth"), chapters("Isa", "Mal"), chapters("Acts", "Acts")];
+      return Array.from({ length: 365 }, (_, d) => lists.map((l) => l[d % l.length]));
+    },
+    nt365: () => spread(chapters("Matt", "Rev"), 365),
+    at300: () => spread(chapters("Gen", "Mal"), 300),
+    storici90: () => spread(chapters("Josh", "Esth"), 90),
+    sapienziali60: () => spread(chapters("Job", "Song"), 60),
+    profeti90: () => spread(chapters("Isa", "Mal"), 90),
+    vangeliAtti40: () => spread(chapters("Matt", "Acts"), 40),
+    lettere60: () => spread(chapters("Rom", "Jude"), 60),
   };
   const vsep = C.lang === "en" ? ":" : ",";
   const fmtReading = (day: Reading[]) => {

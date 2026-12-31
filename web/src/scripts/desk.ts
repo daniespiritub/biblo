@@ -19,7 +19,7 @@ const TX = {
     go: "Vai a", openBook: "Apri", panel: "Pannello", layoutCmd: "Disposizione", toggle: "Attiva/disattiva", page: "Pagina",
     dict: "Dizionario", searchBible: (q: string) => `Cerca «${q}» nelle Bibbie`, none: "Nessun risultato",
     cmd: {
-      diff: "Evidenzia le differenze tra edizioni", titles: "Titoli di sezione", theme: "Cambia tema (chiaro, seppia, scuro)",
+      diff: "Evidenzia le differenze tra edizioni", titles: "Titoli di sezione", theme: "Cambia tema (chiaro, seppia, scuro)", wj: "Parole di Gesù in rosso (sì / no)",
       bigger: "Testo più grande", smaller: "Testo più piccolo", one: "Una edizione alla volta", parallel: "Edizioni affiancate",
       study: "Il mio studio (quaderno)", dictPage: "Dizionario biblico", lexicon: "Lessico", exit: "Esci dall'escritorio",
     },
@@ -34,7 +34,7 @@ const TX = {
     go: "Ir a", openBook: "Abrir", panel: "Panel", layoutCmd: "Disposición", toggle: "Activar/desactivar", page: "Página",
     dict: "Diccionario", searchBible: (q: string) => `Buscar «${q}» en las Biblias`, none: "Ningún resultado",
     cmd: {
-      diff: "Resaltar diferencias entre ediciones", titles: "Títulos de sección", theme: "Cambiar tema (claro, sepia, oscuro)",
+      diff: "Resaltar diferencias entre ediciones", titles: "Títulos de sección", theme: "Cambiar tema (claro, sepia, oscuro)", wj: "Palabras de Jesús en rojo (sí / no)",
       bigger: "Texto más grande", smaller: "Texto más pequeño", one: "Una edición a la vez", parallel: "Ediciones en paralelo",
       study: "Mi estudio (cuaderno)", dictPage: "Diccionario bíblico", lexicon: "Léxico", exit: "Salir del escritorio",
     },
@@ -49,7 +49,7 @@ const TX = {
     go: "Go to", openBook: "Open", panel: "Panel", layoutCmd: "Layout", toggle: "Turn on/off", page: "Page",
     dict: "Dictionary", searchBible: (q: string) => `Search for “${q}” in the Bibles`, none: "No results",
     cmd: {
-      diff: "Highlight differences between editions", titles: "Section headings", theme: "Change theme (light, sepia, dark)",
+      diff: "Highlight differences between editions", titles: "Section headings", theme: "Change theme (light, sepia, dark)", wj: "Words of Jesus in red (on / off)",
       bigger: "Larger text", smaller: "Smaller text", one: "One edition at a time", parallel: "Editions side by side",
       study: "My study (notebook)", dictPage: "Bible dictionary", lexicon: "Lexicon", exit: "Exit the desk",
     },
@@ -279,6 +279,7 @@ function init(C: SCfg, reader: HTMLElement) {
       { kind: TX.toggle, label: TX.cmd.titles, run: check("#showtit") },
       { kind: TX.toggle, label: store.get("desk:one") === "1" ? TX.cmd.parallel : TX.cmd.one, run: () => { store.set("desk:one", store.get("desk:one") === "1" ? "0" : "1"); applyOne(); } },
       { kind: TX.view, label: TX.cmd.theme, run: click(".dk-tools .theme, header .theme") },
+      { kind: TX.toggle, label: TX.cmd.wj, run: check('.readopt input[data-ro="wj"]') },
       { kind: TX.view, label: TX.cmd.bigger, run: click('[data-size="1"]') },
       { kind: TX.view, label: TX.cmd.smaller, run: click('[data-size="-1"]') },
       { kind: TX.page, label: TX.cmd.study, run: () => { location.href = C.study; } },

@@ -3,16 +3,19 @@
 // Dall'indice si scaricano solo i file delle parole cercate; i testi si scaricano a pagine, quando si mostrano.
 import { ftDecode, ftFold, ftMatch, ftParse, ftShard, ftText, type FtTerm } from "../lib/ftindex";
 import { dictShard } from "../lib/dict";
+import { shardOf } from "../lib/shard";
 import { CT } from "../lib/com-i18n";
 import { S } from "../lib/search-i18n";
 import { load as loadStore } from "./store";
 import { loadA } from "./apuntes-store";
 
 type Lang = "it" | "es" | "en";
-export interface XCfg { lang: Lang; chapterBase: string; dictBase: string; studyBase: string; books: Record<string, { name: string; slug: string }> }
-export interface XQuery { q: string; mode: string; whole: boolean; rx: RegExp | null; inScope: (osis: string) => boolean; src: { coms: boolean; dicts: boolean; notes: boolean } }
+export interface XCfg { lang: Lang; chapterBase: string; dictBase: string; studyBase: string; worksBase: string; lexBase: string; works: Record<string, { sigla: string; titolo: string }>; books: Record<string, { name: string; slug: string }> }
+export interface XQuery { q: string; mode: string; whole: boolean; rx: RegExp | null; inScope: (osis: string) => boolean; src: { coms: boolean; dicts: boolean; notes: boolean; works: boolean; lex: boolean } }
 interface Meta { v: 1; ch: [string, number][]; coms: string[]; dicts: string[]; keys: [string, string][] }
 type Shard = { c: Record<string, string>; d: Record<string, string> };
+interface Meta2 { v: 1; works: string[]; op: [number, string][]; lx: string[]; lxs: string[] }
+type Shard2 = { o: Record<string, string>; l: Record<string, string> };
 type SrcRow = [string, string, string, number, Record<string, string>, Record<string, string>];
 interface Hit { ref: string; href: string; src: string; snip: string; title?: string; extra?: { label: string; href?: string; open?: () => void }; kind?: string; own?: boolean; doc?: number }
 
@@ -42,17 +45,43 @@ const dictData = (key: string) => {
   if (!dshards.has(n)) dshards.set(n, fetch(`/dizionario-dati/${n}.json`).then((r) => r.json()).catch(() => ({})));
   return dshards.get(n)!.then((d) => d[key] ?? []);
 };
+// secondo indice (opere antiche e lessici, lib/ftbuild2.ts): si scarica solo se si cerca lì
+let meta2P: Promise<Meta2> | null = null;
+const meta2 = () => (meta2P ??= fetch("/indice-opere/meta.json").then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }));
+const shards2 = new Map<number, Promise<Shard2>>();
+const shard2 = (n: number) => {
+  if (!shards2.has(n)) shards2.set(n, fetch(`/indice-opere/${n}.json`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }));
+  const p = shards2.get(n)!; p.catch(() => shards2.delete(n)); return p;
+};
+type WPage = { sezioni: [string, string, string][] };
+const jsonCache = new Map<string, Promise<any>>();
+const getJSON = (url: string) => {
+  if (!jsonCache.has(url)) { if (jsonCache.size > 60) jsonCache.clear(); const p = fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null); jsonCache.set(url, p); }
+  return jsonCache.get(url)!;
+};
+/** pagina di un'opera (le opere grandi hanno le pagine in pacchi: indice.pacchi) */
+async function workPage(id: string, f: string): Promise<WPage | null> {
+  const idx = await getJSON(`/opere/${id}/indice.json`);
+  const pk = idx?.pacchi?.[f];
+  const d = await getJSON(`/opere/${id}/${pk ?? f}.json`);
+  return pk ? d?.pagine?.[f] ?? null : d;
+}
+const lexEntry = (id: string) => getJSON(`/lessico-dati/${shardOf(id)}.json`).then((d) => d?.[id] ?? null);
+const hundred = (s: string) => `${s[0]}${Math.floor(Number(s.slice(1)) / 100)}`;
+const strongEntry = (s: string) => getJSON(`/strong-dati/${hundred(s)}.json`).then((d) => d?.[s] ?? null);
+const lsjEntries = (s: string): Promise<[string, string, string][]> => (s[0] === "G" ? getJSON(`/lsj-dati/${hundred(s)}.json`).then((d) => d?.[s] ?? []) : Promise.resolve([]));
+
 let srcP: Promise<Map<string, SrcRow>> | null = null;
 const sources = () => (srcP ??= fetch("/fonti-commenti.json").then((r) => r.json()).then((rows: SrcRow[]) => new Map(rows.map((r) => [r[0], r]))).catch(() => new Map()));
 
 /** documenti candidati dall'indice: doc -> fonti (bit). null = nessuna parola positiva cercabile */
-async function candidates(part: "c" | "d", terms: FtTerm[], whole: boolean, any: boolean): Promise<Map<number, number> | null> {
+async function candidates(part: "c" | "d" | "o" | "l", terms: FtTerm[], whole: boolean, any: boolean): Promise<Map<number, number> | null> {
   const pos = terms.filter((t) => !t.neg);
   if (!pos.length) return null;
   const postings = async (w: { w: string; prefix: boolean }) => {
     const out = new Map<number, number>();
     const pre = (w.prefix || !whole) && w.w.length >= 3;
-    const sh = (await shard(ftShard(w.w)))[part];
+    const sh: Record<string, string> = part === "o" || part === "l" ? (await shard2(ftShard(w.w)))[part] : (await shard(ftShard(w.w)))[part];
     const keys = pre ? Object.keys(sh).filter((k) => k.startsWith(w.w)) : sh[w.w] ? [w.w] : [];
     for (const k of keys) for (const [doc, m] of ftDecode(sh[k])) out.set(doc, (out.get(doc) ?? 0) | m);
     return out;
@@ -193,7 +222,7 @@ export function initSuper(C: XCfg) {
       const p = el("p", "xs-hint", T.tryEnglish); box.prepend(p);
     };
 
-    if (Q.rx && (Q.src.coms || Q.src.dicts)) box.append(el("p", "xs-hint", T.regex));
+    if (Q.rx && (Q.src.coms || Q.src.dicts || Q.src.works || Q.src.lex)) box.append(el("p", "xs-hint", T.regex));
 
     const tasks: Promise<void>[] = [];
     if (!Q.rx && Q.src.coms) tasks.push((async () => {
@@ -257,6 +286,72 @@ export function initSuper(C: XCfg) {
           }
           return out;
         }, my, (all) => settle(g, "xs-dicts", T.dicts, all.length ? T.entries(all.length, false) : null));
+      } catch { if (my === gen) g.n.textContent = T.error; }
+    })());
+
+    if (!Q.rx && Q.src.works) tasks.push((async () => {
+      idxGroups++;
+      const g = group("xs-works", T.works, notEn ? T.english : "");
+      try {
+        const M = await meta2();
+        const cand = await candidates("o", terms, Q.whole, any);
+        if (my !== gen) return;
+        const docs = [...(cand ?? new Map())].sort((a, z) => a[0] - z[0]);
+        g.n.textContent = docs.length ? T.pages(docs.length, approx) : T.none;
+        if (docs.length) navAdd("xs-works", `${T.works} · ${T.pages(docs.length, approx)}`);
+        await pager(g, docs.map(([d]) => d), async (doc) => {
+          const [wi, f] = M.op[doc], id = M.works[wi], w = C.works[id];
+          const page = await workPage(id, f);
+          const out: Hit[] = [];
+          page?.sezioni.forEach(([path, name, html], i) => {
+            if (!html) return;
+            const sn = snippet(ftText(html), terms, Q.whole, any, null);
+            if (!sn) return;
+            // opera o volume (abbreviato: «ANF 3») + gli ultimi livelli (libro, capitolo, paragrafo)
+            const segs = path.split("/");
+            const ref = (segs.length > 1 ? [segs[0].split(" — ")[0], ...segs.slice(1).slice(-3)] : segs).join(" · ") || name;
+            out.push({ doc, own: true, ref, href: `${C.worksBase}#${id}/${f}/${i}`, src: w?.sigla ?? id, title: w?.titolo, snip: sn });
+          });
+          return out;
+        }, my, (all) => settle(g, "xs-works", T.works, all.length ? T.pages(new Set(all.map((h) => h.doc)).size, false) : null));
+      } catch { if (my === gen) g.n.textContent = T.error; }
+    })());
+
+    if (!Q.rx && Q.src.lex) tasks.push((async () => {
+      idxGroups++;
+      const g = group("xs-lex", T.lex, notEn ? T.english : "");
+      try {
+        const M = await meta2();
+        const cand = await candidates("l", terms, Q.whole, any);
+        if (my !== gen) return;
+        const docs = [...(cand ?? new Map())].sort((a, z) => a[0] - z[0]);
+        const maskOf = new Map(docs);
+        const lApprox = terms.some((t) => t.neg || t.kind === "phrase");
+        g.n.textContent = docs.length ? T.lemmas(docs.length, lApprox) : T.none;
+        if (docs.length) navAdd("xs-lex", `${T.lex} · ${T.lemmas(docs.length, lApprox)}`);
+        await pager(g, docs.map(([d]) => d), async (doc) => {
+          const id = M.lx[doc], mask = maskOf.get(doc)!;
+          const e = await lexEntry(id);
+          const nums: string[] = e?.strong ?? [id.replace(/[a-z]$/, "")];
+          const head = `${e?.lemma ?? id}${e?.tr ? " (" + e.tr + ")" : ""} · ${id}`;
+          const href = `${C.lexBase}${id}/`;
+          const texts: [string, string][] = [];
+          if (mask & 1 && e) texts.push(["def", (e.def as [string, string][]).map(([h, html]) => `${h} — ${ftText(html)}`).join(" ")]);
+          if (mask & 2) {
+            const xs = await Promise.all(nums.map(strongEntry));
+            texts.push(["strong", xs.filter(Boolean).map((x: any) => [x.w, x.x, x.o, x.d, x.e, x.k].filter(Boolean).join(" ")).join(" ").replace(/\{([GH]\d+[a-z]?)\}/g, "$1")]);
+          }
+          if (mask & 4) {
+            const xs = await Promise.all(nums.map(lsjEntries));
+            texts.push(["lsj", xs.flat().map(([gr, gl, html]) => `${gr}, ${gl}: ${ftText(html)}`).join(" ")]);
+          }
+          const out: Hit[] = [];
+          for (const [k, text] of texts) {
+            const sn = snippet(text, terms, Q.whole, any, null);
+            if (sn) out.push({ doc, own: true, ref: head, href, src: T.lexSrc[k] ?? k, snip: sn });
+          }
+          return out;
+        }, my, (all) => settle(g, "xs-lex", T.lex, all.length ? T.lemmas(new Set(all.map((h) => h.doc)).size, false) : null));
       } catch { if (my === gen) g.n.textContent = T.error; }
     })());
 

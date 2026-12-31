@@ -166,12 +166,16 @@ def build_sblgnt() -> None:
 
 
 # ---------------------------------------------------------------- USFM (eBible)
-def clean_usfm(s: str) -> str:
+def clean_usfm(s: str, wj: bool = False) -> str:
+    """wj=True: conserva le parole di Gesù (\\wj … \\wj*) come \u0003…\u0004 (to_html le rende <span class="wj">)."""
     s = re.sub(r"\\x .*?\\x\*", "", s)                      # rimandi
     s = re.sub(r"\\f .*?\\f\*", "", s)                      # note
     s = re.sub(r"\\(vp|va|ca) .*?\\\1\*", "", s)             # numeri «pubblicati» (es. lettere ebraiche): il numero è già nel dato
     s = re.sub(r"\\\+?w ([^|\\]*)(\|[^\\]*)?\\\+?w\*", r"\1", s)   # parole con Strong
     s = s.replace("\\add ", "\u0001").replace("\\add*", "\u0002")   # parole aggiunte
+    if wj:
+        s = re.sub(r"\\\+?wj\*", "\u0004", s)                  # parole di Gesù (marcate dall'edizione)
+        s = re.sub(r"\\\+?wj\s", "\u0003", s)
     s = re.sub(r"\\\+?[a-z]+[0-9]*\*?", "", s)                # altri marcatori di carattere
     s = re.sub(r"\s+", " ", s).strip()
     return s
@@ -179,7 +183,33 @@ def clean_usfm(s: str) -> str:
 
 def to_html(s: str) -> str:
     s = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-    return s.replace("\u0001", '<i class="add">').replace("\u0002", "</i>")
+    s = s.replace("\u0001", '<i class="add">').replace("\u0002", "</i>")
+    if "\u0003" in s or "\u0004" in s:
+        # parole di Gesù: ogni pezzo di testo resta bilanciato (una chiusura senza apertura = iniziava prima)
+        out, depth = [], 0
+        for ch in s:
+            if ch == "\u0003":
+                if depth == 0:
+                    out.append('<span class="wj">')
+                depth += 1
+            elif ch == "\u0004":
+                if depth == 0:
+                    out.insert(0, '<span class="wj">')
+                    out.append("</span>")
+                else:
+                    depth -= 1
+                    if depth == 0:
+                        out.append("</span>")
+            else:
+                out.append(ch)
+        if depth:
+            out.append("</span>")
+        s = "".join(out).replace('<span class="wj"></span>', "")
+        # gli spazi ai bordi restano fuori dal segno
+        s = re.sub(r'<span class="wj">(\s+)', r'\1<span class="wj">', s)
+        s = re.sub(r'(\s+)</span>', r'</span>\1', s)
+        s = re.sub(r"\s+", " ", s).strip()
+    return s
 
 
 # libri della Settanta che le edizioni greche (e chi le segue) codificano diversamente
@@ -236,7 +266,7 @@ def build_usfm(ed: str) -> None:
 
         def new_verse(n: str, body: str):
             nonlocal cur, head
-            cur = {"n": n, "html": to_html(clean_usfm(body))}
+            cur = {"n": n, "html": to_html(clean_usfm(body, wj=True))}
             if ed in LEMMI or ed in STRONG:
                 cur["_raw"] = body
             if head:
@@ -285,7 +315,7 @@ def build_usfm(ed: str) -> None:
                     mm = re.match(r"\\v (\S+)\s*(.*)", rest)
                     new_verse(mm.group(1), mm.group(2))
                 elif rest and cur:
-                    cur["html"] = (cur["html"] + " " + to_html(clean_usfm(rest))).strip()
+                    cur["html"] = (cur["html"] + " " + to_html(clean_usfm(rest, wj=True))).strip()
                     if "_raw" in cur:
                         cur["_raw"] += " " + rest
 

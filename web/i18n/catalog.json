@@ -190,6 +190,14 @@
     "/en/canons/"
    ]
   },
+  "Aa": {
+   "n": 1642,
+   "where": [
+    "/en/",
+    "/en/bible/",
+    "/en/canons/"
+   ]
+  },
   "Abbott-Smith, Manual Greek Lexicon of the New Testament ({n}, public domain), in the edition revised by Tyndale House and STEPBible.org (CC BY {n}.{n}). References follow English versification.": {
    "n": 1,
    "where": [
@@ -278,10 +286,22 @@
     "/en/manuscripts/"
    ]
   },
+  "Add a column to the right": {
+   "n": 1,
+   "where": [
+    "scripts/editor.ts"
+   ]
+  },
   "Add a condition in the same verse": {
    "n": 1,
    "where": [
     "lib/search-i18n.ts"
+   ]
+  },
+  "Add a row below": {
+   "n": 1,
+   "where": [
+    "scripts/editor.ts"
    ]
   },
   "add a tag and press Enter": {
@@ -561,11 +581,18 @@
    ]
   },
   "Ancient works": {
-   "n": 1646,
+   "n": 1647,
    "where": [
     "/en/",
     "/en/bible/",
     "/en/canons/"
+   ]
+  },
+  "Ancient works (Josephus, Church Fathers)": {
+   "n": 2,
+   "where": [
+    "/en/search/",
+    "lib/search-i18n.ts"
    ]
   },
   "and": {
@@ -761,6 +788,12 @@
     "scripts/sync.ts"
    ]
   },
+  "Balanced: each day Old Testament, Psalms or Proverbs and New Testament (one year)": {
+   "n": 1,
+   "where": [
+    "lib/study-i18n.ts"
+   ]
+  },
   "Bangla": {
    "n": 1198,
    "where": [
@@ -866,6 +899,12 @@
    "n": 1,
    "where": [
     "lib/i18n.ts"
+   ]
+  },
+  "Bible (last chapter read)": {
+   "n": 1,
+   "where": [
+    "scripts/keys.ts"
    ]
   },
   "Bible dictionaries": {
@@ -1376,7 +1415,7 @@
     "lib/study-i18n.ts"
    ]
   },
-  "Choose a plan. The M'Cheyne plan follows his {n} calendar (Old Testament once, New Testament and Psalms twice); in the others the chapters are spread evenly over the days. Your progress stays on this device.": {
+  "Choose a plan. The M'Cheyne plan follows his {n} calendar (Old Testament once, New Testament and Psalms twice); in the ten-list plan each list moves on one chapter a day; in the others the chapters are spread evenly over the days. Your progress stays on this device.": {
    "n": 1,
    "where": [
     "lib/study-i18n.ts"
@@ -1554,13 +1593,6 @@
     "lib/com-i18n.ts"
    ]
   },
-  "Commentaries and dictionaries are historical texts in English. In commentaries, dictionaries and your notes, case and accents do not matter; word* (at least three letters) finds the words that begin that way.": {
-   "n": 2,
-   "where": [
-    "/en/search/",
-    "lib/search-i18n.ts"
-   ]
-  },
   "Commentaries and dictionary": {
    "n": 1419,
    "where": [
@@ -1571,6 +1603,13 @@
    "n": 1,
    "where": [
     "lib/srctext.ts"
+   ]
+  },
+  "Commentaries, dictionaries, ancient works and lexicons are historical texts in English. In these sources and in your notes, case and accents do not matter; word* (at least three letters) finds the words that begin that way.": {
+   "n": 2,
+   "where": [
+    "/en/search/",
+    "lib/search-i18n.ts"
    ]
   },
   "commentaries, dictionary and Passage history offline (reading, search and lexicon can be saved from the Bible page).": {
@@ -2082,6 +2121,12 @@
     "lib/study-i18n.ts"
    ]
   },
+  "Delete the column": {
+   "n": 1,
+   "where": [
+    "scripts/editor.ts"
+   ]
+  },
   "Delete the copy": {
    "n": 3,
    "where": [
@@ -2117,6 +2162,18 @@
    "n": 1,
    "where": [
     "lib/study-i18n.ts"
+   ]
+  },
+  "Delete the row": {
+   "n": 1,
+   "where": [
+    "scripts/editor.ts"
+   ]
+  },
+  "Delete the table": {
+   "n": 1,
+   "where": [
+    "scripts/editor.ts"
    ]
   },
   "Delete this note?": {
@@ -2206,7 +2263,7 @@
    ]
   },
   "Dictionary": {
-   "n": 3066,
+   "n": 3067,
    "where": [
     "/en/",
     "/en/bible/",
@@ -2320,6 +2377,12 @@
     "lib/search-i18n.ts"
    ]
   },
+  "Divider line": {
+   "n": 1,
+   "where": [
+    "scripts/editor.ts"
+   ]
+  },
   "DK (L)": {
    "n": 1199,
    "where": [
@@ -2429,6 +2492,14 @@
    "n": 1,
    "where": [
     "/en/dictionary/"
+   ]
+  },
+  "EB Garamond": {
+   "n": 1642,
+   "where": [
+    "/en/",
+    "/en/bible/",
+    "/en/canons/"
    ]
   },
   "Ecclesiastes (Qoheleth)": {
@@ -2577,6 +2648,12 @@
     "lib/search-i18n.ts"
    ]
   },
+  "entries": {
+   "n": 1,
+   "where": [
+    "lib/search-i18n.ts"
+   ]
+  },
   "Entries from six nineteenth-century Bible dictionaries and reference works, in the public domain, in their original English. Entries are listed by their English name: Moses, Bethlehem, Covenant…": {
    "n": 2,
    "where": [
@@ -2588,6 +2665,12 @@
    "n": 1,
    "where": [
     "lib/com-i18n.ts"
+   ]
+  },
+  "entry": {
+   "n": 1,
+   "where": [
+    "lib/search-i18n.ts"
    ]
   },
   "entry added by the project.": {
@@ -2885,6 +2968,14 @@
     "/en/canons/"
    ]
   },
+  "Ezra SIL (if installed)": {
+   "n": 1642,
+   "where": [
+    "/en/",
+    "/en/bible/",
+    "/en/canons/"
+   ]
+  },
   "Ezra {n}": {
    "n": 10,
    "where": [
@@ -2940,6 +3031,12 @@
     "scripts/apuntes.ts"
    ]
   },
+  "Font": {
+   "n": 1,
+   "where": [
+    "lib/i18n.ts"
+   ]
+  },
   "For each Bible we looked for the original source (eBible.org, CrossWire, the publisher) and downloaded its license page, which is kept as evidence.": {
    "n": 2,
    "where": [
@@ -2983,6 +3080,14 @@
    "n": 1,
    "where": [
     "lib/study-i18n.ts"
+   ]
+  },
+  "Frank Ruhl Libre": {
+   "n": 1642,
+   "where": [
+    "/en/",
+    "/en/bible/",
+    "/en/canons/"
    ]
   },
   "Free images from Wikimedia Commons (places, maps, objects, manuscripts), with author and license. The search connects to Wikimedia, an external service.": {
@@ -3151,6 +3256,14 @@
     "lib/morph.ts"
    ]
   },
+  "Gentium Book Plus": {
+   "n": 1642,
+   "where": [
+    "/en/",
+    "/en/bible/",
+    "/en/canons/"
+   ]
+  },
   "German": {
    "n": 1198,
    "where": [
@@ -3162,6 +3275,14 @@
    "where": [
     "/en/bible/",
     "/en/method/"
+   ]
+  },
+  "GFS Didot": {
+   "n": 1642,
+   "where": [
+    "/en/",
+    "/en/bible/",
+    "/en/canons/"
    ]
   },
   "Gl": {
@@ -3209,6 +3330,12 @@
     "lib/search-i18n.ts"
    ]
   },
+  "Gospels and Acts in {n} days": {
+   "n": 1,
+   "where": [
+    "lib/study-i18n.ts"
+   ]
+  },
   "Gospels in {n} days": {
    "n": 1,
    "where": [
@@ -3249,11 +3376,11 @@
    ]
   },
   "Greek": {
-   "n": 1391,
+   "n": 3034,
    "where": [
+    "/en/",
     "/en/bible/",
-    "lib/langs.ts",
-    "lib/search-i18n.ts"
+    "/en/canons/"
    ]
   },
   "Greek Additions to Esther": {
@@ -3434,12 +3561,18 @@
     "/en/canons/"
    ]
   },
-  "Hebrew": {
-   "n": 1202,
+  "Heading": {
+   "n": 1,
    "where": [
+    "scripts/editor.ts"
+   ]
+  },
+  "Hebrew": {
+   "n": 2845,
+   "where": [
+    "/en/",
     "/en/bible/",
-    "lib/langs.ts",
-    "lib/search-i18n.ts"
+    "/en/canons/"
    ]
   },
   "Hebrew and Aramaic lemmas": {
@@ -3576,6 +3709,12 @@
     "lib/search-i18n.ts"
    ]
   },
+  "Historical books (Joshua–Esther) in {n} days": {
+   "n": 1,
+   "where": [
+    "lib/study-i18n.ts"
+   ]
+  },
   "Historical commentaries": {
    "n": 1424,
    "where": [
@@ -3673,6 +3812,12 @@
    "n": 1198,
    "where": [
     "/en/bible/"
+   ]
+  },
+  "if installed": {
+   "n": 1,
+   "where": [
+    "lib/i18n.ts"
    ]
   },
   "Igbo": {
@@ -4422,6 +4567,12 @@
     "/en/method/"
    ]
   },
+  "la": {
+   "n": 1,
+   "where": [
+    "layouts/Base.astro"
+   ]
+  },
   "la.wikisource.org (Padua ed., {n})": {
    "n": 1,
    "where": [
@@ -4486,11 +4637,11 @@
    ]
   },
   "Latin": {
-   "n": 1340,
+   "n": 2983,
    "where": [
+    "/en/",
     "/en/bible/",
-    "lib/langs.ts",
-    "lib/search-i18n.ts"
+    "/en/canons/"
    ]
   },
   "Latvian": {
@@ -4618,6 +4769,12 @@
     "lib/mss.ts"
    ]
   },
+  "Letters (Romans–Jude) in {n} days": {
+   "n": 1,
+   "where": [
+    "lib/study-i18n.ts"
+   ]
+  },
   "Letters of Paul": {
    "n": 1,
    "where": [
@@ -4644,7 +4801,7 @@
    ]
   },
   "Lexicon": {
-   "n": 1644,
+   "n": 1646,
    "where": [
     "/en/",
     "/en/bible/",
@@ -4655,6 +4812,13 @@
    "n": 1,
    "where": [
     "lib/i18n.ts"
+   ]
+  },
+  "Lexicons (definitions, Strong, LSJ)": {
+   "n": 2,
+   "where": [
+    "/en/search/",
+    "lib/search-i18n.ts"
    ]
   },
   "Library · {0}": {
@@ -4900,6 +5064,14 @@
     "pages/[lang]/[page]/[book]/[chapter].astro"
    ]
   },
+  "Literata": {
+   "n": 1642,
+   "where": [
+    "/en/",
+    "/en/bible/",
+    "/en/canons/"
+   ]
+  },
   "Loading the map…": {
    "n": 1,
    "where": [
@@ -4932,6 +5104,12 @@
     "/en/bible/",
     "/en/works/",
     "components/WorksPage.astro"
+   ]
+  },
+  "lsj": {
+   "n": 2,
+   "where": [
+    "lib/ftbuild2.ts"
    ]
   },
   "LSJ formatted by": {
@@ -5193,6 +5371,12 @@
    "n": 1,
    "where": [
     "pages/[lang]/[page]/[book]/[chapter].astro"
+   ]
+  },
+  "Map of places": {
+   "n": 1,
+   "where": [
+    "scripts/keys.ts"
    ]
   },
   "Marathi": {
@@ -5616,7 +5800,7 @@
    ]
   },
   "My study": {
-   "n": 1647,
+   "n": 1648,
    "where": [
     "/en/",
     "/en/bible/",
@@ -5775,6 +5959,12 @@
    "where": [
     "/en/canons/",
     "lib/canons.ts"
+   ]
+  },
+  "New Testament in a year": {
+   "n": 1,
+   "where": [
+    "lib/study-i18n.ts"
    ]
   },
   "New Testament in {n} days": {
@@ -5943,7 +6133,7 @@
     "lib/search-i18n.ts"
    ]
   },
-  "No results in the commentaries or dictionaries. They are in English: try the English word.": {
+  "No results in the historical sources. They are in English: try the English word.": {
    "n": 1,
    "where": [
     "lib/search-i18n.ts"
@@ -6138,17 +6328,16 @@
     "/en/bible/"
    ]
   },
-  "notes": {
-   "n": 2,
-   "where": [
-    "components/SearchPage.astro",
-    "scripts/studio.ts"
-   ]
-  },
   "Notes": {
    "n": 1,
    "where": [
     "lib/study-i18n.ts"
+   ]
+  },
+  "notes": {
+   "n": 1,
+   "where": [
+    "scripts/studio.ts"
    ]
   },
   "Notes as you read. Cite passages like “John {n}:{n}”.": {
@@ -6173,6 +6362,22 @@
    "n": 1,
    "where": [
     "scripts/desk.ts"
+   ]
+  },
+  "Noto Serif": {
+   "n": 1642,
+   "where": [
+    "/en/",
+    "/en/bible/",
+    "/en/canons/"
+   ]
+  },
+  "Noto Serif Hebrew": {
+   "n": 1642,
+   "where": [
+    "/en/",
+    "/en/bible/",
+    "/en/canons/"
    ]
   },
   "noun": {
@@ -6413,6 +6618,12 @@
     "lib/i18n.ts"
    ]
   },
+  "Old Testament in {n} months": {
+   "n": 1,
+   "where": [
+    "lib/study-i18n.ts"
+   ]
+  },
   "Old Testament: the open data on the Dead Sea Scrolls (ETCBC, data by M. Abegg) are released under a noncommercial license (CC BY-NC {n}.{n}), which is incompatible with the open license planned for the project's data. For now we are not integrating them.": {
    "n": 2,
    "where": [
@@ -6477,6 +6688,14 @@
    "n": 1,
    "where": [
     "scripts/diff.ts"
+   ]
+  },
+  "Only in the editions that mark them in the source (for example the King James and the World English Bible).": {
+   "n": 1643,
+   "where": [
+    "/en/",
+    "/en/bible/",
+    "/en/canons/"
    ]
   },
   "Only in the library editions": {
@@ -6556,6 +6775,12 @@
    "where": [
     "lib/search-i18n.ts",
     "lib/study-i18n.ts"
+   ]
+  },
+  "Open in the work": {
+   "n": 1,
+   "where": [
+    "lib/search-i18n.ts"
    ]
   },
   "Open on Commons ↗": {
@@ -6681,10 +6906,22 @@
     "/en/canons/"
    ]
   },
+  "page": {
+   "n": 1,
+   "where": [
+    "lib/search-i18n.ts"
+   ]
+  },
   "Page": {
    "n": 1,
    "where": [
     "scripts/desk.ts"
+   ]
+  },
+  "pages": {
+   "n": 1,
+   "where": [
+    "lib/search-i18n.ts"
    ]
   },
   "Panel": {
@@ -7033,6 +7270,12 @@
     "components/BibleIndex.astro"
    ]
   },
+  "Previous / next book": {
+   "n": 1,
+   "where": [
+    "scripts/keys.ts"
+   ]
+  },
   "Previous / next chapter": {
    "n": 1,
    "where": [
@@ -7114,6 +7357,12 @@
    "where": [
     "/en/canons/",
     "components/CanonsPage.astro"
+   ]
+  },
+  "Prophets (Isaiah–Malachi) in {n} days": {
+   "n": 1,
+   "where": [
+    "lib/study-i18n.ts"
    ]
   },
   "Protestant revision of the Diodati promoted by the British and Foreign Bible Society (from {n}) and directed by the Waldensian pastor Giovanni Luzzi ({n}–{n}): New Testament {n}, complete Bible {n}/{n}. It is not a new translation but a revision of the Diodati against the Hebrew and Greek texts. The other members of the committee are not named in the sources consulted; the it.wikisource note that suspended its upload «per dubbi sul copyright» (“due to copyright doubts”) dates from {n} or earlier, when Luzzi's rights were still in force.": {
@@ -7929,6 +8178,20 @@
     "components/BibleIndex.astro"
    ]
   },
+  "Reading options": {
+   "n": 4928,
+   "where": [
+    "/en/",
+    "/en/bible/",
+    "/en/canons/"
+   ]
+  },
+  "Reading options (font, words of Jesus in red)": {
+   "n": 1,
+   "where": [
+    "scripts/keys.ts"
+   ]
+  },
   "Reading plan": {
    "n": 1,
    "where": [
@@ -8138,6 +8401,14 @@
    "where": [
     "/en/sources/",
     "components/SourcesPage.astro"
+   ]
+  },
+  "Reset": {
+   "n": 1643,
+   "where": [
+    "/en/",
+    "/en/bible/",
+    "/en/canons/"
    ]
   },
   "Resize the columns": {
@@ -8452,10 +8723,26 @@
     "components/BibleIndex.astro"
    ]
   },
+  "SBL Greek (if installed)": {
+   "n": 1642,
+   "where": [
+    "/en/",
+    "/en/bible/",
+    "/en/canons/"
+   ]
+  },
   "SBL Greek New Testament (v{n}.{n})": {
    "n": 1,
    "where": [
     "/en/"
+   ]
+  },
+  "SBL Hebrew (if installed)": {
+   "n": 1642,
+   "where": [
+    "/en/",
+    "/en/bible/",
+    "/en/canons/"
    ]
   },
   "sblgnt": {
@@ -8936,9 +9223,10 @@
    ]
   },
   "Sections of the chapter": {
-   "n": 1,
+   "n": 2,
    "where": [
-    "pages/[lang]/[page]/[book]/[chapter].astro"
+    "pages/[lang]/[page]/[book]/[chapter].astro",
+    "scripts/keys.ts"
    ]
   },
   "secure identification": {
@@ -9121,6 +9409,12 @@
     "/en/",
     "/en/bible/",
     "/en/canons/"
+   ]
+  },
+  "Size": {
+   "n": 1,
+   "where": [
+    "lib/i18n.ts"
    ]
   },
   "Skip to content": {
@@ -9330,6 +9624,12 @@
     "components/BibleIndex.astro"
    ]
   },
+  "Strong": {
+   "n": 1,
+   "where": [
+    "lib/search-i18n.ts"
+   ]
+  },
   "Strong ({n})": {
    "n": 1,
    "where": [
@@ -9494,6 +9794,20 @@
     "lib/search-i18n.ts"
    ]
   },
+  "system font": {
+   "n": 4927,
+   "where": [
+    "/en/",
+    "/en/bible/",
+    "/en/canons/"
+   ]
+  },
+  "Table": {
+   "n": 1,
+   "where": [
+    "scripts/editor.ts"
+   ]
+  },
   "Tables describing how the Hebrew, English, Latin and Greek traditions number the verses, with tests to recognise which tradition a Bible follows. We use them to align the rows of the comparison; each edition keeps showing its own numbering. The file is not redistributed: we download it from the source, as STEPBible requests.": {
    "n": 1,
    "where": [
@@ -9541,6 +9855,12 @@
    "n": 1198,
    "where": [
     "/en/bible/"
+   ]
+  },
+  "Ten lists (Grant Horner's system): one chapter a day from each; each list starts again when it ends": {
+   "n": 1,
+   "where": [
+    "lib/study-i18n.ts"
    ]
   },
   "Tense": {
@@ -10527,7 +10847,7 @@
    ]
   },
   "up to": {
-   "n": 2,
+   "n": 4,
    "where": [
     "lib/search-i18n.ts"
    ]
@@ -11048,6 +11368,12 @@
     "/en/canons/"
    ]
   },
+  "Wisdom and poetic books (Job–Song) in {n} days": {
+   "n": 1,
+   "where": [
+    "lib/study-i18n.ts"
+   ]
+  },
   "Wisdom {n}": {
    "n": 19,
    "where": [
@@ -11164,6 +11490,20 @@
    "where": [
     "/en/method/",
     "components/MethodPage.astro"
+   ]
+  },
+  "Words of Jesus in red": {
+   "n": 1643,
+   "where": [
+    "/en/",
+    "/en/bible/",
+    "/en/canons/"
+   ]
+  },
+  "Words of Jesus in red (on / off)": {
+   "n": 1,
+   "where": [
+    "scripts/desk.ts"
    ]
   },
   "Words or phrase": {
@@ -11795,9 +12135,11 @@
    ]
   },
   "{n}%": {
-   "n": 260,
+   "n": 24890,
    "where": [
-    "/en/manuscripts/"
+    "/en/",
+    "/en/bible/",
+    "/en/canons/"
    ]
   },
   "{n},{n}": {

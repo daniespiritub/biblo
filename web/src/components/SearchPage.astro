@@ -1,7 +1,7 @@
 ---
 // Ricerca nel testo: traduzioni (testo) e testi originali (lemma, forma, analisi grammaticale).
 // Tutto avviene nel browser: i dati di ogni edizione si scaricano solo quando servono.
-import { books, editions, library, bookSlug, type Lang } from "../lib/data";
+import { books, editions, library, bookSlug, sources, type Lang } from "../lib/data";
 import { url } from "../lib/i18n";
 import { S } from "../lib/search-i18n";
 import { langName, sortLangs } from "../lib/langs";
@@ -24,6 +24,8 @@ const cfg = {
   dictBase: url.dictionary(lang),
   studyBase: url.study(lang),
   lemmaBase: url.lemma(lang, ""),
+  worksBase: url.works(lang),
+  works: Object.fromEntries(sources().filter((x) => x.tipo === "opera").map((x) => [x.id, { sigla: x.sigla, titolo: (x.titolo as any)[lang] ?? (x.titolo as any).it }])),
   eds: Object.fromEntries([...eds, ...lib].map((e) => [e.id, { sigla: e.sigla, lingua: e.lingua, dir: e.dir, warn: e.stato_licenza === "da_verificare", lib: !!e.biblioteca, lemmi: !!(e as any).lemmi, strong: !!(e as any).strong }])),
   groups: Object.fromEntries(groups.map(([l, ids]) => ["@" + l, ids])),
 };
@@ -82,6 +84,8 @@ const cfg = {
       <div class="also-row">
         <label><input type="checkbox" id="x-coms" checked /> {s.x.coms}</label>
         <label><input type="checkbox" id="x-dicts" checked /> {s.x.dicts}</label>
+        <label><input type="checkbox" id="x-works" checked /> {s.x.works}</label>
+        <label><input type="checkbox" id="x-lex" checked /> {s.x.lex}</label>
         <label><input type="checkbox" id="x-notes" checked /> {s.x.notes}</label>
       </div>
       <p class="help">{s.x.help}</p>
@@ -141,13 +145,14 @@ const cfg = {
   const $ = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
   const edSel = $<HTMLSelectElement>("ed"), scopeSel = $<HTMLSelectElement>("scope"), q = $<HTMLInputElement>("q");
   const acc = $<HTMLInputElement>("acc"), ww = $<HTMLInputElement>("ww"), orig = $<HTMLFieldSetElement>("orig");
-  const X = initSuper({ lang: C.lang, chapterBase: C.chapterBase, dictBase: C.dictBase, studyBase: C.studyBase, books: C.books });
-  const xBox = { coms: $<HTMLInputElement>("x-coms"), dicts: $<HTMLInputElement>("x-dicts"), notes: $<HTMLInputElement>("x-notes") };
+  const X = initSuper({ lang: C.lang, chapterBase: C.chapterBase, dictBase: C.dictBase, studyBase: C.studyBase, worksBase: C.worksBase, lexBase: C.lemmaBase, works: C.works, books: C.books });
+  const xBox = { coms: $<HTMLInputElement>("x-coms"), dicts: $<HTMLInputElement>("x-dicts"), works: $<HTMLInputElement>("x-works"), lex: $<HTMLInputElement>("x-lex"), notes: $<HTMLInputElement>("x-notes") };
+  const XK = ["coms", "dicts", "works", "lex", "notes"] as const, XL = { coms: "c", dicts: "d", works: "o", lex: "l", notes: "n" } as const;
   // scelta delle altre fonti: ricordata nel browser (e nel link della ricerca, se diversa da «tutte»)
-  try { const v = JSON.parse(localStorage.getItem("search:also") || "null"); if (v) for (const k of ["coms", "dicts", "notes"] as const) xBox[k].checked = v[k] !== false; } catch {}
-  const saveAlso = () => { try { localStorage.setItem("search:also", JSON.stringify({ coms: xBox.coms.checked, dicts: xBox.dicts.checked, notes: xBox.notes.checked })); } catch {} };
+  try { const v = JSON.parse(localStorage.getItem("search:also") || "null"); if (v) for (const k of XK) xBox[k].checked = v[k] !== false; } catch {}
+  const saveAlso = () => { try { localStorage.setItem("search:also", JSON.stringify(Object.fromEntries(XK.map((k) => [k, xBox[k].checked])))); } catch {} };
   Object.values(xBox).forEach((b) => b.addEventListener("change", saveAlso));
-  const anyAlso = () => xBox.coms.checked || xBox.dicts.checked || xBox.notes.checked;
+  const anyAlso = () => XK.some((k) => xBox[k].checked);
   const condsBox = $("conds"), status = $("status"), summary = $("summary"), results = $("results"), more = $("more");
 
   // ---------------------------------------------------------------- dati
@@ -440,7 +445,7 @@ const cfg = {
     }
     if (!terms.length && !rx && !active.length) { status.textContent = T.empty; summary.hidden = true; results.replaceChildren(); more.hidden = true; X.clear(); return; }
     // altre fonti: in parallelo con la Bibbia (solo per le parole, non per le condizioni grammaticali)
-    void X.run({ q: q.value, mode, whole, rx, inScope, src: { coms: xBox.coms.checked, dicts: xBox.dicts.checked, notes: xBox.notes.checked } });
+    void X.run({ q: q.value, mode, whole, rx, inScope, src: { coms: xBox.coms.checked, dicts: xBox.dicts.checked, works: xBox.works.checked, lex: xBox.lex.checked, notes: xBox.notes.checked } });
     status.textContent = edList.length > 2 ? T.loadingN(edList.length) : T.loading;
     let datas: EdData[];
     try { datas = await Promise.all(edList.map(load)); if (active.length) await loadLex(); } catch { status.textContent = T.loadError; return; }
@@ -619,7 +624,7 @@ const cfg = {
     if (!ww.checked) p.set("ww", "0");
     if (csBox.checked) p.set("cs", "1");
     if (modeSel.value !== "all") p.set("m", modeSel.value);
-    if (!(xBox.coms.checked && xBox.dicts.checked && xBox.notes.checked)) p.set("x", (xBox.coms.checked ? "c" : "") + (xBox.dicts.checked ? "d" : "") + (xBox.notes.checked ? "n" : "") || "-");
+    if (!XK.every((k) => xBox[k].checked)) p.set("x", XK.filter((k) => xBox[k].checked).map((k) => XL[k]).join("") || "-");
     const cs = isOrig(edSel.value) ? conds.filter((c) => !condEmpty(c)).map((c) => ({ l: c.lemma, ll: c.lemma ? c.lemmaLabel : undefined, fo: c.form || undefined, f: c.f })) : [];
     if (cs.length) p.set("c", JSON.stringify(cs));
     history.replaceState(null, "", "#" + p.toString());
@@ -633,7 +638,7 @@ const cfg = {
     ww.checked = p.get("ww") !== "0";
     csBox.checked = p.get("cs") === "1";
     modeSel.value = p.get("m") ?? "all";
-    if (p.has("x")) { const x = p.get("x")!; xBox.coms.checked = x.includes("c"); xBox.dicts.checked = x.includes("d"); xBox.notes.checked = x.includes("n"); }
+    if (p.has("x")) { const x = p.get("x")!; for (const k of XK) xBox[k].checked = x.includes(XL[k]); }
     try {
       const cs = JSON.parse(p.get("c") ?? "[]");
       conds = cs.length ? cs.map((c: any) => ({ lemma: c.l, lemmaLabel: c.ll ?? c.l, form: c.fo, f: c.f ?? {} })) : [{ f: {} }];
