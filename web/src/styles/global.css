@@ -21,26 +21,26 @@
   --f-grc: "Gentium Book Plus", "Gentium Plus", "Times New Roman", serif;
   --f-la: var(--f-text);
   --wj: #b0201a;
-  --logo-line: #8a6422; --logo-e0: #3a78dc; --logo-e1: #15367f; --logo-moon: #9aa0ab;
+  --logo-src: url(/logo/cabecera-light.webp);
 
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #14171e; --surface: #1b1f28; --ink: #e5e8ef; --muted: #9ca3b5; --rule: #2d3341;
-    --tint: #212736; --lapis: #92adf0; --water: #5dcaa5; --rubric: #ef8f84; --warn-bg: #33290f; --warn-ink: #f0d48f; --wj: #ff8f85; --logo-line: #e6c37c; --logo-e0: #5b93f0; --logo-e1: #1c3f8f; --logo-moon: #c9ccd3;
+    --tint: #212736; --lapis: #92adf0; --water: #5dcaa5; --rubric: #ef8f84; --warn-bg: #33290f; --warn-ink: #f0d48f; --wj: #ff8f85; --logo-src: url(/logo/cabecera-dark.webp);
     color-scheme: dark;
   }
 }
 /* lettura prolungata: carta calda, contrasto più morbido */
 :root[data-theme="sepia"] {
   --bg: #f3ead6; --surface: #faf4e5; --ink: #33291d; --muted: #6b5b46; --rule: #e0d3b8;
-  --tint: #ece0c4; --lapis: #2f4e8c; --water: #1d8a6a; --rubric: #9a2d1b; --warn-bg: #f3e2bd; --warn-ink: #5e430b; --wj: #9c2214; --logo-line: #86601d; --logo-e0: #3566b8; --logo-e1: #1a3570; --logo-moon: #a0927c;
+  --tint: #ece0c4; --lapis: #2f4e8c; --water: #1d8a6a; --rubric: #9a2d1b; --warn-bg: #f3e2bd; --warn-ink: #5e430b; --wj: #9c2214; --logo-src: url(/logo/cabecera-sepia.webp);
   color-scheme: light;
 }
 :root[data-theme="dark"] {
   --bg: #14171e; --surface: #1b1f28; --ink: #e5e8ef; --muted: #9ca3b5; --rule: #2d3341;
-  --tint: #212736; --lapis: #92adf0; --water: #5dcaa5; --rubric: #ef8f84; --warn-bg: #33290f; --warn-ink: #f0d48f; --wj: #ff8f85; --logo-line: #e6c37c; --logo-e0: #5b93f0; --logo-e1: #1c3f8f; --logo-moon: #c9ccd3;
+  --tint: #212736; --lapis: #92adf0; --water: #5dcaa5; --rubric: #ef8f84; --warn-bg: #33290f; --warn-ink: #f0d48f; --wj: #ff8f85; --logo-src: url(/logo/cabecera-dark.webp);
   color-scheme: dark;
 }
 
@@ -72,7 +72,8 @@ p { max-width: 68ch; }
 .top { border-bottom: 1px solid var(--rule); background: var(--surface); }
 .top-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; padding-block: 12px; font-family: var(--f-ui); }
 .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--lapis); font-weight: 700; font-size: 1.25rem; }
-.brand .logo-mark { height: 30px; width: auto; flex: none; }
+/* segno: emblema fotografico (spirale aurea, Terra e Luna), un file per tema; rapporto del rettangolo φ:1 con margine */
+.logo-mark { display: inline-block; height: 30px; aspect-ratio: 901.74 / 568; flex: none; background: var(--logo-src) center / contain no-repeat; }
 .brand .wordmark { color: var(--ink); letter-spacing: -.02em; }
 .badge { font-size: .68rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--rubric); border: 1px solid currentColor; border-radius: 99px; padding: 1px 8px; }
 .top nav { display: flex; flex-wrap: wrap; gap: 4px 18px; flex: 1; }
