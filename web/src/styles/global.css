@@ -21,25 +21,26 @@
   --f-grc: "Gentium Book Plus", "Gentium Plus", "Times New Roman", serif;
   --f-la: var(--f-text);
   --wj: #b0201a;
+  --logo-line: #8a6422; --logo-e0: #3a78dc; --logo-e1: #15367f; --logo-moon: #9aa0ab;
 
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #14171e; --surface: #1b1f28; --ink: #e5e8ef; --muted: #9ca3b5; --rule: #2d3341;
-    --tint: #212736; --lapis: #92adf0; --water: #5dcaa5; --rubric: #ef8f84; --warn-bg: #33290f; --warn-ink: #f0d48f; --wj: #ff8f85;
+    --tint: #212736; --lapis: #92adf0; --water: #5dcaa5; --rubric: #ef8f84; --warn-bg: #33290f; --warn-ink: #f0d48f; --wj: #ff8f85; --logo-line: #e6c37c; --logo-e0: #5b93f0; --logo-e1: #1c3f8f; --logo-moon: #c9ccd3;
     color-scheme: dark;
   }
 }
 /* lettura prolungata: carta calda, contrasto più morbido */
 :root[data-theme="sepia"] {
   --bg: #f3ead6; --surface: #faf4e5; --ink: #33291d; --muted: #6b5b46; --rule: #e0d3b8;
-  --tint: #ece0c4; --lapis: #2f4e8c; --water: #1d8a6a; --rubric: #9a2d1b; --warn-bg: #f3e2bd; --warn-ink: #5e430b; --wj: #9c2214;
+  --tint: #ece0c4; --lapis: #2f4e8c; --water: #1d8a6a; --rubric: #9a2d1b; --warn-bg: #f3e2bd; --warn-ink: #5e430b; --wj: #9c2214; --logo-line: #86601d; --logo-e0: #3566b8; --logo-e1: #1a3570; --logo-moon: #a0927c;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
   --bg: #14171e; --surface: #1b1f28; --ink: #e5e8ef; --muted: #9ca3b5; --rule: #2d3341;
-  --tint: #212736; --lapis: #92adf0; --water: #5dcaa5; --rubric: #ef8f84; --warn-bg: #33290f; --warn-ink: #f0d48f; --wj: #ff8f85;
+  --tint: #212736; --lapis: #92adf0; --water: #5dcaa5; --rubric: #ef8f84; --warn-bg: #33290f; --warn-ink: #f0d48f; --wj: #ff8f85; --logo-line: #e6c37c; --logo-e0: #5b93f0; --logo-e1: #1c3f8f; --logo-moon: #c9ccd3;
   color-scheme: dark;
 }
 

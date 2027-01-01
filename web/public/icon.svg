@@ -1,10 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<rect width="512" height="512" rx="112" fill="#2a4a96"/>
-<g transform="translate(256 268) scale(.84) translate(-256 -330)"><g fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M196 186 Q163.7 155.9 124.2 173.5 M196 186 Q164.1 139.1 125.1 139.0 M196 186 Q176.3 123.6 152.2 107.3 M196 186 Q196.0 117.2 196.0 94.3 M196 186 Q215.7 123.6 239.8 107.3 M196 186 Q227.9 139.1 266.9 139.0 M196 186 Q228.3 155.9 267.8 173.5" stroke="#dbe6ff" stroke-width="9"/><circle cx="124.2" cy="173.5" r="8" fill="#dbe6ff" stroke="none"/><circle cx="125.1" cy="139.0" r="8" fill="#dbe6ff" stroke="none"/><circle cx="152.2" cy="107.3" r="8" fill="#dbe6ff" stroke="none"/><circle cx="196.0" cy="94.3" r="8" fill="#dbe6ff" stroke="none"/><circle cx="239.8" cy="107.3" r="8" fill="#dbe6ff" stroke="none"/><circle cx="266.9" cy="139.0" r="8" fill="#dbe6ff" stroke="none"/><circle cx="267.8" cy="173.5" r="8" fill="#dbe6ff" stroke="none"/>
-  <path d="M196 420 V190" stroke="#ffffff" stroke-width="36"/>
-  <circle cx="274" cy="342" r="78" stroke="#ffffff" stroke-width="36"/>
-  <path d="M118 462 Q152.5 448 187.0 462 Q221.5 476 256.0 462 Q290.5 448 325.0 462 Q359.5 476 394.0 462" stroke="#8fe0c8" stroke-width="20"/>
-  <path d="M166 494 Q196.0 484 226.0 494 Q256.0 504 286.0 494 Q316.0 484 346.0 494" stroke="#8fe0c8" stroke-width="14" opacity=".75"/>
-</g></g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="9.34" fill="#0b0f1a"/><svg viewBox="10.71 20.71 978.59 978.59" width="64" height="64"><defs><clipPath id="cf"><circle cx="603.13" cy="780" r="540"/></clipPath><linearGradient id="gf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b93f0"/><stop offset="1" stop-color="#1c3f8f"/></linearGradient></defs><circle cx="333.13" cy="510" r="270" fill="url(#gf)" opacity=".32"/><circle cx="333.13" cy="510" r="270" fill="url(#gf)" clip-path="url(#cf)"/><path d="M63.13 780A540 540 0 0 1 603.13 240A333.74 333.74 0 0 1 936.87 573.74A206.26 206.26 0 0 1 730.61 780A127.48 127.48 0 0 1 603.13 652.52A78.78 78.78 0 0 1 681.92 573.74A48.69 48.69 0 0 1 730.61 622.43" fill="none" stroke="#E6C37C" stroke-width="59.03" stroke-linecap="round"/><circle cx="695.61" cy="630.89" r="53.12" fill="#E6C37C"/></svg></svg>
