@@ -723,5 +723,9 @@
       "NPNF1-01/footnote/fn46.htm"
     ],
     "sha256": "db26c59985f62f67015a3e164c97c07461a9f4d60b1dd37ce2fb697fff447912"
+  },
+  "spaplatense": {
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/SpaPlatense.zip",
+    "sha256": "b0d53a5964f9229b5766fdf7c9293e6939b6a02baab1d246bce09a0f1cdc1eff"
   }
 }

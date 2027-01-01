@@ -5865,6 +5865,39 @@
     "id": "thaKJV"
    },
    "home": "https://ebible.org/thaKJV/"
+  },
+  {
+   "id": "spaplatense",
+   "sigla": "Platense",
+   "lingua": "es",
+   "dir": "ltr",
+   "testamento": [
+    "AT",
+    "NT"
+   ],
+   "tipo": "traduzione",
+   "biblioteca": true,
+   "titolo": {
+    "it": "Biblia Platense (Straubinger)",
+    "es": "Biblia Platense (Straubinger)"
+   },
+   "descrizione": {
+    "it": "«Biblia Platense (Straubinger)». Traduzione cattolica di Juan Straubinger (1883–1956), fatta a La Plata (Argentina). Pubblico dominio dal 1° gennaio 2027: in Argentina e in Germania i diritti durano 70 anni dopo la morte dell’autore. Testo come pubblicato da CrossWire (modulo SpaPlatense). Mostrato senza modifiche; la numerazione è allineata alla griglia del sito, conservando quella propria.",
+    "es": "«Biblia Platense (Straubinger)». Traducción católica de Juan Straubinger (1883–1956), hecha en La Plata (Argentina). Dominio público desde el 1 de enero de 2027: en Argentina y en Alemania los derechos duran 70 años tras la muerte del autor. Texto tal como lo publica CrossWire (módulo SpaPlatense). Se muestra sin cambios; la numeración se alinea con la cuadrícula del sitio, conservando la propia."
+   },
+   "data_testo": {
+    "it": "1948 (data di pubblicazione dichiarata da CrossWire)",
+    "es": "1948 (fecha de publicación declarada por CrossWire)"
+   },
+   "licenza": "Pubblico dominio dal 1° gennaio 2027 (Straubinger †1956; vita dell’autore + 70 anni)",
+   "licenza_url": "https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=SpaPlatense",
+   "attribuzione": "modulo CrossWire SpaPlatense",
+   "stato_licenza": "fonte_secondaria",
+   "origine": {
+    "tipo": "crosswire",
+    "modulo": "SpaPlatense"
+   },
+   "home": "https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=SpaPlatense"
   }
  ]
 }
